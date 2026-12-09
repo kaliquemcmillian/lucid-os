@@ -54,6 +54,11 @@ case ",$LSM," in *,bpf,*) ;; *) LSM="$LSM,bpf";; esac
 sed -i "s#^GRUB_CMDLINE_LINUX_DEFAULT=.*#GRUB_CMDLINE_LINUX_DEFAULT=\"quiet splash lsm=$LSM\"#" /etc/default/grub.d/50-lucid.cfg
 echo "lsm=$LSM" > /etc/lucid-lsm
 
+# ---- clean: drop the extra games and apps the desktop package pulls in ----
+for p in gnome-2048 aisleriot gnome-mahjongg gnome-mines gnome-sudoku quadrapassel gnome-chess five-or-more four-in-a-row hitori iagno lightsoff swell-foop tali gnome-klotski gnome-nibbles gnome-robots gnome-taquin gnome-tetravex gnome-games hexchat pidgin thunderbird xterm uxterm; do
+  dpkg -s $p >/dev/null 2>&1 && apt-get -y purge $p || true
+done
+
 # ---- optional: official Firefox (works when the build machine can reach Mozilla) ----
 /usr/local/sbin/lucid-install-firefox || echo "Firefox will be installed on first boot instead."
 
@@ -100,7 +105,7 @@ BROWSER=org.gnome.Epiphany.desktop
 [ -f /usr/share/applications/firefox.desktop ] && BROWSER=firefox.desktop
 cat > /usr/share/glib-2.0/schemas/90_lucid.gschema.override <<EOF
 [org.cinnamon.desktop.background]
-picture-uri='file:///usr/share/backgrounds/lucid/lucid-default.png'
+picture-uri='file:///usr/share/backgrounds/lucid/lucid-default.jpg'
 picture-options='zoom'
 primary-color='#0F0D1F'
 

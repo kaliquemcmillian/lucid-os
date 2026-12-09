@@ -99,7 +99,7 @@ menuentry "Try or Install Lucid OS" {
   linux /casper/vmlinuz boot=casper quiet splash $LSMARG ---
   initrd /casper/initrd
 }
-menuentry "Lucid OS  ·  safe graphics" {
+menuentry "Lucid OS - safe graphics" {
   linux /casper/vmlinuz boot=casper nomodeset quiet splash $LSMARG ---
   initrd /casper/initrd
 }
