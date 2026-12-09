@@ -172,14 +172,54 @@ for f in /usr/share/doc/pipewire/examples/ld.so.conf.d/pipewire-jack-*.conf; do
 done
 ldconfig
 
+# ---- Windows programs: Wine 11 from WineHQ (Ubuntu's own Wine 10.0 crashes when it sets up on this release) ----
+WINEHQ_FP=D43F640145369C51D786DDEA76F1A20FF987672F
+winehq_ok=0
+if curl -fsSL https://dl.winehq.org/wine-builds/winehq.key -o /tmp/winehq.key &&
+   gpg --show-keys --with-colons /tmp/winehq.key 2>/dev/null | grep -q "fpr:*:*:*:*:*:*:*:*:$WINEHQ_FP:"; then
+  mkdir -p /etc/apt/keyrings
+  gpg --dearmor < /tmp/winehq.key > /etc/apt/keyrings/winehq-archive.key
+  cat > /etc/apt/sources.list.d/winehq-resolute.sources <<'EOF'
+Types: deb
+URIs: https://dl.winehq.org/wine-builds/ubuntu
+Suites: resolute
+Components: main
+Architectures: amd64 i386
+Signed-By: /etc/apt/keyrings/winehq-archive.key
+EOF
+  apt-get update
+  if apt-get -y install --install-recommends winehq-stable; then
+    winehq_ok=1
+  fi
+fi
+rm -f /tmp/winehq.key
+if [ $winehq_ok = 1 ]; then
+  # Ubuntu's Wine packages are replaced; winetricks comes straight from its project (the Ubuntu one requires Ubuntu's Wine).
+  apt-get -y purge winetricks wine wine64 wine32:i386 libwine libwine:i386 wine-common 2>/dev/null || true
+  apt-get -y install --install-recommends winehq-stable
+  curl -fsSL https://raw.githubusercontent.com/Winetricks/winetricks/master/src/winetricks -o /usr/local/bin/winetricks && chmod 755 /usr/local/bin/winetricks
+  echo "Wine: $(wine --version 2>/dev/null) from WineHQ"
+else
+  echo "WARNING: WineHQ unavailable; using Ubuntu's Wine with its 32-bit half."
+  rm -f /etc/apt/sources.list.d/winehq-resolute.sources /etc/apt/keyrings/winehq-archive.key
+  apt-get update
+  apt-get -y install wine32:i386 || true
+fi
+
 # WineASIO: Windows DAWs and plugins see your audio interface as an ASIO device (64-bit).
 WA=/tmp/wineasio
-apt-get -y install --no-install-recommends wine64-tools libwine-dev gcc make git || true
+if [ -d /opt/wine-stable/lib/wine ]; then
+  W=/opt/wine-stable/lib/wine; WDEV=wine-stable-dev
+  WINC="/opt/wine-stable/include/wine/windows -I/opt/wine-stable/include/wine -I/opt/wine-stable/include"
+  export PATH="/opt/wine-stable/bin:$PATH"
+else
+  W=/usr/lib/x86_64-linux-gnu/wine; WDEV="wine64-tools libwine-dev"
+  WINC="/usr/include/wine/wine/windows -I/usr/include/wine/wine"   # Ubuntu keeps Wine's headers one level deeper
+fi
+apt-get -y install --no-install-recommends $WDEV gcc make git || true
 if git clone --depth 1 --branch v1.3.0 https://github.com/wineasio/wineasio.git $WA 2>/dev/null ||
    git clone --depth 1 https://github.com/wineasio/wineasio.git $WA; then
-  # Ubuntu keeps Wine's headers in /usr/include/wine/wine/...
-  if (cd $WA && make 64 WINEBUILD_INCLUDEDIR="/usr/include/wine/wine/windows -I/usr/include/wine/wine" >/tmp/wineasio.log 2>&1); then
-    W=/usr/lib/x86_64-linux-gnu/wine
+  if (cd $WA && make 64 WINEBUILD_INCLUDEDIR="$WINC" >/tmp/wineasio.log 2>&1); then
     cp $WA/build64/wineasio64.dll $W/x86_64-windows/
     cp $WA/build64/wineasio64.dll.so $W/x86_64-unix/
     ln -sf wineasio64.dll.so $W/x86_64-unix/wineasio64.so
@@ -189,7 +229,8 @@ if git clone --depth 1 --branch v1.3.0 https://github.com/wineasio/wineasio.git 
     echo "WARNING: WineASIO didn't build:"; tail -20 /tmp/wineasio.log
   fi
 fi
-apt-get -y purge wine64-tools libwine-dev || true
+[ "$WDEV" = wine-stable-dev ] || apt-get -y purge wine64-tools libwine-dev || true
+[ "$WDEV" = wine-stable-dev ] && { apt-get -y purge wine-stable-dev || true; }
 rm -rf $WA
 
 # yabridge: Windows VST2/VST3/CLAP plugins inside Linux DAWs (Ardour, Bitwig, Reaper…).
