@@ -35,6 +35,8 @@ def live_session():
 
 # ---------- checks: each returns None (fine) or a problem dict ----------
 def chk_space():
+    if live_session():
+        return None  # the live USB runs from memory; its "disk" is RAM
     st = os.statvfs("/")
     free = st.f_bavail * st.f_frsize
     pct = 100 * st.f_bavail / max(st.f_blocks, 1)
@@ -44,9 +46,11 @@ def chk_space():
 
 
 def chk_packages():
-    rc, out = sh("dpkg --audit")
-    rc2, out2 = sh("apt-get check -q", 120)
-    if out.strip() or rc2 != 0:
+    out = subprocess.run(["dpkg", "--audit"], capture_output=True, text=True).stdout  # warnings on stderr don't count
+    # NoLocking lets this run without admin rights (it only reads).
+    rc2, out2 = sh("apt-get -o Debug::NoLocking=1 check -q", 120)
+    half = sh("dpkg-query -W -f='${db:Status-Abbrev}\\n' | grep -c '^.[HUFWt]'")[1].strip()
+    if out.strip() or rc2 != 0 or (half.isdigit() and int(half) > 0):
         return {"id": "packages", "scope": "system", "title": "An app install or update didn't finish",
                 "detail": "Lucid can finish the setup and repair broken packages."}
 

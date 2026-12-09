@@ -17,3 +17,4 @@ switch-monitor=['XF86Display']
 
 [org/cinnamon/muffin]
 edge-tiling=true
+placement-mode='center'

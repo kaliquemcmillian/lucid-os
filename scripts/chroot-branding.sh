@@ -163,6 +163,7 @@ EOF
 
 systemctl enable switcheroo-control.service || true
 systemctl enable lucid-hardware.service || true
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
 dconf update || true
 
 # ---- pro audio: JACK apps run through PipeWire, low-latency settings, realtime for the audio group ----
