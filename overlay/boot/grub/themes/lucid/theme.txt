@@ -1,0 +1,50 @@
+# Lucid OS boot menu
+desktop-image: "background.png"
+desktop-image-scale-method: "crop"
+desktop-color: "#0F0D1F"
+title-text: ""
+terminal-font: "Inter Regular 16"
+terminal-box: ""
+message-font: "Inter Regular 16"
+message-color: "#A39DC7"
+
++ boot_menu {
+    left = 50%-300
+    top = 44%
+    width = 600
+    height = 36%
+    item_font = "Inter Regular 24"
+    item_color = "#A39DC7"
+    selected_item_font = "Inter Regular 24"
+    selected_item_color = "#FFFFFF"
+    item_height = 56
+    item_spacing = 10
+    item_padding = 24
+    icon_width = 0
+    icon_height = 0
+    item_icon_space = 0
+    selected_item_pixmap_style = "select_*.png"
+    scrollbar = false
+}
+
++ progress_bar {
+    id = "__timeout__"
+    left = 50%-140
+    top = 86%
+    width = 280
+    height = 3
+    fg_color = "#8F7BFF"
+    bg_color = "#2A2650"
+    border_color = "#2A2650"
+    show_text = false
+}
+
++ label {
+    left = 0
+    top = 94%
+    width = 100%
+    align = "center"
+    color = "#5E5885"
+    font = "Inter Regular 16"
+    text = "Use the arrow keys and Enter"
+}

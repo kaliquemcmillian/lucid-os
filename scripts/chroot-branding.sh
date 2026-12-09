@@ -62,8 +62,38 @@ update-alternatives --install /usr/share/plymouth/themes/default.plymouth defaul
   /usr/share/plymouth/themes/lucid/lucid.plymouth 200
 update-alternatives --set default.plymouth /usr/share/plymouth/themes/lucid/lucid.plymouth
 
+# ---- Lucid shell theme: Cinnamon's own theme, re-tinted midnight + violet, softer corners ----
+T=/usr/share/themes/Lucid/cinnamon
+rm -rf /usr/share/themes/Lucid; mkdir -p /usr/share/themes/Lucid
+cp -r /usr/share/cinnamon/theme "$T"
+sed -i -e 's/#1a1a1a/#0E0C1D/g' -e 's/#171717/#0B0918/g' -e 's/#242424/#15122B/g' -e 's/#2d2d2d/#1C1838/g' \
+       -e 's/#333333/#2A2650/g' -e 's/#393939/#2B2552/g' -e 's/#454545/#332C63/g' -e 's/#656565/#3A3270/g' \
+       -e 's/#3584e4/#8F7BFF/g' -e 's/#1f76e1/#7B66F0/g' -e 's/#1b6acb/#6E58E6/g' \
+       -e 's/rgba(228, 112, 91,/rgba(143, 123, 255,/g' -e 's/rgba(53, 132, 228,/rgba(143, 123, 255,/g' "$T/cinnamon.css"
+cat >> "$T/cinnamon.css" <<'CSS'
+
+/* ---- Lucid OS ---- */
+.panel-top, .panel-bottom, .panel-left, .panel-right { background-color: rgba(14, 12, 29, 0.94); font-weight: normal; }
+.panel-bottom { box-shadow: inset 0 1px rgba(143, 123, 255, 0.16); }
+.popup-menu-content { background-color: rgba(21, 18, 43, 0.98); border: 1px solid rgba(143, 123, 255, 0.22); border-radius: 18px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); padding: 8px; }
+.popup-menu-item { border-radius: 10px; }
+.popup-menu-item:active, .menu-application-button-selected, .menu-category-button-selected { background-color: rgba(143, 123, 255, 0.22); color: #FFFFFF; border-radius: 10px; }
+.menu-category-button:hover { background-color: rgba(143, 123, 255, 0.12); border-radius: 10px; }
+.menu-application-button, .menu-category-button { border-radius: 10px; }
+#menu-search-entry { background-color: rgba(255, 255, 255, 0.05); border: 1px solid rgba(143, 123, 255, 0.30); border-radius: 12px; padding: 8px 12px; }
+#menu-search-entry:focus { border-color: #8F7BFF; }
+.window-list-item-box { border-radius: 8px; }
+.window-list-item-box:hover { background-color: rgba(143, 123, 255, 0.12); }
+.window-list-item-box:focus { border-color: #8F7BFF; background-color: rgba(143, 123, 255, 0.18); }
+.applet-box { border-radius: 8px; }
+.applet-box:hover, .applet-box:checked { background-color: rgba(143, 123, 255, 0.14); }
+.switcher-list, .window-list-preview, .osd-window, .info-osd, .notification, #notification { background-color: rgba(21, 18, 43, 0.98); border: 1px solid rgba(143, 123, 255, 0.22); border-radius: 16px; }
+.switcher-list .item-box:selected, .switcher-list .item-box:focus { background-color: rgba(143, 123, 255, 0.22); border-radius: 12px; }
+.calendar-today { background-color: #8F7BFF; color: #0F0D1F; border-radius: 99px; }
+CSS
+
 # ---- desktop defaults (look, wallpaper, apps) ----
-GTK=Yaru-purple-dark; ICONS=Yaru-purple
+GTK=Yaru-purple-dark; ICONS=Yaru-purple-dark
 [ -d /usr/share/themes/$GTK ] || GTK=Yaru-dark
 [ -d /usr/share/icons/$ICONS ] || ICONS=Yaru
 BROWSER=org.gnome.Epiphany.desktop
@@ -85,7 +115,7 @@ theme='${GTK}'
 titlebar-font='Inter Bold 10'
 
 [org.cinnamon.theme]
-name='cinnamon'
+name='Lucid'
 
 [org.cinnamon.desktop.sound]
 theme-name='Yaru'

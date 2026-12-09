@@ -28,6 +28,7 @@ trap umounts EXIT
 
 step() { echo; echo "==== $* ===="; }
 
+if [ -z "${ISO_ONLY:-}" ]; then
 # 1. base system
 if [ ! -x "$CH/usr/bin/apt-get" ]; then
   step "Base system (Ubuntu $SUITE)"
@@ -73,33 +74,47 @@ step "Compressing the system (this is the slow part)"
 if [ -n "${FAST:-}" ]; then COMP=(-comp zstd -Xcompression-level 6); else COMP=(-comp xz -b 1M -Xbcj x86); fi
 mksquashfs "$CH" "$ISO/casper/filesystem.squashfs" -noappend -e boot/efi "${COMP[@]}" \
   -wildcards -e 'proc/*' -e 'sys/*' -e 'dev/*' -e 'run/*' -e 'tmp/*'
+else
+  step "Reusing the compressed system"
+  rm -rf "$ISO/EFI" "$ISO/boot"; mkdir -p "$ISO"/{boot/grub,EFI/boot}
+fi
 
 LSMARG=$(cat "$CH/etc/lucid-lsm" 2>/dev/null || true)
 cat > "$ISO/boot/grub/grub.cfg" <<EOF
 set default=0
 set timeout=5
-set color_normal=light-gray/black
-set menu_color_normal=light-gray/black
-set menu_color_highlight=white/magenta
 insmod all_video
 insmod gfxterm
+insmod gfxmenu
+insmod png
+set gfxmode=1920x1080,auto
+set gfxpayload=keep
+loadfont /boot/grub/themes/lucid/inter-16.pf2
+loadfont /boot/grub/themes/lucid/inter-20.pf2
+loadfont /boot/grub/themes/lucid/inter-24.pf2
+terminal_output gfxterm
+set theme=/boot/grub/themes/lucid/theme.txt
 menuentry "Try or Install Lucid OS" {
   set gfxpayload=keep
   linux /casper/vmlinuz boot=casper quiet splash $LSMARG ---
   initrd /casper/initrd
 }
-menuentry "Lucid OS (safe graphics)" {
+menuentry "Lucid OS  ·  safe graphics" {
   linux /casper/vmlinuz boot=casper nomodeset quiet splash $LSMARG ---
   initrd /casper/initrd
 }
 if [ "\$grub_platform" = "efi" ]; then
 menuentry "Boot from next drive" { exit 1 }
-menuentry "UEFI firmware settings" { fwsetup }
+menuentry "BIOS / UEFI settings" { fwsetup }
 fi
 EOF
 
+mkdir -p "$ISO/boot/grub/themes"
+cp -r "$CH/boot/grub/themes/lucid" "$ISO/boot/grub/themes/"
+
 # UEFI (Secure Boot): Ubuntu's signed shim + signed GRUB
-SHIM=$(ls "$CH"/usr/lib/shim/shimx64.efi.signed.latest "$CH"/usr/lib/shim/shimx64.efi.signed 2>/dev/null | head -1)
+SHIM="$CH$(chroot "$CH" readlink -f /usr/lib/shim/shimx64.efi.signed.latest)"
+[ -f "$SHIM" ] || SHIM="$CH$(chroot "$CH" readlink -f /usr/lib/shim/shimx64.efi.signed)"
 cp "$SHIM" "$ISO/EFI/boot/bootx64.efi"
 cp "$CH/usr/lib/shim/mmx64.efi" "$ISO/EFI/boot/mmx64.efi"
 cp "$CH/usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed" "$ISO/EFI/boot/grubx64.efi"
@@ -111,14 +126,13 @@ mcopy -i "$EFIIMG" "$ISO"/EFI/boot/* ::/EFI/boot/
 # Legacy BIOS
 cat > "$WORK/bios-embed.cfg" <<'EOF'
 search --file --set=root /.disk/info
-set prefix=($root)/boot/grub
 configfile ($root)/boot/grub/grub.cfg
 EOF
 mkdir -p "$ISO/boot/grub/i386-pc"
 chroot "$CH" true
 cp "$WORK/bios-embed.cfg" "$CH/tmp/bios-embed.cfg"
 chroot "$CH" grub-mkstandalone -O i386-pc-eltorito -o /tmp/eltorito.img \
-  --install-modules="linux normal iso9660 biosdisk search search_fs_file configfile echo test all_video gfxterm part_msdos part_gpt" \
+  --install-modules="linux normal iso9660 biosdisk search search_fs_file configfile echo test all_video gfxterm gfxmenu png font part_msdos part_gpt" \
   --modules="linux normal iso9660 biosdisk search search_fs_file configfile" \
   --locales="" --fonts="" "boot/grub/grub.cfg=/tmp/bios-embed.cfg"
 mv "$CH/tmp/eltorito.img" "$ISO/boot/grub/i386-pc/eltorito.img"

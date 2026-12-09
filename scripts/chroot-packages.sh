@@ -38,7 +38,7 @@ apt-get -y install --no-install-recommends systemd-sysv apt-utils dialog
 apt-get -y full-upgrade
 
 PKGS=$(grep -v '^\s*#' /tmp/packages.txt | grep -v '^\s*$' | tr '\n' ' ')
-apt-get -y install $PKGS
+apt-get -y install $PKGS || { apt-get update; apt-get -y install $PKGS; } || { sleep 30; apt-get update; apt-get -y install --fix-missing $PKGS; }
 
 # Nothing snap-based slipped in.
 if dpkg -l snapd 2>/dev/null | grep -q '^ii'; then apt-get -y purge snapd; fi

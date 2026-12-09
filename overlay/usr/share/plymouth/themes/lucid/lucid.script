@@ -1,41 +1,58 @@
-// Lucid OS boot screen: the L logo with three dots that wake up in turn.
-Window.SetBackgroundTopColor(0.059, 0.051, 0.122);
-Window.SetBackgroundBottomColor(0.059, 0.051, 0.122);
+// Lucid OS boot screen — clean: the L fades in, its dot wakes with a soft glow,
+// and a hairline under the logo tracks real boot progress. Sized to any screen.
+Window.SetBackgroundTopColor(0.055, 0.047, 0.114);
+Window.SetBackgroundBottomColor(0.055, 0.047, 0.114);
 
-logo.image = Image("logo.png");
-logo.sprite = Sprite(logo.image);
-logo.x = Window.GetX() + Window.GetWidth() / 2 - logo.image.GetWidth() / 2;
-logo.y = Window.GetY() + Window.GetHeight() / 2 - logo.image.GetHeight() / 2 - 40;
-logo.sprite.SetPosition(logo.x, logo.y, 1);
+W = Window.GetWidth(); H = Window.GetHeight(); X0 = Window.GetX(); Y0 = Window.GetY();
+s = (H * 0.16) / 720;                       // logo is 16% of screen height
 
-dot_off = Image("dot.png");
-dot_on = Image("dot-on.png");
-for (i = 0; i < 3; i++) {
-  dots[i] = Sprite(dot_off);
-  dots[i].SetPosition(Window.GetX() + Window.GetWidth() / 2 - 48 + i * 36, logo.y + logo.image.GetHeight() + 60, 2);
-}
+L_img = Image("logo.png");
+lw = Math.Int(532 * s); lh = Math.Int(720 * s);
+L = Sprite(L_img.Scale(lw, lh));
+lx = X0 + W / 2 - lw / 2; ly = Y0 + H / 2 - lh / 2 - lh * 0.12;
+L.SetPosition(lx, ly, 2); L.SetOpacity(0);
 
-tick = 0;
+// dot center in logo pixels: (392.8, 196.4), radius 62.8 (of 532x720)
+dcx = lx + 392.8 * s; dcy = ly + 196.4 * s; dr = 62.8 * s;
+D = Sprite(Image("dot.png").Scale(Math.Int(dr * 2), Math.Int(dr * 2)));
+D.SetPosition(dcx - dr, dcy - dr, 3); D.SetOpacity(0);
+gsz = Math.Int(dr * 9.5);
+G = Sprite(Image("glow.png").Scale(gsz, gsz));
+G.SetPosition(dcx - gsz / 2, dcy - gsz / 2, 1); G.SetOpacity(0);
+
+// progress hairline
+bw = Math.Int(lw * 1.35); bh = Math.Max(2, Math.Int(H / 540));
+bx = X0 + W / 2 - bw / 2; by = ly + lh + lh * 0.38;
+T = Sprite(Image("track.png").Scale(bw, bh)); T.SetPosition(bx, by, 2); T.SetOpacity(0);
+bar_img = Image("bar.png");
+B = Sprite(); B.SetPosition(bx, by, 3);
+
+t = 0; progress = 0;
 fun refresh() {
-  tick++;
-  step = Math.Int(tick / 18) % 3;
-  for (i = 0; i < 3; i++) {
-    if (i == step) dots[i].SetImage(dot_on); else dots[i].SetImage(dot_off);
-  }
+  t++;
+  a = Math.Min(1, t / 40);                    // ~1s fade in
+  L.SetOpacity(a); T.SetOpacity(a * 0.9);
+  da = Math.Min(1, Math.Max(0, (t - 30) / 30));
+  D.SetOpacity(da);
+  G.SetOpacity(da * (0.55 + 0.45 * Math.Sin(t / 22)));   // slow breathing glow
+  w = Math.Int(bw * progress);
+  if (w > 0) { B.SetImage(bar_img.Scale(w, bh)); B.SetOpacity(a); }
 }
 Plymouth.SetRefreshFunction(refresh);
+fun boot_progress(duration, p) { if (p > progress) progress = p; }
+Plymouth.SetBootProgressFunction(boot_progress);
 
-// password prompt (encrypted disks)
+// disk password (encrypted installs)
 fun display_password(prompt, bullets) {
-  global.msg = Sprite(Image.Text(prompt + "  " + bullets, 0.95, 0.93, 1.0));
-  global.msg.SetPosition(Window.GetX() + Window.GetWidth() / 2 - global.msg.GetImage().GetWidth() / 2, logo.y + logo.image.GetHeight() + 110, 3);
+  global.pm = Sprite(Image.Text(prompt + "   " + bullets, 0.95, 0.93, 1.0, 1, "Inter 14"));
+  global.pm.SetPosition(X0 + W / 2 - global.pm.GetImage().GetWidth() / 2, by + bh + 36, 4);
+  global.pm.SetOpacity(1);
 }
-fun display_normal() { if (global.msg) global.msg.SetOpacity(0); }
+fun display_normal() { if (global.pm) global.pm.SetOpacity(0); }
 Plymouth.SetDisplayPasswordFunction(display_password);
 Plymouth.SetDisplayNormalFunction(display_normal);
-
 fun message(text) {
-  global.m2 = Sprite(Image.Text(text, 0.72, 0.70, 0.84));
-  global.m2.SetPosition(Window.GetX() + Window.GetWidth() / 2 - global.m2.GetImage().GetWidth() / 2, Window.GetY() + Window.GetHeight() - 60, 3);
+  global.mm = Sprite(Image.Text(text, 0.64, 0.62, 0.78, 1, "Inter 11"));
+  global.mm.SetPosition(X0 + W / 2 - global.mm.GetImage().GetWidth() / 2, Y0 + H - 48, 4);
 }
 Plymouth.SetMessageFunction(message);
