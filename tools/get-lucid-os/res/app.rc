@@ -1,0 +1,26 @@
+1 ICON "lucid.ico"
+1 24 "app.manifest"
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEOS 0x40004
+FILETYPE 0x1
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "Kalique McMillian Productions"
+      VALUE "FileDescription", "Get Lucid OS"
+      VALUE "FileVersion", "1.0.0"
+      VALUE "ProductName", "Get Lucid OS"
+      VALUE "ProductVersion", "1.0.0"
+      VALUE "LegalCopyright", "(c) 2026 Kalique McMillian Productions"
+      VALUE "OriginalFilename", "Get Lucid OS.exe"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

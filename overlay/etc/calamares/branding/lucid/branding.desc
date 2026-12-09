@@ -1,0 +1,30 @@
+---
+componentName: lucid
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1024px,680px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+    productName:         Lucid OS
+    shortProductName:    Lucid OS
+    version:             1.0
+    shortVersion:        1.0
+    versionedName:       Lucid OS 1.0
+    shortVersionedName:  Lucid OS 1.0
+    bootloaderEntryName: Lucid OS
+    productUrl:          https://github.com/kaliquemcmillian/lucid-os
+    supportUrl:          https://github.com/kaliquemcmillian/lucid-os/issues
+images:
+    productLogo:         "logo.png"
+    productIcon:         "icon.png"
+    productWelcome:      "welcome.png"
+slideshow:               "show.qml"
+slideshowAPI:            1
+style:
+   SidebarBackground:        "#0F0D1F"
+   SidebarText:              "#F1EEFF"
+   SidebarTextCurrent:       "#0F0D1F"
+   SidebarBackgroundCurrent: "#8F7BFF"

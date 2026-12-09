@@ -1,0 +1,47 @@
+#!/bin/bash
+# Runs as root via pkexec. $1 = the DaVinci Resolve Linux .zip the user downloaded.
+set -e
+zip="$1"
+[ -f "$zip" ] || { echo "Download not found"; exit 1; }
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+echo "# Unpacking DaVinci Resolve"
+unzip -o -q "$zip" -d "$work"
+run=$(find "$work" -maxdepth 2 -name '*.run' | head -1)
+[ -n "$run" ] || { echo "No installer inside the zip"; exit 1; }
+chmod +x "$run"
+echo "# Installing DaVinci Resolve (this takes a few minutes)"
+SKIP_PACKAGE_CHECK=1 "$run" -i -y >/var/log/lucid-resolve-install.log 2>&1
+[ -x /opt/resolve/bin/resolve ] || { echo "Blackmagic's installer did not finish. See /var/log/lucid-resolve-install.log"; exit 1; }
+
+echo "# Fixing Linux library conflicts"
+mkdir -p /opt/resolve/libs/disabled-by-lucid
+for l in libglib-2.0.so libgio-2.0.so libgmodule-2.0.so libgobject-2.0.so; do
+  mv /opt/resolve/libs/${l}* /opt/resolve/libs/disabled-by-lucid/ 2>/dev/null || true
+done
+
+echo "# Setting up your graphics for Resolve"
+mode=$(/usr/local/sbin/lucid-gpu-detect)
+mkdir -p /etc/lucid
+env="QT_QPA_PLATFORM=xcb"
+if [ "$mode" = rusticl ]; then
+  # Built-in AMD graphics that AMD's compute driver doesn't cover: use Mesa's OpenCL instead.
+  DEBIAN_FRONTEND=noninteractive apt-get install -y mesa-opencl-icd >/dev/null 2>&1 || true
+  env="$env RUSTICL_ENABLE=radeonsi"
+fi
+# Several GPUs (e.g. built-in + card): prefer the strongest one.
+[ "$(lspci | grep -Eic 'vga|display|3d')" -gt 1 ] && env="$env DRI_PRIME=1"
+echo "$env" > /etc/lucid/resolve.env
+echo "$mode" > /etc/lucid/resolve.gpu
+
+cat > /usr/local/bin/lucid-resolve <<'WRAP'
+#!/bin/bash
+[ -f /etc/lucid/resolve.env ] && export $(cat /etc/lucid/resolve.env)
+exec /opt/resolve/bin/resolve "$@"
+WRAP
+chmod +x /usr/local/bin/lucid-resolve
+for d in /usr/share/applications/*esolve*.desktop /usr/share/applications/com.blackmagicdesign*.desktop; do
+  [ -f "$d" ] && sed -i 's#^Exec=/opt/resolve/bin/resolve#Exec=/usr/local/bin/lucid-resolve#' "$d"
+done
+update-desktop-database -q 2>/dev/null || true
+echo "100"

@@ -1,0 +1,24 @@
+#!/bin/bash
+# Game Ready Check: shows whether this PC meets what modern Linux anti-cheat (e.g. Fortnite's EAC v2) checks for.
+ok="<span foreground='#3DDC84'>✔</span>"; no="<span foreground='#FF6B7A'>✘</span>"
+row(){ if [ "$1" = 1 ]; then echo "$ok  <b>$2</b>"; else echo "$no  <b>$2</b>  <small>$3</small>"; fi; }
+sb=0; mokutil --sb-state 2>/dev/null | grep -qi "enabled" && sb=1
+tpm=0; [ -e /dev/tpmrm0 ] || [ -e /dev/tpm0 ] && tpm=1
+[ -f /sys/class/tpm/tpm0/tpm_version_major ] && [ "$(cat /sys/class/tpm/tpm0/tpm_version_major)" != 2 ] && tpm=0
+iommu=0; [ -n "$(ls -A /sys/class/iommu 2>/dev/null)" ] && iommu=1
+lock=0; grep -q '\[integrity\]\|\[confidentiality\]' /sys/kernel/security/lockdown 2>/dev/null && lock=1
+bpf=0; grep -q bpf /sys/kernel/security/lsm 2>/dev/null && bpf=1
+kx=0; [ "$(cat /proc/sys/kernel/kexec_load_disabled 2>/dev/null)" = 1 ] && kx=1
+total=$((sb+tpm+iommu+lock+bpf+kx))
+if [ $total = 6 ]; then head="<span foreground='#3DDC84'><b>Game ready.</b></span> This PC meets every anti-cheat check Lucid OS knows about."
+else head="<span foreground='#FFB35C'><b>Not quite.</b></span> Fix the red items below. Most are switches in your PC's BIOS/UEFI settings."; fi
+zenity --info --width=560 --window-icon=lucid-os --title="Game Ready Check" --text="$head
+
+$(row $sb 'Secure Boot' '— turn on Secure Boot in BIOS (Windows UEFI mode / standard keys)')
+$(row $tpm 'TPM 2.0' '— turn on fTPM (AMD) or PTT (Intel) in BIOS')
+$(row $iommu 'IOMMU' '— turn on IOMMU / AMD-Vi / VT-d in BIOS')
+$(row $lock 'Kernel lockdown' '— turns on automatically once Secure Boot is on')
+$(row $bpf 'BPF security module' '— restart once after installing Lucid OS')
+$(row $kx 'kexec disabled' '— restart once after installing Lucid OS')
+
+<small>Whether a game runs on Linux is still the publisher's choice. Call of Duty, Valorant and some others block Linux no matter what.</small>"

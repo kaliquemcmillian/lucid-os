@@ -1,0 +1,36 @@
+#!/bin/bash
+T="DaVinci Resolve Setup"
+W="--width=480 --window-icon=lucid-os"
+if [ -x /opt/resolve/bin/resolve ]; then
+  zenity --question $W --title="$T" --text="DaVinci Resolve is already installed.\n\nRun setup again (for example after downloading a newer version)?" || exit 0
+fi
+zenity --info $W --title="$T" --ok-label="Open download page" --text="<b>Lucid OS will install DaVinci Resolve for you.</b>\n\n1. Your browser opens Blackmagic's download page.\n2. Choose <b>DaVinci Resolve</b> (free) or <b>Studio</b>, pick <b>Linux</b>, and download it.\n3. Leave this window open. Lucid OS finds the download and does the rest." || exit 0
+start=$(date +%s)
+xdg-open "https://www.blackmagicdesign.com/products/davinciresolve" >/dev/null 2>&1 &
+dl=$(xdg-user-dir DOWNLOAD 2>/dev/null || echo "$HOME/Downloads")
+found=$(mktemp)
+(
+  while :; do
+    f=$(ls -t "$dl"/DaVinci_Resolve*Linux*.zip 2>/dev/null | head -1)
+    if [ -n "$f" ] && ! ls "$dl"/*.part "$dl"/*.crdownload >/dev/null 2>&1; then
+      s1=$(stat -c %s "$f"); sleep 3; s2=$(stat -c %s "$f")
+      if [ "$s1" = "$s2" ] && [ "$s1" -gt 100000000 ]; then echo "$f" > "$found"; echo 100; exit 0; fi
+    fi
+    echo "# Waiting for your DaVinci Resolve download…"
+    sleep 2
+  done
+) | zenity --progress --pulsate --auto-close $W --title="$T" --text="Waiting for your DaVinci Resolve download…"
+zipf=$(cat "$found"); rm -f "$found"
+if [ -z "$zipf" ]; then
+  zipf=$(zenity --file-selection --title="Pick the DaVinci Resolve Linux .zip you downloaded" --file-filter="*.zip") || exit 0
+fi
+pkexec /usr/local/sbin/lucid-resolve-install "$zipf" | zenity --progress --pulsate --auto-close --no-cancel $W --title="$T" --text="Installing DaVinci Resolve…"
+if [ -x /opt/resolve/bin/resolve ]; then
+  gpu=$(cat /etc/lucid/resolve.gpu 2>/dev/null)
+  extra=""
+  [ "$gpu" = rusticl ] && extra="\n\nYour computer uses built-in AMD graphics. Lucid OS set up the best driver for it, but Blackmagic doesn't officially support built-in graphics on Linux, so Resolve may run slowly or not open. Kdenlive and Shotcut are good options on this computer."
+  [ "$gpu" = none ] && extra="\n\nNo supported graphics card was found, so Resolve may not open."
+  zenity --info $W --title="$T" --text="<b>DaVinci Resolve is installed.</b>\nYou'll find it in the menu under Sound &amp; Video.$extra"
+else
+  zenity --error $W --title="$T" --text="The install didn't finish. Try running DaVinci Resolve Setup again."
+fi

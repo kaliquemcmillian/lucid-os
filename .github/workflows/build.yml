@@ -1,0 +1,55 @@
+name: Build Lucid OS
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Lucid OS version"
+        required: true
+        default: "1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free up disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost /usr/share/swift
+          sudo docker image prune -af >/dev/null 2>&1 || true
+          df -h /
+
+      - name: Build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y debootstrap squashfs-tools xorriso dosfstools mtools
+          # Ubuntu 24.04's debootstrap doesn't know 26.04 yet; it uses the same recipe.
+          [ -e /usr/share/debootstrap/scripts/resolute ] || sudo ln -s gutsy /usr/share/debootstrap/scripts/resolute
+
+      - name: Build the ISO
+        run: sudo LUCID_VERSION="${{ inputs.version }}" WORK=/lucid OUT=/lucid/out ./build.sh
+
+      - name: Split for download (GitHub allows 2 GB per file)
+        run: |
+          cd /lucid/out
+          ISO=Lucid-OS-${{ inputs.version }}-amd64.iso
+          sudo split -b 1900M -d -a 2 "$ISO" Lucid-OS-amd64.iso.part
+          sha256sum "$ISO" | awk '{print $1}' | sudo tee Lucid-OS-amd64.iso.sha256
+          { echo "version=${{ inputs.version }}"; echo "size=$(stat -c %s "$ISO")"; ls Lucid-OS-amd64.iso.part* | sed 's/^/part=/'; } | sudo tee Lucid-OS-amd64.manifest
+          sudo rm -f "$ISO" "$ISO.sha256"
+          ls -la
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd /lucid/out
+          gh release delete "v${{ inputs.version }}" --yes --cleanup-tag -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+          gh release create "v${{ inputs.version }}" -R "$GITHUB_REPOSITORY" \
+            --title "Lucid OS ${{ inputs.version }}" --notes-file "$GITHUB_WORKSPACE/RELEASE.md" --latest \
+            Lucid-OS-amd64.manifest Lucid-OS-amd64.iso.sha256 Lucid-OS-amd64.iso.part*

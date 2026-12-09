@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install Lucid OS
+Comment=Install Lucid OS on this computer
+Exec=sudo -E calamares
+Icon=lucid-os
+Terminal=false
+Categories=System;

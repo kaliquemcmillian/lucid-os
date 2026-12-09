@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Lucid OS
+Description=Lucid OS boot animation
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/lucid
+ScriptFile=/usr/share/plymouth/themes/lucid/lucid.script

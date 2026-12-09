@@ -1,0 +1,10 @@
+#!/bin/bash
+# Gives the installed system a "Lucid OS" entry in the PC's boot menu (UEFI only).
+[ -d /sys/firmware/efi ] || exit 0
+command -v efibootmgr >/dev/null || exit 0
+esp=$(findmnt -n -o SOURCE /boot/efi) || exit 0
+disk=/dev/$(lsblk -no pkname "$esp" | head -1)
+part=$(cat /sys/class/block/$(basename "$esp")/partition)
+[ -f /boot/efi/EFI/ubuntu/shimx64.efi ] || exit 0
+efibootmgr | grep -q "Lucid OS" && exit 0
+efibootmgr -c -d "$disk" -p "$part" -L "Lucid OS" -l '\EFI\ubuntu\shimx64.efi' >/dev/null || true

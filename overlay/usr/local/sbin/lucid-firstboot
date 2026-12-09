@@ -1,0 +1,14 @@
+#!/bin/bash
+# First-boot jobs on an installed Lucid OS. Runs each boot until everything is done.
+DONE=/var/lib/lucid/firstboot.done
+mkdir -p /var/lib/lucid
+[ -f "$DONE" ] && exit 0
+for i in $(seq 1 60); do
+  curl -fsI --max-time 5 https://packages.mozilla.org >/dev/null 2>&1 && break
+  sleep 5
+done
+ok=1
+if ! command -v firefox >/dev/null; then /usr/local/sbin/lucid-install-firefox || ok=0; fi
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || ok=0
+[ $ok = 1 ] && touch "$DONE"
+exit 0

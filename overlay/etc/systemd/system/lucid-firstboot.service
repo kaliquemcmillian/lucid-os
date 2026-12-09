@@ -1,0 +1,14 @@
+[Unit]
+Description=Lucid OS first-boot setup (Firefox, Flathub)
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/lucid/firstboot.done
+ConditionKernelCommandLine=!boot=casper
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lucid-firstboot
+TimeoutStartSec=30min
+
+[Install]
+WantedBy=multi-user.target

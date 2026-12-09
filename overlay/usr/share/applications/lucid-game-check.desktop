@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Game Ready Check
+Comment=Check Secure Boot, TPM and other anti-cheat requirements
+Exec=/usr/local/bin/lucid-game-check
+Icon=lucid-os
+Terminal=false
+Categories=Game;System;

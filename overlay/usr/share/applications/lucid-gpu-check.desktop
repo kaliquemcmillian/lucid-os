@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=GPU Check
+Comment=See your graphics and whether DaVinci Resolve can use them
+Exec=/usr/local/bin/lucid-gpu-check
+Icon=lucid-os
+Terminal=false
+Categories=System;

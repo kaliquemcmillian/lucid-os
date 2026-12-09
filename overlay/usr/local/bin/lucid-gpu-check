@@ -1,0 +1,11 @@
+#!/bin/bash
+T="GPU Check"
+gpus=$(lspci | grep -Ei 'vga|display|3d' | sed 's/^[^:]*: //' | sed 's/Advanced Micro Devices, Inc. \[AMD\/ATI\]/AMD/')
+mode=$(/usr/local/sbin/lucid-gpu-detect)
+case $mode in
+  rocm) verdict="<span foreground='#3DDC84'><b>Ready for DaVinci Resolve.</b></span> AMD's compute driver sees your graphics card.";;
+  rusticl) verdict="<span foreground='#FFB35C'><b>Limited.</b></span> This is AMD graphics that AMD's compute driver doesn't cover (usually built-in graphics). DaVinci Resolve Setup will switch to Mesa's driver, but Resolve may not run well.";;
+  *) verdict="<span foreground='#FF6B7A'><b>Not supported.</b></span> No graphics card that DaVinci Resolve can use was found.";;
+esac
+ocl=$(timeout 25 clinfo -l 2>/dev/null | sed 's/^ *//' | head -8)
+zenity --info --width=560 --window-icon=lucid-os --title="$T" --text="<b>Graphics found</b>\n$(echo "$gpus" | sed 's/&/\&amp;/g')\n\n<b>For DaVinci Resolve</b>\n$verdict\n\n<small>OpenCL: ${ocl:-none}</small>"

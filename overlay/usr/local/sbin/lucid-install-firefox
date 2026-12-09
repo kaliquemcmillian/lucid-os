@@ -1,0 +1,30 @@
+#!/bin/bash
+# Installs the official Firefox from Mozilla's own APT repository (Ubuntu only ships it as a snap).
+set -e
+FPR="35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3"
+install -d -m 0755 /etc/apt/keyrings
+tmp=$(mktemp)
+curl -fsSL --retry 3 https://packages.mozilla.org/apt/repo-signing-key.gpg -o "$tmp"
+got=$(gpg -n -q --import --import-options import-show "$tmp" 2>/dev/null | awk '/pub/{getline; gsub(/^ +| +$/,""); print; exit}')
+if [ "$got" != "$FPR" ]; then echo "Mozilla key fingerprint mismatch ($got)"; rm -f "$tmp"; exit 1; fi
+mv "$tmp" /etc/apt/keyrings/packages.mozilla.org.asc
+chmod 644 /etc/apt/keyrings/packages.mozilla.org.asc
+cat > /etc/apt/sources.list.d/mozilla.sources <<'SRC'
+Types: deb
+URIs: https://packages.mozilla.org/apt
+Suites: mozilla
+Components: main
+Signed-By: /etc/apt/keyrings/packages.mozilla.org.asc
+SRC
+cat > /etc/apt/preferences.d/mozilla <<'PIN'
+Package: *
+Pin: origin packages.mozilla.org
+Pin-Priority: 1000
+
+Package: firefox
+Pin: release o=Ubuntu
+Pin-Priority: -1
+PIN
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y firefox
+update-alternatives --set x-www-browser /usr/bin/firefox 2>/dev/null || true

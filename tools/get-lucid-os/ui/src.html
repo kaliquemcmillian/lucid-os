@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Get Lucid OS</title>
+<style>
+/*FONTS*/
+:root{--bg:#0F0D1F;--panel:#17142E;--line:#2A2650;--text:#F1EEFF;--dim:#A39DC7;--violet:#8F7BFF;--ok:#3DDC84;--bad:#FF6B7A}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;overflow:hidden;user-select:none}
+.wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
+.mark{width:92px;height:124px;margin-bottom:26px}
+.mark .dot{transform-origin:232px 96px;transition:.3s}
+.busy .mark .dot{animation:wake 1.4s ease-in-out infinite}
+@keyframes wake{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.done .mark .dot{fill:var(--ok)}
+h1{font-family:'Michroma';font-weight:400;font-size:26px;letter-spacing:6px}
+h1 b{color:var(--violet);font-weight:400}
+.sub{color:var(--dim);font-size:15px;margin:12px 0 30px;line-height:1.45;max-width:400px}
+.btn{font-family:'Michroma';font-size:13px;letter-spacing:3px;padding:15px 34px;border:0;border-radius:10px;background:var(--violet);color:#0F0D1F;cursor:pointer;transition:.15s}
+.btn:hover{background:#A595FF}.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--text);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--violet)}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.bar{width:380px;height:8px;background:var(--panel);border-radius:8px;overflow:hidden;margin:6px 0 14px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--violet);border-radius:8px;transition:width .3s linear}
+.bar.indet i{width:30%!important;animation:slide 1.2s ease-in-out infinite}
+@keyframes slide{from{left:-30%}to{left:100%}}
+.pct{font-family:'Michroma';font-size:44px;letter-spacing:2px;margin-bottom:6px}
+.pct small{font-size:18px;color:var(--dim)}
+.phase{font-family:'Michroma';font-size:11px;letter-spacing:4px;color:var(--violet);margin-bottom:14px;text-transform:uppercase}
+.stats{color:var(--dim);font-size:13px;display:flex;gap:18px;justify-content:center;margin-bottom:22px}
+.link{background:none;border:0;color:var(--dim);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.err{color:var(--bad);font-size:14px;margin-bottom:22px;max-width:400px;line-height:1.4}
+.hidden{display:none!important}
+.foot{position:fixed;bottom:14px;left:0;right:0;text-align:center;color:#5E5885;font-size:11px;letter-spacing:1px}
+</style></head>
+<body><div class="wrap" id="wrap">
+<svg class="mark" viewBox="40 0 260 352"><path d="M40,0 h72 v196 a84,84 0 0 0 84,84 h104 v72 h-104 a156,156 0 0 1 -156,-156 z" fill="#8F7BFF"/><circle class="dot" cx="232" cy="96" r="30" fill="#F1EEFF"/></svg>
+<h1>LUCID <b>OS</b></h1>
+
+<div id="idle"><p class="sub">Downloads Lucid OS from GitHub, checks every byte, and saves <b>Lucid OS.iso</b> to your desktop. About 4 GB.</p>
+<button class="btn" onclick="start()" id="go">DOWNLOAD</button></div>
+
+<div id="work" class="hidden"><p class="sub" id="worksub">Leave this open. You can keep using your PC.</p>
+<div class="phase" id="phase">Connecting</div>
+<div class="pct" id="pct">0<small>%</small></div>
+<div class="bar indet" id="bar"><i id="fill"></i></div>
+<div class="stats"><span id="size"></span><span id="speed"></span><span id="eta"></span></div>
+<button class="link" onclick="glCancel()">Cancel</button></div>
+
+<div id="fin" class="hidden"><p class="sub"><b>Lucid OS.iso is on your desktop.</b><br>Next, flash it to a USB drive (8 GB or bigger).</p>
+<div class="row"><button class="btn" id="fpbtn" onclick="glFlashPoint()">OPEN FLASH POINT</button><button class="btn ghost" onclick="glReveal()">SHOW FILE</button></div></div>
+
+<div id="bad" class="hidden"><p class="err" id="errmsg"></p><button class="btn" onclick="start()">DOWNLOAD</button></div>
+</div>
+<div class="foot">by Kalique McMillian Productions</div>
+<script>
+const $=id=>document.getElementById(id);
+function show(id){['idle','work','fin','bad'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function gb(n){return (n/1e9).toFixed(2)+' GB'}
+function eta(s){if(s<0)return'';if(s<60)return s+'s left';const m=Math.floor(s/60);return m<60?m+'m left':Math.floor(m/60)+'h '+(m%60)+'m left'}
+async function start(){show('work');$('wrap').className='wrap busy';$('bar').className='bar indet';$('phase').textContent='Connecting';$('pct').innerHTML='0<small>%</small>';await glStart()}
+window.gl={on(m){
+  if(m.type==='progress'){
+    if(m.phase==='connecting')return;
+    $('phase').textContent=m.phase==='checking'?'Checking every byte':'Downloading';
+    $('bar').className='bar';const p=m.total?m.done*100/m.total:0;
+    $('fill').style.width=p+'%';$('pct').innerHTML=Math.floor(p)+'<small>%</small>';
+    $('size').textContent=gb(m.done)+' of '+gb(m.total);$('speed').textContent=m.speed>0?(m.speed/1e6).toFixed(1)+' MB/s':'';$('eta').textContent=eta(m.eta);
+  }else if(m.type==='done'){$('wrap').className='wrap done';show('fin');glHasFlashPoint().then(h=>$('fpbtn').classList.toggle('hidden',!h))}
+  else if(m.type==='error'){$('wrap').className='wrap';$('errmsg').textContent=m.message;show('bad')}
+  else if(m.type==='cancelled'){$('wrap').className='wrap';show('idle');$('go').textContent='RESUME'}
+}};
+glExisting().then(e=>{if(e)$('go').textContent='RESUME'});
+</script></body></html>

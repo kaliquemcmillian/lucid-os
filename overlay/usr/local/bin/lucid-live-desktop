@@ -1,0 +1,8 @@
+#!/bin/bash
+# Live session only: put "Install Lucid OS" on the desktop.
+grep -q "boot=casper" /proc/cmdline || exit 0
+desk=$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")
+mkdir -p "$desk"
+cp /usr/share/applications/install-lucid-os.desktop "$desk/"
+chmod +x "$desk/install-lucid-os.desktop"
+gio set "$desk/install-lucid-os.desktop" metadata::trusted true 2>/dev/null || true

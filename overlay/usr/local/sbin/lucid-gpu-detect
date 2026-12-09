@@ -1,0 +1,7 @@
+#!/bin/bash
+# Prints one word: rocm (AMD compute driver sees a GPU), rusticl (AMD GPU, needs Mesa OpenCL), none.
+amd=$(lspci -nn | grep -Ei 'vga|display|3d' | grep -ci 'amd\|ati')
+if timeout 25 clinfo -l 2>/dev/null | grep -qi 'device #'; then
+  if timeout 25 clinfo 2>/dev/null | grep -Ei 'Device Type' | grep -qi gpu; then echo rocm; exit 0; fi
+fi
+[ "$amd" -gt 0 ] && echo rusticl || echo none

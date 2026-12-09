@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Windows
+Comment=Full Windows 11 desktop
+Exec=/usr/local/bin/lucid-windows desktop
+Icon=lucid-windows
+Terminal=false
+Categories=X-Windows;
+Actions=Apps;Stop;
+
+[Desktop Action Apps]
+Name=Refresh Windows Apps in the menu
+Exec=/usr/local/bin/lucid-windows apps
+
+[Desktop Action Stop]
+Name=Shut Down Windows
+Exec=/usr/local/bin/lucid-windows stop

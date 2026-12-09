@@ -1,0 +1,146 @@
+#!/bin/bash
+# Runs INSIDE the chroot after chroot-packages.sh and after overlay/ has been copied in.
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
+VERSION="${LUCID_VERSION:-1.0}"
+
+# Extra packages added after the first package pass (safe to repeat).
+PKGS=$(grep -v '^\s*#' /tmp/packages.txt | grep -v '^\s*$' | tr '\n' ' ')
+apt-get -y install $PKGS
+
+# ---- identity: Lucid OS, built on Ubuntu (kept through system updates) ----
+if ! dpkg-divert --list /usr/lib/os-release | grep -q lucid; then
+  dpkg-divert --package lucid-os --divert /usr/lib/os-release.ubuntu --rename --add /usr/lib/os-release
+fi
+cat > /usr/lib/os-release <<EOF
+PRETTY_NAME="Lucid OS ${VERSION}"
+NAME="Lucid OS"
+VERSION_ID="${VERSION}"
+VERSION="${VERSION}"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+VARIANT="Lucid OS"
+VARIANT_ID=lucid
+HOME_URL="https://github.com/kaliquemcmillian/lucid-os"
+SUPPORT_URL="https://github.com/kaliquemcmillian/lucid-os/issues"
+BUG_REPORT_URL="https://github.com/kaliquemcmillian/lucid-os/issues"
+UBUNTU_CODENAME=resolute
+LOGO=lucid-os
+EOF
+ln -sf ../usr/lib/os-release /etc/os-release
+cat > /etc/lsb-release <<EOF
+DISTRIB_ID=LucidOS
+DISTRIB_RELEASE=${VERSION}
+DISTRIB_CODENAME=resolute
+DISTRIB_DESCRIPTION="Lucid OS ${VERSION}"
+EOF
+echo "Lucid OS ${VERSION} \\n \\l" > /etc/issue
+echo "Lucid OS ${VERSION}" > /etc/issue.net
+
+# ---- privacy: nothing reports back (crash reports, usage stats, news/ads in apt and the terminal) ----
+for p in apport apport-gtk whoopsie ubuntu-report popularity-contest kerneloops; do
+  dpkg -s $p >/dev/null 2>&1 && apt-get -y purge $p || true
+done
+rm -f /etc/apt/apt.conf.d/20apt-esm-hook.conf
+[ -f /etc/default/motd-news ] && sed -i 's/^ENABLED=.*/ENABLED=0/' /etc/default/motd-news
+systemctl disable motd-news.timer 2>/dev/null || true
+command -v pro >/dev/null && pro config set apt_news=false >/dev/null 2>&1 || true
+
+# ---- anti-cheat readiness: add the BPF security module to the kernel's list (EAC Linux v2) ----
+KCONF=$(ls /boot/config-* | sort -V | tail -1)
+LSM=$(sed -n 's/^CONFIG_LSM="\(.*\)"/\1/p' "$KCONF")
+case ",$LSM," in *,bpf,*) ;; *) LSM="$LSM,bpf";; esac
+sed -i "s#^GRUB_CMDLINE_LINUX_DEFAULT=.*#GRUB_CMDLINE_LINUX_DEFAULT=\"quiet splash lsm=$LSM\"#" /etc/default/grub.d/50-lucid.cfg
+echo "lsm=$LSM" > /etc/lucid-lsm
+
+# ---- optional: official Firefox (works when the build machine can reach Mozilla) ----
+/usr/local/sbin/lucid-install-firefox || echo "Firefox will be installed on first boot instead."
+
+# ---- boot animation ----
+update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth \
+  /usr/share/plymouth/themes/lucid/lucid.plymouth 200
+update-alternatives --set default.plymouth /usr/share/plymouth/themes/lucid/lucid.plymouth
+
+# ---- desktop defaults (look, wallpaper, apps) ----
+GTK=Yaru-purple-dark; ICONS=Yaru-purple
+[ -d /usr/share/themes/$GTK ] || GTK=Yaru-dark
+[ -d /usr/share/icons/$ICONS ] || ICONS=Yaru
+BROWSER=org.gnome.Epiphany.desktop
+[ -f /usr/share/applications/firefox.desktop ] && BROWSER=firefox.desktop
+cat > /usr/share/glib-2.0/schemas/90_lucid.gschema.override <<EOF
+[org.cinnamon.desktop.background]
+picture-uri='file:///usr/share/backgrounds/lucid/lucid-default.png'
+picture-options='zoom'
+primary-color='#0F0D1F'
+
+[org.cinnamon.desktop.interface]
+gtk-theme='${GTK}'
+icon-theme='${ICONS}'
+cursor-theme='Yaru'
+font-name='Inter 10'
+
+[org.cinnamon.desktop.wm.preferences]
+theme='${GTK}'
+titlebar-font='Inter Bold 10'
+
+[org.cinnamon.theme]
+name='cinnamon'
+
+[org.cinnamon.desktop.sound]
+theme-name='Yaru'
+
+[org.gnome.desktop.interface]
+gtk-theme='${GTK}'
+icon-theme='${ICONS}'
+cursor-theme='Yaru'
+color-scheme='prefer-dark'
+monospace-font-name='Fira Code 10'
+
+[org.cinnamon]
+favorite-apps=['${BROWSER}', 'nemo.desktop', 'org.kde.kdenlive.desktop', 'steam.desktop', 'lucid-resolve-setup.desktop', 'org.gnome.Terminal.desktop']
+EOF
+glib-compile-schemas /usr/share/glib-2.0/schemas
+
+# Lucid L in the menu button.
+MENU=/usr/share/cinnamon/applets/menu@cinnamon.org/settings-schema.json
+if [ -f "$MENU" ]; then
+  python3 - "$MENU" <<'PY'
+import json,sys
+p=sys.argv[1]; d=json.load(open(p))
+if "menu-icon" in d: d["menu-icon"]["default"]="/usr/share/icons/hicolor/scalable/apps/lucid-os-symbolic.svg"
+if "menu-custom" in d: d["menu-custom"]["default"]=True
+json.dump(d,open(p,"w"),indent=4)
+PY
+fi
+
+# Hide the Calamares menu entry (the desktop icon in the live session is the way in).
+[ -f /usr/share/applications/calamares.desktop ] && sed -i '/^NoDisplay/d; $a NoDisplay=true' /usr/share/applications/calamares.desktop
+
+gtk-update-icon-cache -f -q /usr/share/icons/hicolor || true
+update-desktop-database -q || true
+
+# eGPUs over Thunderbolt/USB4: trust them automatically so they just work when plugged in.
+mkdir -p /etc/udev/rules.d
+cat > /etc/udev/rules.d/90-lucid-egpu.rules <<'EOF'
+ACTION=="add", SUBSYSTEM=="thunderbolt", ATTR{authorized}=="0", ATTR{device_name}=="*", ATTR{authorized}="1"
+EOF
+
+systemctl enable switcheroo-control.service || true
+# first-boot service is enabled by the installer, not in the live session
+systemctl disable lucid-firstboot.service 2>/dev/null || true
+
+# Live user may use the installer without a password prompt.
+echo 'lucid ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/lucid-live
+chmod 440 /etc/sudoers.d/lucid-live
+# ...and that rule never reaches an installed system.
+sed -i 's#"-rm -f /etc/xdg/autostart/lucid-live-desktop.desktop"#"-rm -f /etc/xdg/autostart/lucid-live-desktop.desktop /etc/sudoers.d/lucid-live"#' /etc/calamares/modules/shellprocess_lucid.conf
+
+# Kernel + initramfs with the new boot animation.
+if command -v update-initramfs >/dev/null; then update-initramfs -u -k all; else dracut --regenerate-all --force; fi
+
+apt-get -y autoremove --purge
+apt-get clean
+rm -rf /tmp/* /var/tmp/* /var/lib/apt/lists/*_Packages /var/lib/apt/lists/*_Sources
+truncate -s 0 /etc/machine-id
+rm -f /var/lib/dbus/machine-id

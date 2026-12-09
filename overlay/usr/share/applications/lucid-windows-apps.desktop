@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Add Windows Apps to Menu
+Comment=Put your Windows programs in the Lucid menu, each in its own window
+Exec=/usr/local/bin/lucid-windows apps
+Icon=lucid-windows
+Terminal=false
+Categories=X-Windows;
