@@ -6,3 +6,10 @@ mkdir -p "$desk"
 cp /usr/share/applications/install-lucid-os.desktop "$desk/"
 chmod +x "$desk/install-lucid-os.desktop"
 gio set "$desk/install-lucid-os.desktop" metadata::trusted true 2>/dev/null || true
+# The live session never blanks, sleeps or locks (installs take a while, and the live user has no password).
+gsettings set org.cinnamon.desktop.screensaver lock-enabled false 2>/dev/null || true
+gsettings set org.cinnamon.desktop.session idle-delay 0 2>/dev/null || true
+gsettings set org.cinnamon.settings-daemon.plugins.power sleep-display-ac 0 2>/dev/null || true
+gsettings set org.cinnamon.settings-daemon.plugins.power sleep-inactive-ac-timeout 0 2>/dev/null || true
+gsettings set org.cinnamon.settings-daemon.plugins.power sleep-display-battery 0 2>/dev/null || true
+gsettings set org.cinnamon.settings-daemon.plugins.power sleep-inactive-battery-timeout 0 2>/dev/null || true

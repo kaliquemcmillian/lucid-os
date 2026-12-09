@@ -6,7 +6,7 @@ ConditionPathExists=!/var/lib/lucid/firstboot.done
 ConditionKernelCommandLine=!boot=casper
 
 [Service]
-Type=oneshot
+Type=simple
 ExecStart=/usr/local/sbin/lucid-firstboot
 TimeoutStartSec=30min
 
