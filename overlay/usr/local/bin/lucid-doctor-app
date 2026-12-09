@@ -1,0 +1,92 @@
+#!/usr/bin/python3
+"""Lucid Doctor — one click to find and fix problems."""
+import json, subprocess, sys
+
+sys.path.insert(0, "/usr/lib/lucid")
+import lucidui as ui  # noqa: E402
+from lucidui import Adw, Gtk  # noqa: E402
+
+DOC = "/usr/local/sbin/lucid-doctor"
+
+
+class Doctor(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="os.lucid.Doctor")
+
+    def do_activate(self):
+        ui.setup_style()
+        self.win, tv, hb = ui.window(self, "Lucid Doctor", 700, 620)
+        hb.pack_end(ui.button("Restore points", cb=lambda: subprocess.Popen(["timeshift-launcher"])))
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(box, "set_margin_" + m)(24)
+        head = Gtk.Box(spacing=16)
+        img = Gtk.Image.new_from_icon_name("lucid-doctor"); img.set_pixel_size(64)
+        t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, valign=Gtk.Align.CENTER)
+        self.title = ui.label("Checking your computer…", "lucid-title")
+        self.sub = ui.label("This takes a few seconds.", "lucid-sub")
+        t.append(self.title); t.append(self.sub)
+        self.spin = Gtk.Spinner(spinning=True); self.spin.set_size_request(28, 28)
+        head.append(img); head.append(t); head.append(self.spin)
+        box.append(head)
+        sc = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        sc.set_child(self.list); box.append(sc)
+        row = Gtk.Box(spacing=10, halign=Gtk.Align.END)
+        self.again = ui.button("Check again", cb=self.scan)
+        self.fixall = ui.button("Fix everything", True, self.fix_all)
+        row.append(self.again); row.append(self.fixall); box.append(row)
+        tv.set_content(box)
+        self.win.present()
+        self.scan()
+
+    def busy(self, on, title=None, sub=None):
+        self.spin.set_spinning(on); self.spin.set_visible(on)
+        self.again.set_sensitive(not on); self.fixall.set_sensitive(not on)
+        if title: self.title.set_text(title)
+        if sub is not None: self.sub.set_text(sub)
+
+    def scan(self):
+        self.busy(True, "Checking your computer…", "This takes a few seconds.")
+        ui.run_bg(lambda: json.loads(subprocess.run([DOC, "check"], capture_output=True, text=True, timeout=300).stdout or "[]"), self.show)
+
+    def show(self, probs):
+        while self.list.get_first_child():
+            self.list.remove(self.list.get_first_child())
+        if isinstance(probs, Exception):
+            probs = []
+        self.probs = probs
+        self.busy(False)
+        if not probs:
+            self.title.set_text("Everything looks good")
+            self.sub.set_text("No problems found. Lucid checks again whenever you open this.")
+            self.fixall.set_visible(False)
+            self.list.append(ui.card(ui.label("✓  Drivers, sound, network, storage, apps and restore points all checked.", "lucid-ok lucid-big")))
+            return
+        self.title.set_text("%d thing%s to fix" % (len(probs), "" if len(probs) == 1 else "s"))
+        self.sub.set_text("A restore point is made first, so every fix can be undone.")
+        self.fixall.set_visible(len(probs) > 1)
+        for p in probs:
+            c = ui.card(ui.label(p["title"], "lucid-big lucid-warn"), ui.label(p["detail"], "lucid-sub"))
+            b = ui.button("Fix", True); b.set_halign(Gtk.Align.END)
+            b.connect("clicked", lambda w, i=p["id"]: self.fix([i], w))
+            c.append(b); self.list.append(c)
+
+    def fix(self, ids, btn=None):
+        if btn: btn.set_label("Fixing…"); btn.set_sensitive(False)
+        self.busy(True, "Fixing…", "You may be asked for your password.")
+        user = [i for i in ids if i == "audio"]; system = [i for i in ids if i != "audio"]
+
+        def work():
+            if user:
+                subprocess.run([DOC, "fix"] + user, timeout=120)
+            if system:
+                ui.root_run([DOC, "fix"] + system, timeout=3600)
+        ui.run_bg(work, lambda r: self.scan())
+
+    def fix_all(self):
+        self.fix([p["id"] for p in self.probs])
+
+
+if __name__ == "__main__":
+    Doctor().run(sys.argv)

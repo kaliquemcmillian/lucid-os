@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Assistant
+Comment=Your private AI helper — runs on this computer
+Exec=/usr/local/bin/lucid-assistant
+Icon=lucid-assistant
+Terminal=false
+Categories=System;Utility;
+Keywords=AI;help;chat;fix;assistant;
+X-Lucid-Shortcut=Super+A
+StartupWMClass=os.lucid.Assistant

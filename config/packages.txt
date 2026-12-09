@@ -164,3 +164,12 @@ spice-client-gtk
 freerdp3-x11
 socat
 genisoimage
+
+# ---- Lucid smart system (assistant, doctor, eGPU, display modes, .exe runner) ----
+python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 python3-pefile pkexec ubuntu-drivers-common
+llama.cpp-tools libggml0-backend-vulkan
+x11-xserver-utils winbind cabextract
+
+# ---- pro audio (low latency, JACK through PipeWire, routing, studio plugins) ----
+ubuntustudio-lowlatency-settings pipewire-jack qpwgraph carla carla-vst a2jmidid rtirq-init
+lsp-plugins-lv2 lsp-plugins-vst3 x42-plugins calf-plugins zam-plugins dragonfly-reverb

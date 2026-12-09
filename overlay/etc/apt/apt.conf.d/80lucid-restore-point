@@ -1,0 +1,2 @@
+// Lucid OS: make a restore point before packages change (at most one every 6 hours).
+DPkg::Pre-Invoke { "[ -x /usr/local/sbin/lucid-restore-point ] && /usr/local/sbin/lucid-restore-point pre-update || true"; };

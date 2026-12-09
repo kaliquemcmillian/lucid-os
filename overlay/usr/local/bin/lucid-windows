@@ -3,6 +3,7 @@
 #   lucid-windows            -> full desktop (sets Windows up the first time)
 #   lucid-windows apps       -> refresh the Windows programs in the Lucid menu
 #   lucid-windows app <ID>   -> open one Windows program in its own window
+#   lucid-windows exe <file> -> run a .exe/.msi from Lucid inside Windows, in its own window
 #   lucid-windows stop       -> shut Windows down
 T="Windows"; W="--width=500 --window-icon=lucid-windows"
 D="$HOME/.local/share/lucid-windows"; CONF="$D/windows-11.conf"; VMDIR="$D/windows-11"
@@ -105,6 +106,14 @@ PY
 )
     update-desktop-database -q ~/.local/share/applications 2>/dev/null
     zenity --info $W --title="$T" --text="<b>$n Windows programs</b> are now in your Lucid menu under <b>Windows Apps</b>.\nThey open in their own windows, right next to your Linux apps.\n\nRun this again after you install new Windows programs." ;;
+  exe)
+    f="$2"; [ -f "$f" ] || exit 1
+    mkdir -p "$D/share/run"; b=$(basename "$f"); cp -f "$f" "$D/share/run/$b"
+    start_hidden
+    case "${b,,}" in
+      *.msi) rdp /app:program:"C:\\Windows\\System32\\msiexec.exe",cmd:"/i \\\\tsclient\\lucid\\run\\$b" ;;
+      *)     rdp /app:program:"\\\\tsclient\\lucid\\run\\$b" ;;
+    esac ;;
   stop)
     sock=$(ls "$VMDIR"/*monitor.socket 2>/dev/null | head -1)
     [ -n "$sock" ] && echo system_powerdown | socat - "unix-connect:$sock" >/dev/null 2>&1

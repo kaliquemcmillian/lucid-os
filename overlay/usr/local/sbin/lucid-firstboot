@@ -8,6 +8,8 @@ for i in $(seq 1 60); do
   sleep 5
 done
 ok=1
+/usr/local/sbin/lucid-restore-point setup                      # restore points on (before any update)
+/usr/local/sbin/lucid-hardware-setup all || ok=0               # drivers this computer needs (e.g. NVIDIA)
 if ! command -v firefox >/dev/null; then /usr/local/sbin/lucid-install-firefox || ok=0; fi
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || ok=0
 [ $ok = 1 ] && touch "$DONE"

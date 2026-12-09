@@ -1,0 +1,13 @@
+[Unit]
+Description=Lucid OS hardware detection (GPUs, eGPU, drivers)
+After=systemd-udev-settle.service bolt.service
+Wants=bolt.service
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lucid-hardware-setup boot
+TimeoutStartSec=40
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,124 @@
+#!/usr/bin/python3
+"""eGPU Center — see your graphics, choose how an eGPU is used, unplug safely."""
+import os, subprocess, sys
+
+sys.path.insert(0, "/usr/lib/lucid")
+import lucidui as ui  # noqa: E402
+from lucidui import Adw, GLib, Gtk  # noqa: E402
+
+CONF = "/etc/lucid/egpu.conf"
+OFF = os.path.join(GLib.get_user_config_dir(), "lucid", "egpu-off")
+MODES = [
+    ("auto", "Automatic (recommended)", "Screen plugged into the eGPU → the eGPU runs everything.\nScreen on the computer → games and DaVinci Resolve still use the eGPU."),
+    ("external", "Always use the eGPU for the whole desktop", "Plug your screen into the eGPU."),
+    ("internal", "Don't use the eGPU", "Keep everything on the computer's own graphics."),
+]
+
+
+def current_mode():
+    try:
+        for line in open(CONF):
+            if line.startswith("mode="):
+                return line.split("=", 1)[1].strip()
+    except FileNotFoundError:
+        pass
+    return "auto"
+
+
+class EGPU(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="os.lucid.eGPU")
+
+    def do_activate(self):
+        ui.setup_style()
+        self.win, tv, hb = ui.window(self, "eGPU Center", 720, 680)
+        hb.pack_end(ui.button("Refresh", cb=self.refresh))
+        sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(self.box, "set_margin_" + m)(24)
+        sc.set_child(self.box); tv.set_content(sc)
+        self.win.present()
+        self.refresh()
+
+    def refresh(self):
+        while self.box.get_first_child():
+            self.box.remove(self.box.get_first_child())
+        sp = Gtk.Spinner(spinning=True, halign=Gtk.Align.CENTER); sp.set_size_request(32, 32); self.box.append(sp)
+
+        def probe():
+            import json
+            try:
+                return json.loads(subprocess.run(["/usr/local/sbin/lucid-hwprobe", "--print"], capture_output=True, text=True, timeout=30).stdout)
+            except Exception:
+                return ui.hardware()
+        ui.run_bg(probe, self.render)
+
+    def render(self, h):
+        while self.box.get_first_child():
+            self.box.remove(self.box.get_first_child())
+        gpus = h.get("gpus", []) if isinstance(h, dict) else []
+        egpu = next((g for g in gpus if g["external"]), None)
+        self.box.append(ui.label("eGPU Center", "lucid-title"))
+        if egpu:
+            using = os.path.exists("/etc/X11/xorg.conf.d/30-lucid-egpu.conf")
+            how = "Running your whole desktop." if using else ("Games and creative apps use it." if os.path.exists("/run/lucid/egpu-offload") else "Connected. Log out and back in to start using it.")
+            self.box.append(ui.label("Your eGPU is connected and ready.", "lucid-sub"))
+            self.box.append(ui.card(ui.label("●  " + egpu["name"], "lucid-big lucid-ok"),
+                                    ui.label(how + ("  ·  %s GB" % egpu["vram_gb"] if egpu["vram_gb"] else ""), "lucid-sub")))
+        else:
+            tb = h.get("machine", {}).get("thunderbolt") if isinstance(h, dict) else False
+            self.box.append(ui.label("No eGPU plugged in." + ("" if tb else " This computer may not have a Thunderbolt or USB4 port — check the port has a ⚡ symbol or says USB4/40Gbps."), "lucid-sub"))
+        self.box.append(ui.label("Graphics in this computer", "lucid-big"))
+        for g in gpus:
+            kind = "eGPU" if g["external"] else ("Built-in graphics" if g["integrated"] else "Graphics card")
+            drv = g["driver"] or "no driver"
+            cls = "lucid-ok" if g["driver"] else "lucid-bad"
+            c = ui.card(ui.label(g["name"], "lucid-big"), ui.label("%s  ·  driver: %s" % (kind, drv), "lucid-sub " + cls))
+            if g["vendor"] == "nvidia" and g["driver"] != "nvidia":
+                c.append(ui.button("Install NVIDIA driver", True, lambda: self.admin(["/usr/local/sbin/lucid-doctor", "fix", "gpu"], "Driver installed. Restart to use it.")))
+            self.box.append(c)
+        self.box.append(ui.label("How to use an eGPU", "lucid-big"))
+        mode = current_mode(); group = None
+        for key, name, desc in MODES:
+            cb = Gtk.CheckButton(active=(mode == key))
+            if group: cb.set_group(group)
+            group = group or cb
+            row = Gtk.Box(spacing=12); row.append(cb)
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            col.append(ui.label(name, "lucid-big")); col.append(ui.label(desc, "lucid-sub"))
+            row.append(col)
+            c = ui.card(row)
+            if mode == key: c.add_css_class("selected")
+            cb.connect("toggled", lambda w, k=key: w.get_active() and k != current_mode() and self.set_mode(k))
+            self.box.append(c)
+        sw = Gtk.CheckButton(label="Send games and creative apps to the eGPU when my screen is on the computer", active=not os.path.exists(OFF))
+        sw.connect("toggled", self.toggle_offload)
+        self.box.append(sw)
+        if egpu:
+            self.box.append(ui.card(ui.label("Unplugging", "lucid-big"),
+                                    ui.label("Save your work first. If the eGPU is running your desktop, log out before unplugging, "
+                                             "or the screen will go black until you restart.", "lucid-sub"),
+                                    ui.button("Log out to unplug safely", cb=lambda: subprocess.Popen(["cinnamon-session-quit", "--logout"]))))
+
+    def toggle_offload(self, w):
+        if w.get_active():
+            try: os.remove(OFF)
+            except FileNotFoundError: pass
+        else:
+            os.makedirs(os.path.dirname(OFF), exist_ok=True); open(OFF, "w").close()
+        self.toast("Takes effect next time you log in.")
+
+    def set_mode(self, k):
+        self.admin(["sh", "-c", "mkdir -p /etc/lucid && echo mode=%s > %s && /usr/local/sbin/lucid-hardware-setup boot" % (k, CONF)],
+                   "Saved. Restart or log out and back in to switch.")
+
+    def admin(self, cmd, msg):
+        ui.run_bg(lambda: ui.root_run(cmd), lambda r: (self.toast(msg if not isinstance(r, Exception) and r[0] == 0 else "That didn't work."), self.refresh()))
+
+    def toast(self, msg):
+        d = Adw.AlertDialog(heading="eGPU Center", body=msg); d.add_response("ok", "OK"); d.present(self.win)
+
+
+if __name__ == "__main__":
+    EGPU().run(sys.argv)

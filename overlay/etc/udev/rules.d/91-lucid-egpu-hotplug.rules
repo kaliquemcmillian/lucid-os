@@ -1,0 +1,2 @@
+# Lucid OS: re-check graphics when an eGPU is plugged in or out (Thunderbolt / USB4).
+ACTION=="add|remove", SUBSYSTEM=="drm", KERNEL=="card[0-9]*", RUN+="/usr/bin/systemd-run --no-block /usr/local/sbin/lucid-hardware-setup boot"

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Doctor
+Comment=Find and fix problems in one click
+Exec=/usr/local/bin/lucid-doctor-app
+Icon=lucid-doctor
+Terminal=false
+Categories=System;Settings;
+Keywords=repair;fix;problem;restore;health;

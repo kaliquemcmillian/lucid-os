@@ -1,0 +1,64 @@
+#!/bin/bash
+# Lucid hardware setup — makes Lucid fit the computer it's running on.
+#   boot      every startup, before the desktop: detect hardware, set up the eGPU (fast, offline)
+#   drivers   install missing drivers (NVIDIA) — needs internet; run by first boot and Lucid Doctor
+#   all       both
+set -u
+STATE=/var/lib/lucid; HWJ=$STATE/hardware.json
+EGPU_CONF=/etc/lucid/egpu.conf          # mode=auto | external | internal
+XEGPU=/etc/X11/xorg.conf.d/30-lucid-egpu.conf
+mkdir -p "$STATE" /etc/lucid /etc/X11/xorg.conf.d /run/lucid
+exec 9>/run/lucid/hardware.lock; flock -w 60 9
+
+jq_(){ python3 -c "import json,sys; d=json.load(open('$HWJ')); print(eval(sys.argv[1]))" "$1" 2>/dev/null; }
+
+boot(){
+  /usr/local/sbin/lucid-hwprobe
+  mode=auto; [ -f "$EGPU_CONF" ] && . "$EGPU_CONF"
+  rm -f /run/lucid/egpu-offload
+  # The eGPU (if one is plugged in): slot, driver, card.
+  read -r slot drv card <<<"$(jq_ "' '.join(next(([g['slot'],g['driver'] or '-',g['card'] or '-'] for g in d['gpus'] if g['external']), ['','','']))")"
+  if [ -z "$slot" ] || [ "$mode" = internal ]; then
+    rm -f "$XEGPU"; return
+  fi
+  # Is a screen plugged into the eGPU itself?
+  screen=0
+  [ "$card" != - ] && grep -qx connected /sys/class/drm/$(basename "$card")-*/status 2>/dev/null && screen=1
+  if [ "$mode" = external ] || [ $screen = 1 ]; then
+    # Screen on the eGPU: the eGPU runs the whole desktop.
+    IFS=':.' read -r dom bus dev fn <<<"$slot"
+    busid="PCI:$((16#$bus))@$((16#$dom)):$((16#$dev)):$((16#$fn))"
+    xdrv=modesetting; extra=""
+    case "$drv" in amdgpu) xdrv=amdgpu;; nvidia) xdrv=nvidia; extra='    Option "AllowExternalGpus" "True"';; esac
+    cat > "$XEGPU" <<EOF
+# Written by Lucid OS at startup: the eGPU drives the desktop. Removed automatically when it's unplugged.
+Section "Device"
+    Identifier "Lucid eGPU"
+    Driver "$xdrv"
+    BusID "$busid"
+$extra
+EndSection
+EOF
+  else
+    # Screen on the computer: keep the desktop there, send heavy apps (games, Resolve) to the eGPU.
+    rm -f "$XEGPU"
+    jq_ "next(g['prime_tag'] for g in d['gpus'] if g['external'])" > /run/lucid/egpu-offload
+  fi
+}
+
+drivers(){
+  [ -f "$HWJ" ] || /usr/local/sbin/lucid-hwprobe
+  if [ "$(jq_ "d['plan'].get('needs_nvidia_driver')")" = True ]; then
+    echo "Installing the NVIDIA driver…"
+    apt-get update -q
+    ubuntu-drivers install --gpgpu >/dev/null 2>&1 || true   # compute (CUDA for Resolve)
+    ubuntu-drivers install || return 1                        # graphics
+  fi
+  return 0
+}
+
+case "${1:-boot}" in
+  boot) boot ;;
+  drivers) drivers ;;
+  all) boot; drivers ;;
+esac

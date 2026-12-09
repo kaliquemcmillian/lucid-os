@@ -1,0 +1,139 @@
+"""Shared look and helpers for Lucid OS apps (GTK 4 + libadwaita)."""
+import json, os, subprocess, threading
+
+import gi
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
+
+HW = "/var/lib/lucid/hardware.json"
+
+CSS = b"""
+window, .background { background-color: #0F0D1F; color: #ECEAF6; }
+headerbar { background-color: #0F0D1F; box-shadow: none; border-bottom: 1px solid rgba(143,123,255,0.14); }
+.lucid-title { font-family: Inter; font-size: 22px; font-weight: 700; letter-spacing: 0.2px; }
+.lucid-sub { color: #A9A4C7; font-size: 13px; }
+.lucid-card { background-color: #17142E; border: 1px solid rgba(143,123,255,0.16); border-radius: 18px; padding: 18px; }
+.lucid-card:hover { border-color: rgba(143,123,255,0.36); }
+.lucid-card.selected { border-color: #8F7BFF; background-color: #1E1A3D; }
+.lucid-big { font-size: 15px; font-weight: 600; }
+.lucid-ok { color: #6EE7B7; }
+.lucid-warn { color: #FBBF77; }
+.lucid-bad { color: #F87171; }
+.lucid-accent { color: #B3A6FF; }
+button.lucid-primary { background: #8F7BFF; color: #0F0D1F; font-weight: 700; border-radius: 12px; padding: 8px 18px; }
+button.lucid-primary:hover { background: #A493FF; }
+button.lucid-ghost { background: rgba(143,123,255,0.10); color: #ECEAF6; border-radius: 12px; padding: 8px 16px; }
+button.lucid-ghost:hover { background: rgba(143,123,255,0.20); }
+.lucid-bubble-me { background-color: #8F7BFF; color: #0F0D1F; border-radius: 16px 16px 4px 16px; padding: 10px 14px; }
+.lucid-bubble-ai { background-color: #1E1A3D; color: #ECEAF6; border-radius: 16px 16px 16px 4px; padding: 10px 14px; }
+entry, textview { border-radius: 12px; }
+progressbar trough { min-height: 6px; border-radius: 99px; background-color: rgba(143,123,255,0.14); }
+progressbar progress { min-height: 6px; border-radius: 99px; background-color: #8F7BFF; }
+"""
+
+
+def setup_style():
+    Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.FORCE_DARK)
+    prov = Gtk.CssProvider()
+    prov.load_from_data(CSS)
+    Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov,
+                                              Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
+
+
+def hardware():
+    try:
+        with open(HW) as f:
+            return json.load(f)
+    except Exception:
+        try:
+            out = subprocess.run(["/usr/local/sbin/lucid-hwprobe", "--print"], capture_output=True, text=True, timeout=30).stdout
+            return json.loads(out)
+        except Exception:
+            return {"gpus": [], "plan": {}, "cpu": {}, "ram_gb": 0, "machine": {}}
+
+
+def label(text, cls=None, wrap=True, xalign=0.0, markup=False):
+    l = Gtk.Label(xalign=xalign)
+    if markup:
+        l.set_markup(text)
+    else:
+        l.set_text(text)
+    l.set_wrap(wrap)
+    if cls:
+        for c in cls.split():
+            l.add_css_class(c)
+    return l
+
+
+def button(text, primary=False, cb=None):
+    b = Gtk.Button(label=text)
+    b.add_css_class("lucid-primary" if primary else "lucid-ghost")
+    if cb:
+        b.connect("clicked", lambda *_: cb())
+    return b
+
+
+def card(*children, spacing=8):
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=spacing)
+    box.add_css_class("lucid-card")
+    for c in children:
+        box.append(c)
+    return box
+
+
+def run_bg(fn, done=None):
+    """Run fn() in a thread; call done(result) back on the UI thread."""
+    def work():
+        try:
+            r = fn()
+        except Exception as e:  # noqa: BLE001
+            r = e
+        if done:
+            GLib.idle_add(lambda: (done(r), False)[1])
+    threading.Thread(target=work, daemon=True).start()
+
+
+def root_run(args, timeout=1800):
+    """Run a Lucid helper as admin (one password prompt from the system)."""
+    p = subprocess.run(["pkexec"] + args, capture_output=True, text=True, timeout=timeout)
+    return p.returncode, (p.stdout + p.stderr).strip()
+
+
+def settings_path(app):
+    d = os.path.join(GLib.get_user_config_dir(), "lucid")
+    os.makedirs(d, exist_ok=True)
+    return os.path.join(d, app + ".json")
+
+
+def load_settings(app, defaults):
+    """User's own settings first; defaults fill anything missing (and are kept for Reset)."""
+    s = dict(defaults)
+    try:
+        with open(settings_path(app)) as f:
+            s.update(json.load(f))
+    except Exception:
+        pass
+    return s
+
+
+def save_settings(app, s):
+    with open(settings_path(app), "w") as f:
+        json.dump(s, f, indent=2)
+
+
+def reset_settings(app):
+    try:
+        os.remove(settings_path(app))
+    except FileNotFoundError:
+        pass
+
+
+def window(app, title, w=760, h=620):
+    win = Adw.ApplicationWindow(application=app, title=title)
+    win.set_default_size(w, h)
+    tv = Adw.ToolbarView()
+    hb = Adw.HeaderBar()
+    tv.add_top_bar(hb)
+    win.set_content(tv)
+    return win, tv, hb

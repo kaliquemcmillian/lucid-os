@@ -1,0 +1,205 @@
+#!/usr/bin/python3
+"""Double-click a Windows program (.exe / .msi) and it just runs.
+
+1. Reads the program to see what Windows parts it needs (Visual C++, DirectX, .NET…)
+   and installs those first, once.
+2. Runs it with Wine, with DXVK/VKD3D so games use your graphics card properly.
+3. If it won't start, offers to open it in the Windows app instead (and can remember that).
+"""
+import hashlib, json, os, re, shutil, subprocess, sys, time
+
+sys.path.insert(0, "/usr/lib/lucid")
+import lucidui as ui  # noqa: E402
+from lucidui import Adw, GLib, Gtk  # noqa: E402
+
+PREFIX = os.path.join(GLib.get_user_data_dir(), "lucid", "wine")
+APP = "run-exe"
+DEFAULTS = {"always_windows": [], "always_wine": []}
+
+# DLL the program loads -> winetricks package that provides it
+DEPS = [
+    (r"^(msvcp140|vcruntime140(_1)?|concrt140|mfc140u?|api-ms-win-crt-.*|ucrtbase)\.dll$", "vcrun2022"),
+    (r"^(msvcp120|msvcr120|mfc120u?)\.dll$", "vcrun2013"),
+    (r"^(msvcp110|msvcr110|mfc110u?)\.dll$", "vcrun2012"),
+    (r"^(msvcp100|msvcr100|mfc100u?)\.dll$", "vcrun2010"),
+    (r"^(msvcp90|msvcr90|mfc90u?)\.dll$", "vcrun2008"),
+    (r"^(msvcp80|msvcr80)\.dll$", "vcrun2005"),
+    (r"^mfc42u?\.dll$", "mfc42"),
+    (r"^msvbvm60\.dll$", "vb6run"),
+    (r"^d3dx9_\d+\.dll$", "d3dx9"),
+    (r"^d3dx10(_\d+)?\.dll$", "d3dx10"),
+    (r"^d3dx11_\d+\.dll$", "d3dx11_43"),
+    (r"^d3dcompiler_43\.dll$", "d3dcompiler_43"),
+    (r"^d3dcompiler_47\.dll$", "d3dcompiler_47"),
+    (r"^(xactengine|x3daudio|xapofx).*\.dll$", "xact"),
+    (r"^physxloader\.dll$", "physx"),
+    (r"^(openal32|wrap_oal)\.dll$", "openal"),
+    (r"^msxml[36]\.dll$", "msxml6"),
+    (r"^gdiplus\.dll$", "gdiplus"),
+]
+BASE = ["corefonts", "dxvk", "vkd3d"]
+
+
+def sha(path):
+    h = hashlib.sha1()
+    with open(path, "rb") as f:
+        h.update(f.read(1 << 20))
+    return h.hexdigest()[:16]
+
+
+def needs(path):
+    """Windows packages this program needs."""
+    want = set()
+    try:
+        import pefile
+        pe = pefile.PE(path, fast_load=True)
+        pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"],
+                                               pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT"],
+                                               pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_COM_DESCRIPTOR"]])
+        dlls = [e.dll.decode(errors="ignore").lower() for e in getattr(pe, "DIRECTORY_ENTRY_IMPORT", [])]
+        dlls += [e.dll.decode(errors="ignore").lower() for e in getattr(pe, "DIRECTORY_ENTRY_DELAY_IMPORT", [])]
+        for d in dlls:
+            for rx, verb in DEPS:
+                if re.match(rx, d):
+                    want.add(verb)
+        com = pe.OPTIONAL_HEADER.DATA_DIRECTORY[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_COM_DESCRIPTOR"]]
+        if com.VirtualAddress and com.Size:
+            want.add("dotnet48")  # a .NET Framework program
+    except Exception:
+        pass
+    # Bundled runtimes in an installer's folder ("vc_redist.x64.exe", "dxsetup.exe") hint at needs too.
+    folder = os.path.dirname(path)
+    try:
+        names = " ".join(os.listdir(folder)).lower()
+        if "vc_redist" in names or "vcredist" in names:
+            want.add("vcrun2022")
+        if "dxsetup" in names or "directx" in names:
+            want.add("d3dx9")
+    except Exception:
+        pass
+    return want
+
+
+def installed():
+    try:
+        return set(open(os.path.join(PREFIX, "winetricks.log")).read().split())
+    except FileNotFoundError:
+        return set()
+
+
+def sync_plugins():
+    """Windows VST/CLAP plugins you install show up in Linux DAWs (yabridge)."""
+    if not shutil.which("yabridgectl"):
+        return
+    c = os.path.join(PREFIX, "drive_c")
+    for d in ["Program Files/Common Files/VST3", "Program Files/Common Files/CLAP", "Program Files/VSTPlugins",
+              "Program Files/Steinberg/VSTPlugins", "Program Files/Common Files/VST2"]:
+        full = os.path.join(c, d)
+        if os.path.isdir(full):
+            subprocess.run(["yabridgectl", "add", full], capture_output=True)
+    subprocess.run(["yabridgectl", "sync", "--prune"], capture_output=True, timeout=300)
+
+
+def env():
+    # Programs you install get Lucid menu entries automatically (Wine's menu builder stays on).
+    return dict(os.environ, WINEPREFIX=PREFIX, WINEDEBUG="-all")
+
+
+class Runner(Adw.Application):
+    def __init__(self, path):
+        super().__init__(application_id="os.lucid.RunExe.p%d" % os.getpid())
+        self.path = os.path.abspath(path)
+        self.key = sha(self.path) if os.path.isfile(self.path) else ""
+        self.settings = ui.load_settings(APP, DEFAULTS)
+
+    def do_activate(self):
+        ui.setup_style()
+        if not os.path.isfile(self.path):
+            return
+        if self.key in self.settings["always_windows"]:
+            subprocess.Popen(["lucid-windows", "exe", self.path], start_new_session=True); return
+        self.win, tv, hb = ui.window(self, "Windows program", 520, 300)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.CENTER)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(box, "set_margin_" + m)(28)
+        self.title = ui.label("Opening " + os.path.basename(self.path), "lucid-big")
+        self.sub = ui.label("Getting things ready…", "lucid-sub")
+        self.bar = Gtk.ProgressBar(); self.bar.set_pulse_step(0.08)
+        self.btns = Gtk.Box(spacing=10, halign=Gtk.Align.END)
+        for w in (self.title, self.sub, self.bar, self.btns):
+            box.append(w)
+        tv.set_content(box)
+        self.pulse = GLib.timeout_add(120, lambda: (self.bar.pulse(), True)[1])
+        self.win.present()
+        ui.run_bg(self.prepare, self.launch)
+
+    def say(self, text):
+        GLib.idle_add(lambda: (self.sub.set_text(text), False)[1])
+
+    def prepare(self):
+        e = env()
+        os.makedirs(os.path.dirname(PREFIX), exist_ok=True)
+        if not os.path.exists(os.path.join(PREFIX, "system.reg")):
+            self.say("Setting up Windows support (first time only)…")
+            subprocess.run(["wineboot", "-u"], env=e, capture_output=True, timeout=600)
+            if shutil.which("wineasio-register"):  # ASIO for Windows DAWs and plugins
+                subprocess.run(["wineasio-register"], env=e, capture_output=True, timeout=120)
+        have = installed()
+        todo = [v for v in BASE if v not in have] + sorted(v for v in needs(self.path) if v not in have)
+        for v in todo:
+            label = {"corefonts": "Windows fonts", "dxvk": "DirectX 9–11 for games", "vkd3d": "DirectX 12 for games",
+                     "dotnet48": ".NET Framework (a few minutes)"}.get(v, v.replace("vcrun", "Visual C++ ").replace("d3dx", "DirectX d3dx"))
+            self.say("Installing %s…" % label)
+            subprocess.run(["winetricks", "-q", "--unattended", v], env=e, capture_output=True, timeout=3600)
+        return True
+
+    def launch(self, _r):
+        self.say("Starting…")
+        e = env()
+        low = self.path.lower()
+        cmd = ["wine", "msiexec", "/i", self.path] if low.endswith(".msi") else ["wine", self.path]
+        start = time.time()
+        p = subprocess.Popen(cmd, env=e, cwd=os.path.dirname(self.path), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        self.win.set_visible(False)
+
+        def watch():
+            _, err = p.communicate()
+            sync_plugins()
+            return p.returncode, time.time() - start, err.decode(errors="ignore")[-4000:]
+
+        def done(r):
+            rc, secs, err = r if not isinstance(r, Exception) else (1, 0, "")
+            if rc == 0 or secs > 25:
+                if self.key not in self.settings["always_wine"]:
+                    self.settings["always_wine"].append(self.key); ui.save_settings(APP, self.settings)
+                self.quit(); return
+            self.offer_windows(err)
+        ui.run_bg(watch, done)
+
+    def offer_windows(self, err):
+        GLib.source_remove(self.pulse); self.bar.set_visible(False)
+        self.title.set_text("This program didn't start in Lucid")
+        anticheat = re.search(r"(EasyAntiCheat|BattlEye|vgk|Vanguard|Ricochet|faceit)", err, re.I)
+        self.sub.set_text(("It uses anti-cheat that only works on Windows. " if anticheat else "Some programs need real Windows. ") +
+                          "Open it in the Windows app instead? It still opens in its own window, right here.")
+        while self.btns.get_first_child():
+            self.btns.remove(self.btns.get_first_child())
+        remember = Gtk.CheckButton(label="Always open this program in Windows")
+        self.btns.append(remember)
+        self.btns.append(ui.button("Not now", cb=self.quit))
+
+        def go():
+            if remember.get_active():
+                self.settings["always_windows"].append(self.key); ui.save_settings(APP, self.settings)
+            subprocess.Popen(["lucid-windows", "exe", self.path], start_new_session=True)
+            self.quit()
+        self.btns.append(ui.button("Open in Windows", True, go))
+        self.win.set_visible(True); self.win.present()
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit("usage: lucid-run-exe program.exe")
+    if sys.argv[1] == "--reset":
+        ui.reset_settings(APP); sys.exit(0)
+    Runner(sys.argv[1]).run([sys.argv[0]])

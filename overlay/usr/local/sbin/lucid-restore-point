@@ -1,0 +1,56 @@
+#!/bin/bash
+# Lucid restore points (Timeshift, rsync mode on the system drive; your personal files are never touched).
+#   lucid-restore-point setup                 turn restore points on (daily + weekly, a few kept)
+#   lucid-restore-point create "note" [force] make one now (skipped if one was made in the last 6 hours, unless force)
+#   lucid-restore-point pre-update            called by apt before every update/install
+CONF=/etc/timeshift/timeshift.json
+STAMP=/var/lib/lucid/last-restore-point
+grep -q 'boot=casper' /proc/cmdline && exit 0      # never in the live USB session
+command -v timeshift >/dev/null || exit 0
+
+setup(){
+  mkdir -p /etc/timeshift /var/lib/lucid
+  uuid=$(findmnt -no UUID /)
+  [ -n "$uuid" ] || exit 1
+  cat > "$CONF" <<EOF
+{
+  "backup_device_uuid" : "$uuid",
+  "parent_device_uuid" : "",
+  "do_first_run" : "false",
+  "btrfs_mode" : "false",
+  "include_btrfs_home_for_backup" : "false",
+  "include_btrfs_home_for_restore" : "false",
+  "stop_cron_emails" : "true",
+  "schedule_monthly" : "false",
+  "schedule_weekly" : "true",
+  "schedule_daily" : "true",
+  "schedule_hourly" : "false",
+  "schedule_boot" : "false",
+  "count_monthly" : "2",
+  "count_weekly" : "2",
+  "count_daily" : "3",
+  "count_hourly" : "6",
+  "count_boot" : "5",
+  "date_format" : "%Y-%m-%d %H:%M:%S",
+  "exclude" : ["/home/*/**", "/root/**", "/var/lib/flatpak/**", "/var/cache/**", "/var/tmp/**", "/swapfile", "/var/lib/lucid/ai/**"],
+  "exclude-apps" : []
+}
+EOF
+}
+
+create(){
+  [ -f "$CONF" ] || setup
+  # Keep at least 15% of the drive free; skip quietly rather than fill it.
+  read -r size avail < <(df --output=size,avail -k / | tail -1)
+  [ $((avail * 100 / size)) -ge 15 ] || { echo "Not enough free space for a restore point."; exit 0; }
+  if [ "$2" != force ] && [ -f "$STAMP" ] && [ $(( $(date +%s) - $(stat -c %Y "$STAMP") )) -lt 21600 ]; then exit 0; fi
+  echo "Making a restore point…"
+  timeshift --create --scripted --comments "${1:-Restore point}" --tags O >/var/log/lucid-restore-point.log 2>&1 && touch "$STAMP"
+}
+
+case "$1" in
+  setup) setup ;;
+  create) create "$2" "$3" ;;
+  pre-update) [ -f "$CONF" ] && create "Before updates" ;;
+esac
+exit 0

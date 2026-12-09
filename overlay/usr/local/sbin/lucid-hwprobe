@@ -1,0 +1,159 @@
+#!/usr/bin/python3
+"""Lucid hardware probe.
+
+Looks at the computer and writes /var/lib/lucid/hardware.json, which every
+smart part of Lucid OS reads (drivers, DaVinci Resolve, the AI assistant,
+the eGPU Center, Lucid Doctor). Safe to run any time; it changes nothing.
+"""
+import glob, json, os, re, subprocess, sys
+
+OUT = "/var/lib/lucid/hardware.json"
+
+
+def sh(cmd, timeout=15):
+    try:
+        return subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout).stdout
+    except Exception:
+        return ""
+
+
+def read(p, default=""):
+    try:
+        with open(p) as f:
+            return f.read().strip()
+    except Exception:
+        return default
+
+
+def cpu():
+    info = read("/proc/cpuinfo")
+    m = re.search(r"model name\s*:\s*(.+)", info)
+    return {
+        "name": m.group(1).strip() if m else "Unknown CPU",
+        "threads": os.cpu_count() or 1,
+        "avx2": " avx2" in info,
+    }
+
+
+def ram_gb():
+    m = re.search(r"MemTotal:\s+(\d+)", read("/proc/meminfo"))
+    return round(int(m.group(1)) / 1048576, 1) if m else 0
+
+
+VENDORS = {"0x1002": "amd", "0x10de": "nvidia", "0x8086": "intel"}
+
+
+def is_external(dev):
+    """True when the PCI device sits behind Thunderbolt/USB4 (an eGPU enclosure)."""
+    real = os.path.realpath(dev)
+    if read(os.path.join(dev, "removable")) == "removable":
+        return True
+    # Walk up the PCI tree: any bridge marked external-facing / hotplug Thunderbolt means eGPU.
+    parts = real.split("/")
+    for i in range(len(parts), 3, -1):
+        p = "/".join(parts[:i])
+        if read(os.path.join(p, "external_facing")) == "1":
+            return True
+        drv = os.path.basename(os.path.realpath(os.path.join(p, "driver"))) if os.path.exists(os.path.join(p, "driver")) else ""
+        if drv in ("thunderbolt",):
+            return True
+    return False
+
+
+def gpus():
+    out = []
+    for dev in sorted(glob.glob("/sys/bus/pci/devices/*")):
+        cls = read(os.path.join(dev, "class"))
+        if not cls.startswith(("0x0300", "0x0302", "0x0380")):
+            continue
+        vendor = VENDORS.get(read(os.path.join(dev, "vendor")), "other")
+        slot = os.path.basename(dev)
+        name = sh("lspci -s %s" % slot).split(": ", 1)[-1].strip() or vendor.upper() + " GPU"
+        drv_link = os.path.join(dev, "driver")
+        driver = os.path.basename(os.path.realpath(drv_link)) if os.path.exists(drv_link) else ""
+        vram = 0
+        for f in glob.glob(os.path.join(dev, "mem_info_vram_total")):
+            try:
+                vram = round(int(read(f)) / 1073741824, 1)
+            except ValueError:
+                pass
+        boot_vga = read(os.path.join(dev, "boot_vga")) == "1"
+        external = is_external(dev)
+        # Integrated graphics: Intel on the board, or an AMD Ryzen APU (named by chip family).
+        apu = re.search(r"(Renoir|Cezanne|Lucienne|Barcelo|Rembrandt|Phoenix|Hawk Point|Strix|Krackan|Raphael|"
+                        r"Granite Ridge|Mendocino|Van Gogh|Picasso|Raven|Dali|Radeon Vega|Radeon \d{3}M|"
+                        r"Radeon 6[0-9]0M|Radeon 7[0-9]0M|Radeon 8[0-9]0[MS]|Radeon Graphics)", name)
+        integrated = (not external) and (vendor == "intel" or (vendor == "amd" and (bool(apu) or 0 < vram <= 2)))
+        card = ""
+        for c in glob.glob(os.path.join(dev, "drm", "card*")):
+            card = "/dev/dri/" + os.path.basename(c)
+        render = ""
+        for c in glob.glob(os.path.join(dev, "drm", "renderD*")):
+            render = "/dev/dri/" + os.path.basename(c)
+        out.append({
+            "slot": slot, "vendor": vendor, "name": name, "driver": driver,
+            "vram_gb": vram, "integrated": integrated, "external": external,
+            "boot_vga": boot_vga, "card": card, "render": render,
+            "prime_tag": "pci-" + slot.replace(":", "_").replace(".", "_"),
+        })
+    return out
+
+
+def form_factor():
+    chassis = read("/sys/class/dmi/id/chassis_type")
+    laptop = chassis in ("8", "9", "10", "14", "31", "32")
+    return {
+        "vendor": read("/sys/class/dmi/id/sys_vendor"),
+        "model": read("/sys/class/dmi/id/product_name"),
+        "laptop": laptop,
+        "mini_pc": (not laptop) and chassis in ("35", "36", "13", "3") and ram_gb() <= 64,
+        "thunderbolt": bool(glob.glob("/sys/bus/thunderbolt/devices/domain*")),
+        "secure_boot": "1" in sh("mokutil --sb-state 2>/dev/null | grep -c enabled"),
+        "tpm": os.path.exists("/dev/tpm0") or os.path.exists("/dev/tpmrm0"),
+    }
+
+
+def plan(c, ram, gs):
+    """Decide what this computer needs."""
+    dgpu = [g for g in gs if not g["integrated"]]
+    best = max(gs, key=lambda g: (g["external"], not g["integrated"], g["vram_gb"]), default=None)
+    vram = best["vram_gb"] if best else 0
+    # Local AI size: pick the biggest model that runs smoothly on this machine.
+    if vram >= 8 or (ram >= 32 and c["threads"] >= 12):
+        ai = "large"
+    elif vram >= 4 or ram >= 16:
+        ai = "medium"
+    else:
+        ai = "small"
+    tier = "strong" if (vram >= 8 or ram >= 32) else ("everyday" if ram >= 12 else "light")
+    return {
+        "tier": tier,
+        "ai_model": ai,
+        "needs_nvidia_driver": any(g["vendor"] == "nvidia" and g["driver"] != "nvidia" for g in gs),
+        "resolve_opencl": "rocm" if any(g["vendor"] == "amd" and not g["integrated"] for g in gs) else (
+            "nvidia" if any(g["vendor"] == "nvidia" for g in gs) else "rusticl"),
+        "egpu_present": any(g["external"] for g in gs),
+        "hybrid_graphics": len(gs) > 1,
+        "best_gpu": best["slot"] if best else "",
+        "has_dedicated_gpu": bool(dgpu),
+    }
+
+
+def main():
+    c, ram, gs = cpu(), ram_gb(), gpus()
+    data = {"cpu": c, "ram_gb": ram, "gpus": gs, "machine": form_factor()}
+    data["plan"] = plan(c, ram, gs)
+    if "--print" in sys.argv or os.geteuid() != 0:
+        print(json.dumps(data, indent=2))
+        if os.geteuid() != 0:
+            return
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    tmp = OUT + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(data, f, indent=2)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, OUT)
+
+
+if __name__ == "__main__":
+    main()

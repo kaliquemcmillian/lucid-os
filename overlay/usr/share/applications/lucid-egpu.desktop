@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=eGPU Center
+Comment=Your graphics, eGPU options and safe unplugging
+Exec=/usr/local/bin/lucid-egpu
+Icon=lucid-egpu
+Terminal=false
+Categories=System;Settings;HardwareSettings;
+Keywords=gpu;egpu;graphics;nvidia;amd;thunderbolt;

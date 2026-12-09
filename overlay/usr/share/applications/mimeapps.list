@@ -1,0 +1,8 @@
+[Default Applications]
+application/x-ms-dos-executable=lucid-run-exe.desktop
+application/x-msdownload=lucid-run-exe.desktop
+application/vnd.microsoft.portable-executable=lucid-run-exe.desktop
+application/x-msi=lucid-run-exe.desktop
+application/x-ms-installer=lucid-run-exe.desktop
+application/x-wine-extension-msi=lucid-run-exe.desktop
+application/x-dosexec=lucid-run-exe.desktop

@@ -1,0 +1,196 @@
+#!/usr/bin/python3
+"""Display Modes (Super+P) — This screen only, Duplicate, Extend, Omni (one giant screen), Other screen only."""
+import re, subprocess, sys
+
+sys.path.insert(0, "/usr/lib/lucid")
+import lucidui as ui  # noqa: E402
+from lucidui import Adw, Gdk, GLib, Gtk  # noqa: E402
+
+APP = "display"
+SPAN = "LucidOmni"
+MODES = [
+    ("single", "This screen only", ""),
+    ("duplicate", "Duplicate", ""),
+    ("extend", "Extend", ""),
+    ("omni", "Omni", ""),
+    ("second", "Other screen only", ""),
+]
+
+
+def rr(cr, x, y, w, h, r):
+    import math
+    cr.new_sub_path()
+    cr.arc(x + w - r, y + r, r, -math.pi / 2, 0); cr.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+    cr.arc(x + r, y + h - r, r, math.pi / 2, math.pi); cr.arc(x + r, y + r, r, math.pi, 1.5 * math.pi)
+    cr.close_path()
+
+
+def draw_mode(key):
+    """Little picture of the two screens for each mode."""
+    def draw(_a, cr, w, h):
+        sw, sh, gap = 34, 24, 6
+        x0 = (w - (2 * sw + gap)) / 2; y0 = (h - sh) / 2
+        on, off = (0.56, 0.48, 1.0), (0.56, 0.48, 1.0, 0.28)
+
+        def screen(x, filled, label=None):
+            rr(cr, x, y0, sw, sh, 4)
+            if filled:
+                cr.set_source_rgb(*on); cr.fill()
+            else:
+                cr.set_source_rgba(*off); cr.set_line_width(2); cr.stroke()
+            if label:
+                cr.set_source_rgb(0.06, 0.05, 0.12); cr.select_font_face("Inter", 0, 1); cr.set_font_size(13)
+                e = cr.text_extents(label); cr.move_to(x + (sw - e.width) / 2 - e.x_bearing, y0 + (sh + e.height) / 2); cr.show_text(label)
+        if key == "single":
+            screen(x0, True, "1"); screen(x0 + sw + gap, False)
+        elif key == "second":
+            screen(x0, False); screen(x0 + sw + gap, True, "2")
+        elif key == "duplicate":
+            screen(x0, True, "1"); screen(x0 + sw + gap, True, "1")
+        elif key == "extend":
+            screen(x0, True, "1"); screen(x0 + sw + gap, True, "2")
+        else:  # omni: one desktop across both screens
+            rr(cr, x0, y0, 2 * sw + gap, sh, 4); cr.set_source_rgb(*on); cr.fill()
+            cr.set_source_rgba(0.06, 0.05, 0.12, 0.5); cr.set_line_width(2)
+            cr.move_to(x0 + sw + gap / 2, y0 + 3); cr.line_to(x0 + sw + gap / 2, y0 + sh - 3); cr.stroke()
+        cr.set_source_rgba(*off); cr.set_line_width(2)
+        for i in range(2):
+            cx = x0 + sw / 2 + i * (sw + gap)
+            cr.move_to(cx, y0 + sh + 2); cr.line_to(cx, y0 + sh + 7); cr.stroke()
+    return draw
+
+
+def xr(*a):
+    return subprocess.run(["xrandr"] + list(a), capture_output=True, text=True).stdout
+
+
+def outputs():
+    """[(name, primary, [(w,h), ...] modes in xrandr order)] for connected outputs."""
+    res, cur = [], None
+    for line in xr("--query").splitlines():
+        m = re.match(r"^(\S+) connected( primary)?", line)
+        if m:
+            cur = [m.group(1), bool(m.group(2)), []]; res.append(cur); continue
+        if re.match(r"^\S", line):
+            cur = None; continue
+        m = re.match(r"^\s+(\d+)x(\d+)", line)
+        if cur is not None and m:
+            cur[2].append((int(m.group(1)), int(m.group(2))))
+    res.sort(key=lambda o: not o[1])
+    return res
+
+
+def current_mode(outs):
+    mons = xr("--listmonitors")
+    if SPAN in mons:
+        return "omni"
+    active = re.findall(r"^\S+ connected(?: primary)? (\d+)x(\d+)\+(\d+)\+(\d+)", xr("--query"), re.M)
+    if len(outs) < 2:
+        return "single"
+    if len(active) <= 1:
+        return "single"
+    return "duplicate" if len({(a[2], a[3]) for a in active}) == 1 else "extend"
+
+
+def apply(mode):
+    outs = outputs()
+    if not outs:
+        return
+    subprocess.run(["xrandr", "--delmonitor", SPAN], capture_output=True)
+    names = [o[0] for o in outs]
+    p = names[0]
+    cmd = ["xrandr"]
+    if mode == "single" or len(names) == 1:
+        cmd += ["--output", p, "--auto", "--primary"]
+        for n in names[1:]:
+            cmd += ["--output", n, "--off"]
+    elif mode == "second":
+        cmd += ["--output", names[1], "--auto", "--primary", "--output", p, "--off"]
+        for n in names[2:]:
+            cmd += ["--output", n, "--off"]
+    elif mode == "duplicate":
+        common = [m for m in outs[0][2] if all(m in o[2] for o in outs[1:])]
+        size = max(common, key=lambda m: m[0] * m[1]) if common else None
+        for n in names:
+            cmd += ["--output", n] + (["--mode", "%dx%d" % size] if size else ["--auto"])
+            cmd += ["--pos", "0x0"] + (["--primary"] if n == p else [])
+    else:  # extend / omni: side by side, left to right
+        prev = None
+        for n in names:
+            cmd += ["--output", n, "--auto"] + (["--primary"] if n == p else ["--right-of", prev])
+            prev = n
+    subprocess.run(cmd)
+    if mode == "omni" and len(names) > 1:
+        subprocess.run(["xrandr", "--setmonitor", SPAN, "auto", ",".join(names)])
+    subprocess.Popen(["/usr/local/bin/lucid-display-auto", "--now"])
+
+
+class Modes(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="os.lucid.DisplayModes")
+
+    def do_activate(self):
+        if getattr(self, "win", None):
+            self.move(1); return
+        ui.setup_style()
+        self.outs = outputs()
+        self.sel = [m[0] for m in MODES].index(current_mode(self.outs))
+        self.win = Adw.ApplicationWindow(application=self, title="Display Modes", decorated=False, resizable=False)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        box.add_css_class("lucid-card")
+        for m in ("top", "bottom", "start", "end"):
+            getattr(box, "set_margin_" + m)(0)
+        box.append(ui.label("Display Modes", "lucid-big", xalign=0.5))
+        n = len(self.outs)
+        box.append(ui.label("%d screen%s connected · ← → and Enter · Super+P again to cycle" % (n, "" if n == 1 else "s"), "lucid-sub", xalign=0.5))
+        row = Gtk.Box(spacing=12, homogeneous=True)
+        self.tiles = []
+        for i, (key, name, glyph) in enumerate(MODES):
+            t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+            t.add_css_class("lucid-card"); t.set_size_request(132, 112)
+            pic = Gtk.DrawingArea(content_width=100, content_height=60)
+            pic.set_draw_func(draw_mode(key))
+            t.append(pic); t.append(ui.label(name, xalign=0.5))
+            if key != "single" and n < 2:
+                t.set_sensitive(False)
+            click = Gtk.GestureClick(); click.connect("released", lambda *_a, i=i: self.choose(i)); t.add_controller(click)
+            row.append(t); self.tiles.append(t)
+        box.append(row)
+        self.win.set_content(box)
+        keys = Gtk.EventControllerKey(); keys.connect("key-pressed", self.on_key); self.win.add_controller(keys)
+        self.win.connect("notify::is-active", lambda w, *_: (not w.is_active()) and GLib.timeout_add(150, self.quit))
+        self.paint(); self.win.present()
+
+    def paint(self):
+        for i, t in enumerate(self.tiles):
+            (t.add_css_class if i == self.sel else t.remove_css_class)("selected")
+
+    def move(self, d):
+        for _ in MODES:
+            self.sel = (self.sel + d) % len(MODES)
+            if self.tiles[self.sel].get_sensitive():
+                break
+        self.paint()
+
+    def on_key(self, _c, kv, _code, _st):
+        if kv in (Gdk.KEY_Right, Gdk.KEY_Down, Gdk.KEY_Tab, Gdk.KEY_p, Gdk.KEY_P):
+            self.move(1)
+        elif kv in (Gdk.KEY_Left, Gdk.KEY_Up):
+            self.move(-1)
+        elif kv in (Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_space):
+            self.choose(self.sel)
+        elif kv == Gdk.KEY_Escape:
+            self.quit()
+        return True
+
+    def choose(self, i):
+        self.win.set_visible(False)
+        key = MODES[i][0]
+        ui.run_bg(lambda: apply(key), lambda r: self.quit())
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] in [m[0] for m in MODES]:
+        apply(sys.argv[1])
+    else:
+        Modes().run([sys.argv[0]])

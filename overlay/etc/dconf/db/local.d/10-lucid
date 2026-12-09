@@ -1,0 +1,19 @@
+# Lucid OS defaults (you can change any of these; your changes win)
+[org/cinnamon/desktop/keybindings]
+custom-list=['lucid-display', 'lucid-assistant']
+
+[org/cinnamon/desktop/keybindings/custom-keybindings/lucid-display]
+name='Display Modes'
+command='/usr/local/bin/lucid-display-modes'
+binding=['<Super>p']
+
+[org/cinnamon/desktop/keybindings/custom-keybindings/lucid-assistant]
+name='Lucid Assistant'
+command='/usr/local/bin/lucid-assistant'
+binding=['<Super>a']
+
+[org/cinnamon/desktop/keybindings/wm]
+switch-monitor=['XF86Display']
+
+[org/cinnamon/muffin]
+edge-tiling=true

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Display
+Comment=Fastest refresh rate on every screen
+Exec=/usr/local/bin/lucid-display-auto
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

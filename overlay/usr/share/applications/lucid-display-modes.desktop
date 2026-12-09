@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Display Modes
+Comment=This screen only, Duplicate, Extend or Omni (Super+P)
+Exec=/usr/local/bin/lucid-display-modes
+Icon=lucid-display
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=monitor;screen;projector;duplicate;extend;span;omni;

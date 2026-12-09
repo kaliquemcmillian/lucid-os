@@ -1,0 +1,331 @@
+#!/usr/bin/python3
+"""Lucid Assistant — a private AI that runs on this computer.
+
+Nothing you type leaves the machine. The only internet use is the one-time
+download of the AI model, sized to fit this computer.
+"""
+import json, os, re, signal, socket, subprocess, sys, time, urllib.request
+
+sys.path.insert(0, "/usr/lib/lucid")
+import lucidui as ui  # noqa: E402
+from lucidui import Adw, GLib, Gtk  # noqa: E402
+
+APP = "assistant"
+PORT = 8765
+MODELS = {
+    "small":  ("Qwen 2.5 1.5B", 1.12, "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf"),
+    "medium": ("Qwen 2.5 3B",   2.10, "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf"),
+    "large":  ("Qwen 2.5 7B",   4.68, "https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF/resolve/main/Qwen2.5-7B-Instruct-Q4_K_M.gguf"),
+}
+DEFAULTS = {"model": "auto"}
+AI_DIR = os.path.join(GLib.get_user_data_dir(), "lucid", "ai")
+
+# Things the assistant may offer to do. Nothing runs until you press the button.
+ACTIONS = {
+    "fix:audio": ("Fix sound", ["/usr/local/sbin/lucid-doctor", "fix", "audio"], False),
+    "fix:network": ("Fix network", ["/usr/local/sbin/lucid-doctor", "fix", "network"], True),
+    "fix:packages": ("Repair apps and updates", ["/usr/local/sbin/lucid-doctor", "fix", "packages"], True),
+    "fix:space": ("Free up space", ["/usr/local/sbin/lucid-doctor", "fix", "space"], True),
+    "fix:services": ("Restart stopped services", ["/usr/local/sbin/lucid-doctor", "fix", "services"], True),
+    "fix:gpu": ("Install graphics driver", ["/usr/local/sbin/lucid-doctor", "fix", "gpu"], True),
+    "fix:restore": ("Turn on restore points", ["/usr/local/sbin/lucid-doctor", "fix", "restore"], True),
+    "fix:all": ("Fix everything Lucid Doctor found", ["/usr/local/sbin/lucid-doctor", "fix", "all"], True),
+    "open:doctor": ("Open Lucid Doctor", ["lucid-doctor-app"], None),
+    "open:egpu": ("Open eGPU Center", ["lucid-egpu"], None),
+    "open:display": ("Open Display Modes", ["lucid-display-modes"], None),
+    "open:resolve": ("Set up DaVinci Resolve", ["lucid-resolve-setup"], None),
+    "open:windows": ("Open Windows", ["lucid-windows"], None),
+    "open:restore": ("Open restore points", ["timeshift-launcher"], None),
+    "open:audio": ("Open audio routing", ["qpwgraph"], None),
+    "open:updates": ("Check for updates", ["gnome-software", "--mode=updates"], None),
+}
+
+
+def system_prompt():
+    h = ui.hardware()
+    gpus = "; ".join("%s (%s%s, driver %s)" % (g["name"], "eGPU" if g["external"] else ("built-in" if g["integrated"] else "dedicated"),
+                                               ", %s GB" % g["vram_gb"] if g["vram_gb"] else "", g["driver"] or "none") for g in h.get("gpus", [])) or "none found"
+    try:
+        probs = json.loads(subprocess.run(["/usr/local/sbin/lucid-doctor", "check"], capture_output=True, text=True, timeout=120).stdout)
+    except Exception:
+        probs = []
+    plist = "\n".join("- [%s] %s: %s" % (p["id"], p["title"], p["detail"]) for p in probs) or "- none"
+    acts = "\n".join("[[%s]] = %s" % (k, v[0]) for k, v in ACTIONS.items())
+    return f"""You are Lucid Assistant, the built-in helper of Lucid OS (a Linux desktop built on Ubuntu with the Cinnamon desktop).
+You run entirely on this computer; nothing the user says leaves it. Talk in plain, everyday words, short and friendly. No jargon unless you explain it.
+Lucid OS has: Steam (with Proton), Lutris, DaVinci Resolve setup, a Windows app (full Windows desktop or Windows programs in their own windows), .exe files that open with Wine automatically, eGPU Center, Display Modes (Super+P), Lucid Doctor (self-repair), restore points before updates, pro audio (low latency, WineASIO, yabridge, Carla, qpwgraph), FreeSync and highest refresh rate set automatically.
+Games: most Steam games run. Games with kernel anti-cheat (Call of Duty, Valorant, Fortnite in some modes, many EA titles) may block Linux — say so honestly and suggest checking areweanticheatyet.com.
+
+This computer: CPU {h.get('cpu', {}).get('name', '?')} ({h.get('cpu', {}).get('threads', '?')} threads), RAM {h.get('ram_gb', '?')} GB, graphics: {gpus}.
+Problems Lucid Doctor sees right now:
+{plist}
+
+You can offer actions by writing a tag on its own line. The user sees a button and decides; never claim you already did it.
+{acts}
+Only use tags from that list. For terminal commands, show them in a code block and explain what they do; prefer the buttons."""
+
+
+def port_open():
+    with socket.socket() as s:
+        s.settimeout(0.3)
+        return s.connect_ex(("127.0.0.1", PORT)) == 0
+
+
+class Assistant(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="os.lucid.Assistant")
+        self.server = None
+        self.history = []
+        self.settings = ui.load_settings(APP, DEFAULTS)
+
+    # ---------- model ----------
+    def model_key(self):
+        k = self.settings.get("model", "auto")
+        if k not in MODELS:
+            k = ui.hardware().get("plan", {}).get("ai_model", "small")
+        return k if k in MODELS else "small"
+
+    def model_path(self):
+        return os.path.join(AI_DIR, os.path.basename(MODELS[self.model_key()][2]))
+
+    def download(self, progress):
+        os.makedirs(AI_DIR, exist_ok=True)
+        url = MODELS[self.model_key()][2]
+        dest = self.model_path(); part = dest + ".part"
+        have = os.path.getsize(part) if os.path.exists(part) else 0
+        req = urllib.request.Request(url, headers={"Range": "bytes=%d-" % have, "User-Agent": "LucidOS"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            total = have + int(r.headers.get("Content-Length", 0))
+            if r.status == 200:
+                have = 0
+            with open(part, "ab" if have else "wb") as f:
+                while True:
+                    b = r.read(1 << 20)
+                    if not b:
+                        break
+                    f.write(b); have += len(b)
+                    GLib.idle_add(progress, have / max(total, 1), have, total)
+        if total and os.path.getsize(part) < total:
+            raise IOError("download incomplete")
+        os.replace(part, dest)
+
+    def start_server(self):
+        if port_open():
+            return
+        ngl = "99" if any(not g["integrated"] or g["vram_gb"] >= 2 for g in ui.hardware().get("gpus", [])) else "0"
+        log = open(os.path.join(AI_DIR, "server.log"), "w")
+        self.server = subprocess.Popen(
+            ["llama-server", "-m", self.model_path(), "--host", "127.0.0.1", "--port", str(PORT),
+             "-c", "8192", "-ngl", ngl, "--no-webui"],
+            stdout=log, stderr=log, start_new_session=True)
+        for _ in range(240):
+            if port_open():
+                try:
+                    urllib.request.urlopen("http://127.0.0.1:%d/health" % PORT, timeout=2).read()
+                    return
+                except Exception:
+                    pass
+            if self.server.poll() is not None:
+                # Graphics offload failed (old GPU / no Vulkan) — run on the processor instead.
+                if ngl != "0":
+                    ngl = "0"
+                    self.server = subprocess.Popen(
+                        ["llama-server", "-m", self.model_path(), "--host", "127.0.0.1", "--port", str(PORT),
+                         "-c", "8192", "-ngl", "0", "--no-webui"], stdout=log, stderr=log, start_new_session=True)
+                    continue
+                raise RuntimeError("The AI engine didn't start.")
+            time.sleep(0.5)
+        raise RuntimeError("The AI engine took too long to start.")
+
+    # ---------- UI ----------
+    def do_activate(self):
+        ui.setup_style()
+        self.win, tv, hb = ui.window(self, "Lucid Assistant", 760, 720)
+        menu = Gtk.MenuButton(icon_name="open-menu-symbolic")
+        pop = Gtk.Popover(); pb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        for k in ["auto"] + list(MODELS):
+            name = "Best for this computer" if k == "auto" else "%s (%.1f GB)" % (MODELS[k][0], MODELS[k][1])
+            b = Gtk.CheckButton(label=name, active=self.settings["model"] == k)
+            if k != "auto":
+                b.set_group(pb.get_first_child())
+            b.connect("toggled", lambda w, k=k: w.get_active() and self.pick_model(k))
+            pb.append(b)
+        pb.append(ui.button("New chat", cb=self.new_chat))
+        pb.set_margin_top(8); pb.set_margin_bottom(8); pb.set_margin_start(8); pb.set_margin_end(8)
+        pop.set_child(pb); menu.set_popover(pop); hb.pack_end(menu)
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
+        tv.set_content(self.stack)
+        self.build_setup(); self.build_chat()
+        self.win.connect("close-request", self.on_close)
+        self.win.present()
+        self.prepare()
+
+    def build_setup(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, valign=Gtk.Align.CENTER, halign=Gtk.Align.CENTER)
+        box.set_size_request(460, -1)
+        img = Gtk.Image.new_from_icon_name("lucid-assistant"); img.set_pixel_size(96)
+        self.setup_title = ui.label("Getting your assistant ready", "lucid-title", xalign=0.5)
+        self.setup_sub = ui.label("", "lucid-sub", xalign=0.5)
+        self.spin = Gtk.Spinner(spinning=True); self.spin.set_size_request(28, 28)
+        self.bar = Gtk.ProgressBar(); self.bar.set_visible(False)
+        self.retry = ui.button("Try again", True, self.prepare); self.retry.set_visible(False); self.retry.set_halign(Gtk.Align.CENTER)
+        for w in (img, self.setup_title, self.setup_sub, self.spin, self.bar, self.retry):
+            box.append(w)
+        self.stack.add_named(box, "setup")
+
+    def build_chat(self):
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.msgs = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(self.msgs, "set_margin_" + m)(20)
+        self.scroll.set_child(self.msgs)
+        outer.append(self.scroll)
+        self.thinking = Gtk.Spinner(); self.thinking.set_margin_start(24); self.thinking.set_halign(Gtk.Align.START)
+        outer.append(self.thinking)
+        row = Gtk.Box(spacing=10); row.set_margin_start(16); row.set_margin_end(16); row.set_margin_bottom(16); row.set_margin_top(6)
+        self.entry = Gtk.Entry(hexpand=True, placeholder_text="Ask anything — “my sound stopped”, “set up Resolve”, “why is my game slow?”")
+        self.entry.connect("activate", lambda *_: self.send())
+        row.append(self.entry); row.append(ui.button("Send", True, self.send))
+        outer.append(row)
+        self.stack.add_named(outer, "chat")
+
+    def set_status(self, title, sub, err=False):
+        self.setup_title.set_text(title); self.setup_sub.set_text(sub)
+        self.spin.set_spinning(not err); self.spin.set_visible(not err); self.retry.set_visible(err)
+        if err: self.bar.set_visible(False)
+
+    def pick_model(self, k):
+        self.settings["model"] = k; ui.save_settings(APP, self.settings)
+        self.stop_server(); self.prepare()
+
+    def prepare(self):
+        self.stack.set_visible_child_name("setup")
+        name, size, _ = MODELS[self.model_key()]
+        need = not os.path.exists(self.model_path())
+        self.set_status("Getting your assistant ready",
+                        ("Downloading %s (%.1f GB) — the size that runs best on this computer. One time only." % (name, size)) if need else "Starting up…")
+        self.bar.set_visible(need); self.bar.set_fraction(0)
+
+        def prog(frac, have, total):
+            self.bar.set_fraction(frac)
+            self.setup_sub.set_text("Downloading %s — %.1f of %.1f GB. One time only; after this it works offline." % (name, have / 1e9, total / 1e9))
+
+        def work():
+            if need:
+                self.download(prog)
+            GLib.idle_add(lambda: self.set_status("Starting up…", "Loading the AI onto your graphics card."))
+            self.start_server()
+            return system_prompt()
+
+        def done(r):
+            if isinstance(r, Exception):
+                msg = "Check your internet connection and try again." if need else str(r)
+                self.set_status("Couldn't get the assistant ready", msg, err=True); return
+            self.history = [{"role": "system", "content": r}]
+            self.stack.set_visible_child_name("chat")
+            if not self.msgs.get_first_child():
+                self.add_bubble("ai", "Hi! I'm your Lucid Assistant. I run right here on your computer — nothing you type leaves it.\n\n"
+                                      "Ask me to fix something, explain a setting, or help with games, DaVinci Resolve, audio or your eGPU.")
+            self.entry.grab_focus()
+        ui.run_bg(work, done)
+
+    def new_chat(self):
+        while self.msgs.get_first_child():
+            self.msgs.remove(self.msgs.get_first_child())
+        self.prepare()
+
+    def add_bubble(self, who, text):
+        lbl = ui.label("", "lucid-bubble-me" if who == "me" else "lucid-bubble-ai")
+        lbl.set_selectable(True); lbl.set_max_width_chars(60)
+        lbl.set_halign(Gtk.Align.END if who == "me" else Gtk.Align.START)
+        self.msgs.append(lbl)
+        self.set_text(lbl, text)
+        GLib.timeout_add(50, self.scroll_end)
+        return lbl
+
+    def set_text(self, lbl, text):
+        clean = re.sub(r"\[\[[a-z]+:[a-z]+\]\]", "", text).strip()
+        esc = GLib.markup_escape_text(clean)
+        esc = re.sub(r"```[a-z]*\n?(.*?)```", r"<tt>\1</tt>", esc, flags=re.S)
+        esc = re.sub(r"`([^`]+)`", r"<tt>\1</tt>", esc)
+        esc = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc)
+        lbl.set_markup(esc)
+
+    def scroll_end(self):
+        a = self.scroll.get_vadjustment(); a.set_value(a.get_upper()); return False
+
+    def send(self):
+        text = self.entry.get_text().strip()
+        if not text:
+            return
+        self.entry.set_text(""); self.entry.set_sensitive(False)
+        self.add_bubble("me", text)
+        self.history.append({"role": "user", "content": text})
+        lbl = self.add_bubble("ai", "…")
+        self.thinking.set_spinning(True)
+        acc = {"t": ""}
+
+        def stream():
+            msgs = self.history if len(self.history) <= 16 else self.history[:1] + self.history[-15:]
+            body = json.dumps({"messages": msgs, "stream": True, "temperature": 0.4}).encode()
+            req = urllib.request.Request("http://127.0.0.1:%d/v1/chat/completions" % PORT, data=body,
+                                         headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=600) as r:
+                for raw in r:
+                    line = raw.decode("utf-8", "ignore").strip()
+                    if not line.startswith("data:") or line.endswith("[DONE]"):
+                        continue
+                    try:
+                        d = json.loads(line[5:])["choices"][0]["delta"].get("content") or ""
+                    except Exception:
+                        d = ""
+                    if d:
+                        acc["t"] += d
+                        GLib.idle_add(lambda t=acc["t"]: (self.set_text(lbl, t), self.scroll_end(), False)[2])
+            return acc["t"]
+
+        def done(r):
+            self.thinking.set_spinning(False); self.entry.set_sensitive(True); self.entry.grab_focus()
+            if isinstance(r, Exception):
+                self.set_text(lbl, "Sorry — the AI engine stopped. Close and reopen Lucid Assistant to restart it."); return
+            self.history.append({"role": "assistant", "content": r})
+            self.set_text(lbl, r)
+            for tag in dict.fromkeys(re.findall(r"\[\[([a-z]+:[a-z]+)\]\]", r)):
+                if tag in ACTIONS:
+                    self.add_action(tag)
+        ui.run_bg(stream, done)
+
+    def add_action(self, tag):
+        name, cmd, admin = ACTIONS[tag]
+        b = ui.button(name, True); b.set_halign(Gtk.Align.START)
+        self.msgs.append(b)
+
+        def go():
+            b.set_sensitive(False); b.set_label(name + " — working…")
+            if admin is None:
+                subprocess.Popen(cmd, start_new_session=True); b.set_label(name + " — opened"); return
+
+            def run():
+                return ui.root_run(cmd) if admin else (lambda p: (p.returncode, p.stdout + p.stderr))(
+                    subprocess.run(cmd, capture_output=True, text=True, timeout=600))
+
+            def fin(r):
+                ok = not isinstance(r, Exception) and r[0] == 0
+                b.set_label(name + (" — done ✓" if ok else " — didn't work"))
+                self.history.append({"role": "user", "content": "(I pressed “%s”. Result: %s)" % (name, "success" if ok else "it failed")})
+            ui.run_bg(run, fin)
+        b.connect("clicked", lambda *_: go())
+        GLib.timeout_add(50, self.scroll_end)
+
+    def stop_server(self):
+        if self.server and self.server.poll() is None:
+            os.killpg(self.server.pid, signal.SIGTERM)
+        self.server = None
+
+    def on_close(self, *_):
+        self.stop_server(); return False
+
+
+if __name__ == "__main__":
+    Assistant().run(sys.argv)

@@ -1,0 +1,6 @@
+# Lucid OS: when an eGPU is plugged in but the screen is on the computer,
+# apps render on the eGPU (games, DaVinci Resolve, Blender) and show on your screen.
+if [ -s /run/lucid/egpu-offload ] && [ ! -f "$HOME/.config/lucid/egpu-off" ]; then
+  DRI_PRIME="$(cat /run/lucid/egpu-offload)"
+  export DRI_PRIME
+fi

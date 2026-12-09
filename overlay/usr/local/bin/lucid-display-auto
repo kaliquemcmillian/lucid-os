@@ -1,0 +1,65 @@
+#!/usr/bin/python3
+"""Every screen at its sharpest size and its fastest refresh rate (144/165/240 Hz…), set at login.
+
+If you pick a different refresh rate yourself in Display settings, Lucid remembers
+that and leaves that screen alone from then on.
+"""
+import json, os, re, subprocess, sys, time
+
+CFG = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")), "lucid", "display.json")
+
+
+def load():
+    try:
+        return json.load(open(CFG))
+    except Exception:
+        return {"auto_refresh": True, "set": {}, "user_choice": []}
+
+
+def save(s):
+    os.makedirs(os.path.dirname(CFG), exist_ok=True)
+    json.dump(s, open(CFG, "w"), indent=2)
+
+
+def main():
+    if "--now" not in sys.argv:
+        time.sleep(4)  # let Cinnamon apply its own saved layout first
+    s = load()
+    if not s.get("auto_refresh", True):
+        return
+    q = subprocess.run(["xrandr", "--query"], capture_output=True, text=True).stdout
+    out = cur = None
+    plan = []
+    for line in q.splitlines():
+        m = re.match(r"^(\S+) connected(?: primary)? (\d+)x(\d+)\+", line)
+        if m:
+            out = m.group(1); cur = (m.group(2), m.group(3)); continue
+        if re.match(r"^\S", line):
+            out = None; continue
+        m = re.match(r"^\s+(\d+)x(\d+)\S*\s+(.*)$", line)
+        if out and m and (m.group(1), m.group(2)) == cur:
+            rates = [(float(r), a == "*") for r, a in re.findall(r"(\d+\.\d+)\s*(\*?)", m.group(3))]
+            if not rates:
+                continue
+            best = max(r for r, _ in rates)
+            now = next((r for r, a in rates if a), None)
+            plan.append((out, "%sx%s" % cur, now, best))
+            out = None
+    for name, mode, now, best in plan:
+        if name in s["user_choice"]:
+            continue
+        last = s["set"].get(name)
+        if last and now and abs(now - last) > 0.5 and abs(now - best) > 0.5:
+            s["user_choice"].append(name)  # the user picked this rate on purpose; respect it
+            continue
+        if now is None or best - now > 0.5:
+            subprocess.run(["xrandr", "--output", name, "--mode", mode, "--rate", "%.2f" % best])
+        s["set"][name] = best
+    save(s)
+
+
+if __name__ == "__main__":
+    if "--reset" in sys.argv:
+        try: os.remove(CFG)
+        except FileNotFoundError: pass
+    main()
