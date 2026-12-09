@@ -176,10 +176,12 @@ WA=/tmp/wineasio
 apt-get -y install --no-install-recommends wine64-tools libwine-dev gcc make git || true
 if git clone --depth 1 --branch v1.3.0 https://github.com/wineasio/wineasio.git $WA 2>/dev/null ||
    git clone --depth 1 https://github.com/wineasio/wineasio.git $WA; then
-  if (cd $WA && make 64 >/tmp/wineasio.log 2>&1); then
+  # Ubuntu keeps Wine's headers in /usr/include/wine/wine/...
+  if (cd $WA && make 64 WINEBUILD_INCLUDEDIR="/usr/include/wine/wine/windows -I/usr/include/wine/wine" >/tmp/wineasio.log 2>&1); then
     W=/usr/lib/x86_64-linux-gnu/wine
     cp $WA/build64/wineasio64.dll $W/x86_64-windows/
-    so=$(ls $WA/build64/wineasio64*.so | head -1); cp "$so" $W/x86_64-unix/wineasio64.so
+    cp $WA/build64/wineasio64.dll.so $W/x86_64-unix/
+    ln -sf wineasio64.dll.so $W/x86_64-unix/wineasio64.so
     install -m755 $WA/wineasio-register /usr/bin/wineasio-register
     echo "WineASIO installed."
   else
@@ -190,11 +192,7 @@ apt-get -y purge wine64-tools libwine-dev || true
 rm -rf $WA
 
 # yabridge: Windows VST2/VST3/CLAP plugins inside Linux DAWs (Ardour, Bitwig, Reaper…).
-YB=$(curl -fsSL https://api.github.com/repos/robbert-vdh/yabridge/releases/latest | python3 -c '
-import json,sys
-for a in json.load(sys.stdin).get("assets",[]):
-    n=a["name"]
-    if n.endswith(".tar.gz") and "ubuntu" not in n: print(a["browser_download_url"]); break' 2>/dev/null || true)
+YB=https://github.com/robbert-vdh/yabridge/releases/download/5.1.1/yabridge-5.1.1.tar.gz
 if [ -n "$YB" ] && curl -fsSL "$YB" -o /tmp/yabridge.tar.gz; then
   mkdir -p /tmp/yb && tar -xzf /tmp/yabridge.tar.gz -C /tmp/yb
   for f in /tmp/yb/yabridge/*; do
