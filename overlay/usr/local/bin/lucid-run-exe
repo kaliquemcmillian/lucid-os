@@ -111,7 +111,10 @@ def sync_plugins():
 
 def env():
     # Programs you install get Lucid menu entries automatically (Wine's menu builder stays on).
-    return dict(os.environ, WINEPREFIX=PREFIX, WINEDEBUG="-all")
+    path = os.environ.get("PATH", "/usr/bin:/bin")
+    if os.path.isdir("/opt/wine-stable/bin"):
+        path = "/opt/wine-stable/bin:" + path   # WineHQ's Wine, always found
+    return dict(os.environ, WINEPREFIX=PREFIX, WINEDEBUG="-all", PATH=path)
 
 
 class Runner(Adw.Application):
@@ -174,7 +177,11 @@ class Runner(Adw.Application):
         low = self.path.lower()
         cmd = ["wine", "msiexec", "/i", self.path] if low.endswith(".msi") else ["wine", self.path]
         start = time.time()
-        p = subprocess.Popen(cmd, env=e, cwd=os.path.dirname(self.path), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        try:
+            p = subprocess.Popen(cmd, env=e, cwd=os.path.dirname(self.path), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        except OSError:
+            self.offer_windows("")
+            return
         self.win.set_visible(False)
 
         def watch():

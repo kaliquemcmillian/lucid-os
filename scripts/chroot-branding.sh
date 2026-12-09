@@ -196,7 +196,22 @@ rm -f /tmp/winehq.key
 if [ $winehq_ok = 1 ]; then
   # Ubuntu's Wine packages are replaced; winetricks comes straight from its project (the Ubuntu one requires Ubuntu's Wine).
   apt-get -y purge winetricks wine wine64 wine32:i386 libwine libwine:i386 wine-common 2>/dev/null || true
-  apt-get -y install --install-recommends winehq-stable
+  # Removing Ubuntu's Wine also removes the shared /usr/bin/wine* links: put WineHQ's back.
+  apt-get -y install --reinstall --install-recommends winehq-stable wine-stable
+  for b in /opt/wine-stable/bin/*; do
+    [ -e "/usr/bin/$(basename "$b")" ] || ln -s "$b" "/usr/bin/$(basename "$b")"
+  done
+  command -v wine && command -v wineboot || { echo "ERROR: Wine commands missing"; exit 1; }
+  # Wine's .NET (mono) and web (gecko) parts built in, so Wine never asks to download them.
+  AW=/opt/wine-stable/lib/wine/x86_64-windows/appwiz.cpl
+  MONO=$(strings -el "$AW" | sed -n 's/^wine-mono-\(.*\)-x86\.msi$/\1/p' | head -1)
+  GECKO=$(strings -el "$AW" | sed -n 's/^wine-gecko-\(.*\)-x86_64\.msi$/\1/p' | head -1)
+  mkdir -p /usr/share/wine/mono /usr/share/wine/gecko
+  [ -n "$MONO" ] && curl -fsSL "https://dl.winehq.org/wine/wine-mono/$MONO/wine-mono-$MONO-x86.msi" -o "/usr/share/wine/mono/wine-mono-$MONO-x86.msi" || echo "WARNING: wine-mono download failed"
+  for a in x86 x86_64; do
+    [ -n "$GECKO" ] && curl -fsSL "https://dl.winehq.org/wine/wine-gecko/$GECKO/wine-gecko-$GECKO-$a.msi" -o "/usr/share/wine/gecko/wine-gecko-$GECKO-$a.msi" || echo "WARNING: wine-gecko $a download failed"
+  done
+  echo "Wine add-ons: mono $MONO, gecko $GECKO"; ls -la /usr/share/wine/mono /usr/share/wine/gecko
   curl -fsSL https://raw.githubusercontent.com/Winetricks/winetricks/master/src/winetricks -o /usr/local/bin/winetricks && chmod 755 /usr/local/bin/winetricks
   echo "Wine: $(wine --version 2>/dev/null) from WineHQ"
 else
