@@ -40,6 +40,15 @@ DEPS = [
 BASE = ["corefonts", "dxvk", "vkd3d"]
 
 
+def online():
+    import socket
+    try:
+        socket.create_connection(("github.com", 443), timeout=4).close()
+        return True
+    except OSError:
+        return False
+
+
 def sha(path):
     h = hashlib.sha1()
     with open(path, "rb") as f:
@@ -145,12 +154,18 @@ class Runner(Adw.Application):
             if shutil.which("wineasio-register"):  # ASIO for Windows DAWs and plugins
                 subprocess.run(["wineasio-register"], env=e, capture_output=True, timeout=120)
         have = installed()
+        if not online():
+            self.say("Offline — skipping extra Windows parts for now.")
+            return True
         todo = [v for v in BASE if v not in have] + sorted(v for v in needs(self.path) if v not in have)
         for v in todo:
             label = {"corefonts": "Windows fonts", "dxvk": "DirectX 9–11 for games", "vkd3d": "DirectX 12 for games",
                      "dotnet48": ".NET Framework (a few minutes)"}.get(v, v.replace("vcrun", "Visual C++ ").replace("d3dx", "DirectX d3dx"))
             self.say("Installing %s…" % label)
-            subprocess.run(["winetricks", "-q", "--unattended", v], env=e, capture_output=True, timeout=3600)
+            try:
+                subprocess.run(["winetricks", "-q", "--unattended", v], env=e, capture_output=True, timeout=1800)
+            except subprocess.TimeoutExpired:
+                pass
         return True
 
     def launch(self, _r):
