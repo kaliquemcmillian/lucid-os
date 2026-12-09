@@ -1,0 +1,5 @@
+#!/bin/bash
+# Starts the Lucid OS installer. Qt Quick's software renderer avoids crashes on PCs
+# without a working 3D driver (safe-graphics mode, virtual machines, brand-new GPUs).
+export QT_QUICK_BACKEND=software
+exec sudo -E calamares "$@"

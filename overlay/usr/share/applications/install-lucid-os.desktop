@@ -2,7 +2,7 @@
 Type=Application
 Name=Install Lucid OS
 Comment=Install Lucid OS on this computer
-Exec=sudo -E calamares
+Exec=/usr/local/bin/lucid-installer
 Icon=lucid-os
 Terminal=false
 Categories=System;
