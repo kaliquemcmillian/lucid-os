@@ -13,7 +13,7 @@
 - **Private** — no crash reports, usage stats or ads.
 
 ### Easiest way to get it (Windows)
-Run **Get Lucid OS.exe**. It downloads every part, checks it, and saves `Lucid OS.iso` to your desktop. Then flash it to a USB drive with Flash Point, Rufus or balenaEtcher.
+Run **Get-Lucid-OS.exe**. It downloads every part, checks it, and saves `Lucid OS.iso` to your desktop. Then flash it to a USB drive with Flash Point, Rufus or balenaEtcher.
 
 ### Doing it by hand
 GitHub limits files to 2 GB, so the ISO is split into parts. Download every `Lucid-OS-amd64.iso.partNN` file, then join them:
@@ -47,3 +47,5 @@ The SHA-256 of the joined ISO is in `Lucid-OS-amd64.iso.sha256`.
 - Steam full screen, made for a controller and a TV. Open it from the menu, or pick "Lucid Game Mode" at the sign-in screen for Steam alone with nothing else running.
 - "Switch to Desktop" in Steam's menu brings you back to the desktop.
 - Optional: start in Game Mode when the computer turns on (Graphics Center) — great for a mini PC under the TV.
+
+**Moving from Windows or a Mac?** Get-Lucid-OS.exe has **Lucid Transfer** built in: it packs your files, Wi-Fi, wallpaper, Steam games and (if you want) a slim clone of your Windows onto a USB or external drive. On a Mac, use **Lucid-Transfer-for-Mac.zip**. After installing Lucid, plug the drive in and Lucid brings everything in.

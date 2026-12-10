@@ -9,7 +9,7 @@ require (
 )
 
 replace (
-	github.com/jchv/go-webview2 => ../../vendor-not-included/go-webview2
-	github.com/jchv/go-winloader => ../../vendor-not-included/go-winloader
-	golang.org/x/sys => ../../vendor-not-included/sys
+	github.com/jchv/go-webview2 => ./_deps/go-webview2
+	github.com/jchv/go-winloader => ./_deps/go-winloader
+	golang.org/x/sys => ./_deps/sys
 )

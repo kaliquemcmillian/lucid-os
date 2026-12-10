@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>Lucid Transfer</string>
+<key>CFBundleDisplayName</key><string>Lucid Transfer</string>
+<key>CFBundleIdentifier</key><string>com.kaliquemcmillianproductions.lucidtransfer</string>
+<key>CFBundleVersion</key><string>1.0</string>
+<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundleExecutable</key><string>Lucid Transfer</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>LSMinimumSystemVersion</key><string>11.0</string>
+<key>LSUIElement</key><true/>
+<key>NSHumanReadableCopyright</key><string>Kalique McMillian Productions</string>
+<key>NSAppleEventsUsageDescription</key><string>Lucid Transfer reads your desktop picture so it can come with you to Lucid.</string>
+</dict></plist>

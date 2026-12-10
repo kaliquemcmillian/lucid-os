@@ -1,0 +1,4 @@
+#!/bin/sh
+# Picks the right version for this Mac (Intel or Apple chip).
+DIR="$(cd "$(dirname "$0")" && pwd)"
+if [ "$(uname -m)" = "arm64" ]; then exec "$DIR/lucid-transfer-arm64"; else exec "$DIR/lucid-transfer-amd64"; fi

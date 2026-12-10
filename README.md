@@ -14,7 +14,7 @@ Built on Ubuntu 26.04 LTS with the Cinnamon desktop.
 - **Private:** crash reporting, usage statistics and Ubuntu's news/ads are removed.
 
 ## Get it
-Download **Get Lucid OS.exe** (Windows) or the ISO parts from [Releases](../../releases/latest), then flash the ISO to a USB drive (8 GB+) with Flash Point, Rufus or balenaEtcher.
+Download **Get-Lucid-OS.exe** (Windows) or the ISO parts from [Releases](../../releases/latest), then flash the ISO to a USB drive (8 GB+) with Flash Point, Rufus or balenaEtcher.
 
 ## Build it yourself
 ```

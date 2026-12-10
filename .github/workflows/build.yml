@@ -98,6 +98,25 @@ jobs:
           sudo rm -f "$ISO" "$ISO.sha256"
           ls -la
 
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: false
+
+      - name: Build Get Lucid OS (Windows) and Lucid Transfer for Mac
+        run: |
+          set -e
+          cd "$GITHUB_WORKSPACE/tools/get-lucid-os"
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=vendor -trimpath -ldflags "-s -w -H windowsgui" -o /tmp/Get-Lucid-OS.exe .
+          cd "$GITHUB_WORKSPACE/tools/lucid-transfer-mac"
+          APP="/tmp/mac/Lucid Transfer.app/Contents"
+          mkdir -p "$APP/MacOS" "$APP/Resources"
+          for a in amd64 arm64; do GOOS=darwin GOARCH=$a CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$APP/MacOS/lucid-transfer-$a" .; done
+          cp app/Info.plist "$APP/"; cp app/AppIcon.icns "$APP/Resources/"; cp "app/Lucid Transfer" "$APP/MacOS/"
+          chmod +x "$APP/MacOS/"*
+          cd /tmp/mac && zip -qry /tmp/Lucid-Transfer-for-Mac.zip "Lucid Transfer.app"
+          sudo cp /tmp/Get-Lucid-OS.exe /tmp/Lucid-Transfer-for-Mac.zip /lucid/out/
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -107,4 +126,4 @@ jobs:
           gh release create "v${{ inputs.version }}" -R "$GITHUB_REPOSITORY" \
             --title "Lucid OS ${{ inputs.version }}" --notes-file "$GITHUB_WORKSPACE/RELEASE.md" --latest \
             Lucid-OS-amd64.manifest Lucid-OS-amd64.iso.sha256 Lucid-OS-amd64.iso.part* \
-            lucid-update.json lucid-update.tar.gz
+            lucid-update.json lucid-update.tar.gz Get-Lucid-OS.exe Lucid-Transfer-for-Mac.zip
