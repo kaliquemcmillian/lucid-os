@@ -1,0 +1,369 @@
+// Lucid Spaces — Lucid's own menu. A wide sheet rises from the panel with Lucid's three sides
+// side by side: Create, Play and Everyday. Search and your recent work sit on the left; Lucid's
+// quick actions and power on the right. Super (or Super+S) opens it; typing searches right away.
+const Applet = imports.ui.applet;
+const Main = imports.ui.main;
+const St = imports.gi.St;
+const Clutter = imports.gi.Clutter;
+const Cinnamon = imports.gi.Cinnamon;
+const Gio = imports.gi.Gio;
+const GLib = imports.gi.GLib;
+const Util = imports.misc.util;
+const Mainloop = imports.mainloop;
+const AppFavorites = imports.ui.appFavorites;
+const DocInfo = imports.misc.docInfo;
+
+const appsys = Cinnamon.AppSystem.get_default();
+const CFG = GLib.build_filenamev([GLib.get_user_config_dir(), "lucid", "look.json"]);
+const KEY = "Super_L::Super_R::<Super>s";
+
+// Which space an app belongs to, from the categories it says it has.
+const CREATE = ["AudioVideo", "Audio", "Video", "Graphics", "2DGraphics", "3DGraphics", "Photography", "Recorder",
+                "AudioVideoEditing", "Music", "Midi", "Mixer", "Sequencer", "Publishing", "RasterGraphics", "VectorGraphics", "Development"];
+const PLAY = ["Game", "Emulator"];
+const PLAYERS = ["vlc", "mpv", "totem", "rhythmbox", "celluloid", "spotify", "kodi", "plex", "steam", "lutris", "heroic", "lucid-games", "lucid-gamemode"];
+
+function readJSON(p) {
+    try { return JSON.parse(imports.byteArray.toString(GLib.file_get_contents(p)[1])); } catch (e) { return null; }
+}
+
+function accent() {
+    let look = readJSON(CFG) || {}, styles = readJSON("/usr/share/lucid/looks/styles.json");
+    let sid = look.style || (styles && styles.default);
+    if (look.accents && look.accents[sid]) return look.accents[sid];
+    if (styles) for (let s of styles.styles) if (s.id === sid) return s.accent;
+    return "#8F7BFF";
+}
+
+function spaceOf(app) {
+    let info = app.get_app_info();
+    let id = (app.get_id() || "").toLowerCase();
+    if (id.startsWith("lucid-")) return "lucid";
+    let cats = (info && info.get_categories ? info.get_categories() || "" : "").split(";");
+    if (id.includes("resolve") || id.includes("kdenlive") || id.includes("obs")) return "create";
+    if (PLAYERS.some(p => id.includes(p))) return "play";
+    if (cats.some(c => c === "Viewer" || c === "Office" || c === "Scanning" || c === "DiscBurning" || c === "Settings" || c === "System")) return "everyday";
+    if (cats.some(c => PLAY.includes(c))) return "play";
+    if (cats.some(c => CREATE.includes(c))) return "create";
+    return "everyday";
+}
+
+function greeting() {
+    let h = new Date().getHours();
+    return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}
+
+class Sheet {
+    constructor(applet) {
+        this.applet = applet;
+        this.open = false;
+        this.built = false;
+    }
+
+    build() {
+        let acc = this.acc = accent();
+        this.actor = new St.BoxLayout({vertical: false, reactive: true, can_focus: true,
+            style: "background-color: rgba(20,17,40,0.95); border: 1px solid rgba(255,255,255,0.10); border-radius: 22px; " +
+                   "padding: 20px; spacing: 22px; box-shadow: 0 20px 60px rgba(0,0,0,0.55);"});
+
+        // left: search, you, continue
+        let left = new St.BoxLayout({vertical: true, x_expand: false, style: "spacing: 14px; width: 220px; min-width: 220px;"});
+        this.search = new St.Entry({hint_text: "Search", can_focus: true, track_hover: true,
+            style: "border-radius: 12px; padding: 9px 12px; background-color: rgba(255,255,255,0.06); " +
+                   "border: 1px solid " + acc + "; color: #ECEAF6; caret-color: " + acc + ";"});
+        this.search.clutter_text.connect("text-changed", () => this.filter());
+        this.search.clutter_text.connect("activate", () => { if (this.results && this.results[0]) this.launch(this.results[0]); });
+        left.add_child(this.search);
+        let me = new St.BoxLayout({vertical: false, style: "spacing: 10px;"});
+        let name = GLib.get_real_name() && GLib.get_real_name() !== "Unknown" ? GLib.get_real_name() : GLib.get_user_name();
+        let initial = new St.Label({text: name.charAt(0).toUpperCase(), y_align: Clutter.ActorAlign.CENTER,
+            style: "background-color: " + acc + "; color: #0F0D1F; font-weight: 800; border-radius: 99px; width: 34px; height: 34px; text-align: center; padding-top: 7px;"});
+        let face = GLib.build_filenamev([GLib.get_home_dir(), ".face"]);
+        if (GLib.file_test(face, GLib.FileTest.EXISTS))
+            initial = new St.Bin({style: "border-radius: 99px; width: 34px; height: 34px; background-size: cover; background-image: url('" + face + "');"});
+        let who = new St.BoxLayout({vertical: true});
+        who.add_child(new St.Label({text: name, style: "font-weight: 600; color: #ECEAF6;"}));
+        who.add_child(new St.Label({text: greeting(), style: "font-size: 8.5pt; color: #A9A4C7;"}));
+        me.add_child(initial); me.add_child(who);
+        left.add_child(me);
+        left.add_child(this.secLabel("CONTINUE"));
+        this.recent = new St.BoxLayout({vertical: true, style: "spacing: 2px;"});
+        left.add_child(this.recent);
+
+        // middle: the three spaces (or search results)
+        this.spacesBox = new St.BoxLayout({vertical: false, x_expand: true, style: "spacing: 22px;"});
+        this.cols = {};
+        for (let [key, title] of [["create", "CREATE"], ["play", "PLAY"], ["everyday", "EVERYDAY"]]) {
+            let col = new St.BoxLayout({vertical: true, x_expand: false, style: "spacing: 8px;"});
+            this.colBoxes = (this.colBoxes || []).concat([col]);
+            col.add_child(this.secLabel(title));
+            let scroll = new St.ScrollView({x_expand: true, y_expand: true, style_class: "vfade",
+                hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC});
+            let grid = new St.Widget({layout_manager: new Clutter.GridLayout({column_spacing: 2, row_spacing: 2}), x_expand: true});
+            let holder = new St.BoxLayout({vertical: true, x_expand: true});   // scroll views need a box inside
+            holder.add_child(grid);
+            scroll.add_actor(holder);
+            col.add_child(scroll);
+            this.cols[key] = grid;
+            this.spacesBox.add_child(col);
+        }
+        this.resultsBox = new St.BoxLayout({vertical: true, x_expand: true, visible: false, style: "spacing: 8px;"});
+        this.resultsBox.add_child(this.secLabel("RESULTS"));
+        this.resultsGrid = new St.Widget({layout_manager: new Clutter.GridLayout({column_spacing: 2, row_spacing: 2}), x_expand: true});
+        let rscroll = new St.ScrollView({x_expand: true, y_expand: true, hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC});
+        let rholder = new St.BoxLayout({vertical: true, x_expand: true});
+        rholder.add_child(this.resultsGrid);
+        rscroll.add_actor(rholder);
+        this.resultsBox.add_child(rscroll);
+        this.empty = new St.Label({text: "Nothing found. Try another word.", visible: false, style: "color: #A9A4C7;"});
+        this.resultsBox.add_child(this.empty);
+        let middle = new St.BoxLayout({vertical: false, x_expand: true});
+        middle.add_child(this.spacesBox);
+        middle.add_child(this.resultsBox);
+
+        // right: Lucid and power
+        let right = new St.BoxLayout({vertical: true, x_expand: false, style: "spacing: 8px; width: 170px; min-width: 170px;"});
+        right.add_child(this.secLabel("LUCID"));
+        right.add_child(this.chip("Settings", "lucid-settings", () => this.run("lucid-settings")));
+        right.add_child(this.chip("Lucid Transfer", "lucid-transfer", () => this.run("lucid-settings --page transfer")));
+        right.add_child(this.chip("Task Manager", "lucid-task-manager", () => this.run("lucid-task-manager")));
+        right.add_child(this.chip("Assistant", "lucid-assistant", () => this.run("lucid-assistant")));
+        right.add_child(new St.Widget({y_expand: true}));
+        right.add_child(this.chip("Lock", "system-lock-screen-symbolic", () => this.run("cinnamon-screensaver-command --lock")));
+        right.add_child(this.chip("Sign out", "system-log-out-symbolic", () => this.run("cinnamon-session-quit --logout")));
+        right.add_child(this.chip("Power", "system-shutdown-symbolic", () => this.run("cinnamon-session-quit --power-off"), true));
+
+        this.actor.add_child(left);
+        this.actor.add_child(middle);
+        this.actor.add_child(right);
+        this.actor.connect("key-press-event", (a, e) => this.onKey(e));
+        Main.layoutManager.addChrome(this.actor, {affectsStruts: false, visibleInFullscreen: false});
+        this.actor.hide();
+
+        this.apps = [];
+        this.docs = DocInfo.getDocManager();
+        appsys.connect("installed-changed", () => { this.loadApps(); });
+        AppFavorites.getAppFavorites().connect("changed", () => { this.loadApps(); });
+        this.loadApps();
+        this.built = true;
+    }
+
+    secLabel(t) {
+        return new St.Label({text: t, style: "color: " + this.acc + "; font-size: 7.5pt; font-weight: 800; letter-spacing: 3px;"});
+    }
+
+    chip(text, icon, cb, danger) {
+        let b = new St.Button({reactive: true, track_hover: true, can_focus: true, x_expand: true,
+            style: "border-radius: 99px; padding: 7px 12px; border: 1px solid " + (danger ? "rgba(255,107,122,0.55)" : "rgba(255,255,255,0.12)") + ";"});
+        let row = new St.BoxLayout({style: "spacing: 8px;"});
+        let ic = new St.Icon({icon_name: icon, icon_size: 16});
+        row.add_child(ic);
+        row.add_child(new St.Label({text: text, y_align: Clutter.ActorAlign.CENTER, style: "color: #ECEAF6;"}));
+        b.set_child(row);
+        b.connect("notify::hover", () => b.set_style(b.get_style().replace(/background-color:[^;]*;/, "") +
+            (b.hover ? "background-color: rgba(143,123,255,0.16);" : "")));
+        b.connect("clicked", () => { this.hide(); cb(); });
+        return b;
+    }
+
+    tile(app) {
+        let b = new St.Button({reactive: true, track_hover: true, can_focus: true,
+            style: "border-radius: 12px; padding: 8px 2px; width: 76px;"});
+        let box = new St.BoxLayout({vertical: true, style: "spacing: 6px;"});
+        let ic = app.create_icon_texture(40);
+        ic.x_align = Clutter.ActorAlign.CENTER;
+        box.add_child(ic);
+        let lab = new St.Label({text: app.get_name(), x_align: Clutter.ActorAlign.CENTER,
+            style: "font-size: 8.5pt; color: #D9D5F2; text-align: center; max-width: 72px;"});
+        lab.clutter_text.ellipsize = 3;
+        box.add_child(lab);
+        b.set_child(box);
+        let paint = () => b.set_style("border-radius: 12px; padding: 8px 2px; width: 76px;" +
+            (b.hover || b.has_key_focus() ? "background-color: rgba(143,123,255,0.16);" : ""));
+        b.connect("notify::hover", paint);
+        b.connect("key-focus-in", paint);
+        b.connect("key-focus-out", paint);
+        b.connect("clicked", () => this.launch(app));
+        return b;
+    }
+
+    loadApps() {
+        let seen = new Set(), list = [];
+        for (let info of Gio.AppInfo.get_all()) {
+            if (!info.should_show()) continue;
+            let app = appsys.lookup_app(info.get_id());
+            if (!app || seen.has(app.get_id())) continue;
+            seen.add(app.get_id());
+            list.push(app);
+        }
+        let favs = AppFavorites.getAppFavorites().getFavoriteMap ? AppFavorites.getAppFavorites().getFavoriteMap() : {};
+        list.sort((a, b) => {
+            let fa = favs[a.get_id()] ? 0 : 1, fb = favs[b.get_id()] ? 0 : 1;
+            return fa - fb || a.get_name().localeCompare(b.get_name(), undefined, {sensitivity: "base"});
+        });
+        this.apps = list;
+        for (let k in this.cols) this.cols[k].destroy_all_children();
+        let n = {create: 0, play: 0, everyday: 0};
+        for (let app of list) {
+            let s = spaceOf(app);
+            if (s === "lucid") s = "everyday";
+            let i = n[s]++, per = this.perRow || 3;
+            this.cols[s].layout_manager.attach(this.tile(app), i % per, Math.floor(i / per), 1, 1);
+        }
+    }
+
+    loadRecent() {
+        this.recent.destroy_all_children();
+        let docs = (this.docs._infosByTimestamp || []).slice(0, 6);
+        if (!docs.length) {
+            this.recent.add_child(new St.Label({text: "Files you open show up here.", style: "font-size: 8.5pt; color: #A9A4C7;"}));
+            return;
+        }
+        for (let d of docs) {
+            let b = new St.Button({reactive: true, track_hover: true, x_expand: true, style: "border-radius: 8px; padding: 5px 6px;"});
+            let row = new St.BoxLayout({style: "spacing: 8px;"});
+            row.add_child(d.createIcon(16));
+            let l = new St.Label({text: d.name, style: "font-size: 9pt; color: #ECEAF6; max-width: 180px;"});
+            l.clutter_text.ellipsize = 3;
+            row.add_child(l);
+            b.set_child(row);
+            b.connect("notify::hover", () => b.set_style("border-radius: 8px; padding: 5px 6px;" + (b.hover ? "background-color: rgba(143,123,255,0.14);" : "")));
+            b.connect("clicked", () => { this.hide(); try { Gio.app_info_launch_default_for_uri(d.uri, global.create_app_launch_context()); } catch (e) {} });
+            this.recent.add_child(b);
+        }
+    }
+
+    filter() {
+        let q = this.search.get_text().trim().toLowerCase();
+        if (!q) {
+            this.resultsBox.hide(); this.spacesBox.show(); this.results = null;
+            return;
+        }
+        let words = q.split(/\s+/);
+        let score = app => {
+            let info = app.get_app_info();
+            let name = app.get_name().toLowerCase();
+            let kw = ((info.get_keywords ? info.get_keywords() : []) || []).join(" ").toLowerCase();
+            let desc = (info.get_description() || "").toLowerCase();
+            let s = 0;
+            for (let w of words) {
+                if (name.startsWith(w)) s += 100;
+                else if (name.includes(w)) s += 60;
+                else if (kw.includes(w)) s += 30;
+                else if (desc.includes(w)) s += 10;
+                else return 0;
+            }
+            return s;
+        };
+        this.results = this.apps.map(a => [score(a), a]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).map(x => x[1]).slice(0, 36);
+        this.resultsGrid.destroy_all_children();
+        let rp = this.resultsPer || 9;
+        this.results.forEach((app, i) => this.resultsGrid.layout_manager.attach(this.tile(app), i % rp, Math.floor(i / rp), 1, 1));
+        this.empty.visible = this.results.length === 0;
+        this.spacesBox.hide(); this.resultsBox.show();
+    }
+
+    launch(app) {
+        this.hide();
+        app.open_new_window(-1);
+    }
+
+    run(cmd) { Util.spawnCommandLine(cmd); }
+
+    onKey(e) {
+        let sym = e.get_key_symbol();
+        if (sym === Clutter.KEY_Escape) {
+            if (this.search.get_text()) { this.search.set_text(""); return Clutter.EVENT_STOP; }
+            this.hide(); return Clutter.EVENT_STOP;
+        }
+        return Clutter.EVENT_PROPAGATE;
+    }
+
+    place() {
+        let m = Main.layoutManager.primaryMonitor;
+        let panel = this.applet.panel, bottom = !panel || panel.panelPosition !== 0;   // 0 = top
+        let ph = panel ? panel.height : 40;
+        let h = Math.min(Math.round(m.height * 0.56), 430);
+        let w = m.width - 48;
+        this.actor.set_size(w, h);
+        // as many app tiles per row as fit each space (each tile is 88 px wide)
+        let colW = Math.floor((w - 40 - 220 - 170 - 4 * 22 - 2 * 22) / 3);
+        let per = Math.max(2, Math.floor(colW / 80));
+        this.colBoxes.forEach(c => c.set_width(colW));
+        this.resultsBox.set_width(colW * 3 + 2 * 22);
+        if (per !== this.perRow) { this.perRow = per; this.loadApps(); }
+        this.resultsPer = Math.max(3, Math.floor((colW * 3 + 44) / 80));
+        this.fromY = bottom ? m.y + m.height - ph - h - 12 : m.y + ph + 12;
+        this.actor.set_position(m.x + 24, this.fromY + (bottom ? 24 : -24));
+    }
+
+    show() {
+        if (!this.built) this.build();
+        if (this.open) return;
+        this.open = true;
+        this.acc = accent();
+        this.search.set_text("");
+        this.loadRecent();
+        this.place();
+        this.actor.opacity = 0;
+        this.actor.show();
+        this.actor.ease({y: this.fromY, opacity: 255, duration: 180, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        if (Main.pushModal(this.actor)) this.modal = true;
+        global.stage.set_key_focus(this.search.clutter_text);
+        this.stageId = global.stage.connect("button-press-event", (a, e) => {
+            let [x, y] = e.get_coords(), [ax, ay] = this.actor.get_transformed_position(), [w, h] = this.actor.get_transformed_size();
+            if (x < ax || x > ax + w || y < ay || y > ay + h) { this.hide(); return Clutter.EVENT_STOP; }
+            return Clutter.EVENT_PROPAGATE;
+        });
+        this.applet.set_applet_tooltip("");
+    }
+
+    hide() {
+        if (!this.open) return;
+        this.open = false;
+        if (this.stageId) { global.stage.disconnect(this.stageId); this.stageId = 0; }
+        if (this.modal) { Main.popModal(this.actor); this.modal = false; }
+        this.actor.ease({opacity: 0, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD, onComplete: () => this.actor.hide()});
+    }
+
+    toggle() { this.open ? this.hide() : this.show(); }
+
+    destroy() {
+        this.hide();
+        if (this.actor) { Main.layoutManager.removeChrome(this.actor); this.actor.destroy(); }
+    }
+}
+
+class LucidMenu extends Applet.TextIconApplet {
+    constructor(metadata, orientation, panelHeight, instanceId) {
+        super(orientation, panelHeight, instanceId);
+        // the same Lucid L as before, in your style's colors
+        this.set_applet_icon_symbolic_path("/usr/share/icons/hicolor/scalable/apps/lucid-os-symbolic.svg");
+        this.set_applet_tooltip("Lucid Spaces (Super)");
+        this.updateLabel();
+        this.sheet = new Sheet(this);
+        Main.keybindingManager.addHotKey("overlay-key-" + instanceId, KEY, () => this.sheet.toggle());
+        this.labelWatch = Gio.File.new_for_path(CFG).monitor_file(Gio.FileMonitorFlags.NONE, null);
+        this.labelWatch.connect("changed", () => this.updateLabel());
+    }
+
+    updateLabel() {
+        // the menu button's text comes from your Lucid style
+        let look = readJSON(CFG) || {}, styles = readJSON("/usr/share/lucid/looks/styles.json");
+        let sid = look.style || (styles && styles.default), label = "";
+        if (styles) for (let s of styles.styles) if (s.id === sid) label = s.menu_label || "";
+        this.set_applet_label(label);
+    }
+
+    on_applet_clicked() { this.sheet.toggle(); }
+
+    on_applet_removed_from_panel() {
+        Main.keybindingManager.removeHotKey("overlay-key-" + this.instance_id);
+        if (this.labelWatch) this.labelWatch.cancel();
+        this.sheet.destroy();
+    }
+}
+
+function main(metadata, orientation, panelHeight, instanceId) {
+    return new LucidMenu(metadata, orientation, panelHeight, instanceId);
+}

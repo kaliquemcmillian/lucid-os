@@ -32,7 +32,7 @@ EVENTS = ["desktop-login", "desktop-logout", "message-new-instant", "dialog-warn
 ALIASES = {"trash-empty": "complete", "message": "message-new-instant",
            "dialog-information": "message-new-instant", "bell": "dialog-warning"}
 
-APPLET = {"menu": ("menu@cinnamon.org", 1), "windows": ("grouped-window-list@cinnamon.org", 2),
+APPLET = {"menu": ("lucid-menu@lucid", 1), "windows": ("grouped-window-list@cinnamon.org", 2),
           "workspaces": ("workspace-switcher@cinnamon.org", 3)}
 TRAY_ID0 = 10
 
@@ -380,7 +380,7 @@ def apply_lucid_size(cfg, db, s):
     gset("org.gnome.desktop.interface", "text-scaling-factor", "%.2f" % f)
     heights = ["%d:%d" % (i, max(22, int(round(p["height"] * f)))) for i, p in enumerate(s["panels"], 1)]
     gset("org.cinnamon", "panels-height", gv(heights))
-LOOK_VERSION = 2      # 2 = compact sizes; older setups get re-applied once at sign-in
+LOOK_VERSION = 3      # 2 = compact sizes, 3 = Lucid Spaces menu; older setups get re-applied once at sign-in
 
 
 # ---------------------------------------------------------------- fit this computer

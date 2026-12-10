@@ -1,6 +1,17 @@
 {
   "updates": [
     {
+      "id": 23,
+      "date": "Dec 10, 2026",
+      "title": "Lucid Spaces menu and new display screens",
+      "items": [
+        "Lucid Spaces, Lucid's own menu: Create, Play and Everyday side by side, with search, your recent files, Lucid's quick actions and power. Press Super or click the Lucid L.",
+        "Start typing as soon as it opens to search every app.",
+        "Super+P Display Modes has a new look: a wide sheet with a picture and a short line for each way to use your screens.",
+        "Settings › Display is redesigned: your screens drawn to scale at the top, then Picture, Size, Motion, Color and Monitor sections."
+      ]
+    },
+    {
       "id": 22,
       "date": "Dec 10, 2026",
       "title": "Display: smooth motion and color",
@@ -214,8 +225,8 @@
       "group": "Getting around",
       "items": [
         [
-          "Menu and search",
-          "Press Super, then type what you want.",
+          "Lucid Spaces (the menu)",
+          "Press Super: Create, Play and Everyday side by side. Start typing to search.",
           ""
         ],
         [

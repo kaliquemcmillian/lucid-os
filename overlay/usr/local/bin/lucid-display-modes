@@ -9,12 +9,27 @@ from lucidui import Adw, Gdk, GLib, Gtk  # noqa: E402
 APP = "display"
 SPAN = "LucidOmni"
 MODES = [
-    ("single", "This screen only", ""),
-    ("duplicate", "Duplicate", ""),
-    ("extend", "Extend", ""),
-    ("omni", "Omni", ""),
-    ("second", "Other screen only", ""),
+    ("single", "This screen only", "Only the main screen is on"),
+    ("duplicate", "Duplicate", "The same picture on both"),
+    ("extend", "Extend", "Two screens, one desktop"),
+    ("omni", "Omni", "One giant screen across both"),
+    ("second", "Other screen only", "Only the second screen is on"),
 ]
+
+# Lucid Spaces look: a wide glass sheet, the same family as Lucid's menu.
+CSS = b"""
+window.lsp, window.lsp > * { background: transparent; }
+.lsp-sheet { background-color: rgba(20,17,40,0.96); border: 1px solid rgba(255,255,255,0.10); border-radius: 22px; padding: 20px 22px; }
+.lsp-sec { color: #8F7BFF; font-size: 7.5pt; font-weight: 800; letter-spacing: 3px; }
+.lsp-h { font-size: 13pt; font-weight: 800; color: #ECEAF6; }
+.lsp-dim { color: #A9A4C7; font-size: 8.5pt; }
+.lsp-tile { border-radius: 16px; padding: 12px 10px; border: 1px solid rgba(255,255,255,0.08); background-color: rgba(255,255,255,0.03); }
+.lsp-tile:hover { background-color: rgba(143,123,255,0.10); }
+.lsp-tile.selected { border: 2px solid #8F7BFF; background-color: rgba(143,123,255,0.16); }
+.lsp-name { font-weight: 700; color: #ECEAF6; }
+.lsp-chip { border-radius: 99px; padding: 6px 14px; border: 1px solid rgba(255,255,255,0.14); background: transparent; color: #ECEAF6; }
+.lsp-chip:hover { background-color: rgba(143,123,255,0.16); }
+"""
 
 
 def rr(cr, x, y, w, h, r):
@@ -28,7 +43,7 @@ def rr(cr, x, y, w, h, r):
 def draw_mode(key):
     """Little picture of the two screens for each mode."""
     def draw(_a, cr, w, h):
-        sw, sh, gap = 34, 24, 6
+        sw, sh, gap = 46, 30, 8
         x0 = (w - (2 * sw + gap)) / 2; y0 = (h - sh) / 2
         on, off = (0.56, 0.48, 1.0), (0.56, 0.48, 1.0, 0.28)
 
@@ -133,33 +148,56 @@ class Modes(Adw.Application):
         if getattr(self, "win", None):
             self.move(1); return
         ui.setup_style()
+        prov = Gtk.CssProvider(); prov.load_from_data(ui.themed_css(CSS))
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 2)
         self.outs = outputs()
         self.sel = [m[0] for m in MODES].index(current_mode(self.outs))
         self.win = Adw.ApplicationWindow(application=self, title="Display Modes", decorated=False, resizable=False)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-        box.add_css_class("lucid-card")
-        for m in ("top", "bottom", "start", "end"):
-            getattr(box, "set_margin_" + m)(0)
-        box.append(ui.label("Display Modes", "lucid-big", xalign=0.5))
+        self.win.add_css_class("lsp")
+        sheet = Gtk.Box(spacing=22)
+        sheet.add_css_class("lsp-sheet")
+        for m in ("start", "end"):
+            getattr(sheet, "set_margin_" + m)(24)
         n = len(self.outs)
-        box.append(ui.label("%d screen%s connected · ← → and Enter · Super+P again to cycle" % (n, "" if n == 1 else "s"), "lucid-sub", xalign=0.5))
-        row = Gtk.Box(spacing=12, homogeneous=True)
+        # left: what this is
+        left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, valign=Gtk.Align.CENTER)
+        left.set_size_request(190, -1)
+        left.append(self.lab("SCREENS", "lsp-sec"))
+        left.append(self.lab("%d screen%s connected" % (n, "" if n == 1 else "s"), "lsp-h"))
+        left.append(self.lab("← → and Enter, or press Super+P again to move along.", "lsp-dim"))
+        sheet.append(left)
+        # middle: the five ways to use your screens
+        row = Gtk.Box(spacing=10, homogeneous=True)
         self.tiles = []
-        for i, (key, name, glyph) in enumerate(MODES):
-            t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-            t.add_css_class("lucid-card"); t.set_size_request(132, 112)
-            pic = Gtk.DrawingArea(content_width=100, content_height=60)
+        for i, (key, name, desc) in enumerate(MODES):
+            t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            t.add_css_class("lsp-tile"); t.set_size_request(150, 132)
+            pic = Gtk.DrawingArea(content_width=120, content_height=58)
             pic.set_draw_func(draw_mode(key))
-            t.append(pic); t.append(ui.label(name, xalign=0.5))
+            t.append(pic)
+            t.append(self.lab(name, "lsp-name", 0.5))
+            t.append(self.lab(desc, "lsp-dim", 0.5))
             if key != "single" and n < 2:
                 t.set_sensitive(False)
             click = Gtk.GestureClick(); click.connect("released", lambda *_a, i=i: self.choose(i)); t.add_controller(click)
             row.append(t); self.tiles.append(t)
-        box.append(row)
-        self.win.set_content(box)
+        sheet.append(row)
+        # right: the full Display settings
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER)
+        b = Gtk.Button(label="Display settings")
+        b.add_css_class("lsp-chip")
+        b.connect("clicked", lambda *_: (subprocess.Popen(["lucid-settings", "--page", "display"], start_new_session=True), self.quit()))
+        right.append(b)
+        sheet.append(right)
+        self.win.set_content(sheet)
         keys = Gtk.EventControllerKey(); keys.connect("key-pressed", self.on_key); self.win.add_controller(keys)
         self.win.connect("notify::is-active", lambda w, *_: (not w.is_active()) and GLib.timeout_add(150, self.quit))
         self.paint(); self.win.present()
+
+    def lab(self, text, cls, x=0.0):
+        l = Gtk.Label(label=text, xalign=x, wrap=True, justify=Gtk.Justification.CENTER if x else Gtk.Justification.LEFT)
+        l.add_css_class(cls)
+        return l
 
     def paint(self):
         for i, t in enumerate(self.tiles):

@@ -75,6 +75,14 @@ def fmt_size(n):
 
 
 # ----------------------------------------------------------------- building blocks
+def rr(cr, x, y, w, h, r):
+    import math
+    cr.new_sub_path()
+    cr.arc(x + w - r, y + r, r, -math.pi / 2, 0); cr.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+    cr.arc(x + r, y + h - r, r, math.pi / 2, math.pi); cr.arc(x + r, y + r, r, math.pi, 1.5 * math.pi)
+    cr.close_path()
+
+
 def row(title, sub=None, right=None, icon=None, on_click=None):
     box = Gtk.Box(spacing=12)
     box.add_css_class("set-row")
@@ -354,8 +362,96 @@ class Settings(Adw.Application):
                         cur["mode"], cur["rate"] = m.group(1), r
         return outs
 
+    # ------------------------------------------------------------- Display page in the Lucid Spaces look
+    DISPLAY_CSS = b"""
+    .disp-hero { background-color: rgba(20,17,40,0.92); border: 1px solid rgba(255,255,255,0.08); border-radius: 22px; padding: 18px 20px; }
+    .disp-sec-title { color: #8F7BFF; font-size: 7.5pt; font-weight: 800; letter-spacing: 3px; margin: 10px 4px 2px 4px; }
+    .disp-sec { background-color: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 18px; padding: 4px 6px; }
+    .disp-sec .set-row { background: transparent; border: none; border-radius: 12px; box-shadow: none; margin: 0; }
+    .disp-sep { background-color: rgba(255,255,255,0.06); min-height: 1px; margin: 0 12px; }
+    """
+    SEC_NAMES = {"Screen size": "SIZE", "Smooth motion": "MOTION", "Brightness & color": "COLOR", "Monitor controls": "MONITOR"}
+
+    def display_hero(self, outs):
+        """Your screens drawn to scale, with their size and speed."""
+        _, q = sh(["xrandr", "--query"])
+        geo = {m.group(1): tuple(int(x) for x in m.group(3, 4, 5, 6))
+               for m in re.finditer(r"^(\S+) connected( primary)? (\d+)x(\d+)\+(\d+)\+(\d+)", q, re.M)}
+        hero = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        hero.add_css_class("disp-hero")
+        hero.append(Gtk.Label(label="YOUR SCREENS", xalign=0, css_classes=["disp-sec-title"]))
+        area = Gtk.DrawingArea(content_height=150, hexpand=True)
+        acc = ui.accent()
+        r_, g_, b_ = [int(acc[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+
+        def nice(name):
+            if name.startswith(("eDP", "LVDS", "DSI")):
+                return "Built-in screen"
+            return (name.split("-")[0] + " screen") if "-" in name else "Screen"
+
+        def draw(_a, cr, w, h):
+            items = [(o["name"], geo.get(o["name"]), o) for o in outs]
+            on = [(n, g, o) for n, g, o in items if g]
+            if not on:
+                return
+            minx = min(g[2] for _, g, _ in on); miny = min(g[3] for _, g, _ in on)
+            maxx = max(g[2] + g[0] for _, g, _ in on); maxy = max(g[3] + g[1] for _, g, _ in on)
+            sc = min((w - 20) / max(maxx - minx, 1), (h - 40) / max(maxy - miny, 1))
+            ox = (w - (maxx - minx) * sc) / 2; oy = 6
+            for i, (n, g, o) in enumerate(on):
+                x = ox + (g[2] - minx) * sc; y = oy + (g[3] - miny) * sc; ww = g[0] * sc; hh = g[1] * sc
+                rr(cr, x + 3, y + 3, ww - 6, hh - 6, 10)
+                cr.set_source_rgba(r_, g_, b_, 0.22); cr.fill_preserve()
+                cr.set_source_rgba(r_, g_, b_, 0.9); cr.set_line_width(2); cr.stroke()
+                cr.set_source_rgb(0.93, 0.92, 0.97); cr.select_font_face("Inter", 0, 1); cr.set_font_size(13)
+                t = nice(n); e = cr.text_extents(t)
+                cr.move_to(x + (ww - e.width) / 2, y + hh / 2 - 2); cr.show_text(t)
+                cr.set_source_rgb(0.66, 0.64, 0.78); cr.select_font_face("Inter", 0, 0); cr.set_font_size(11)
+                rate = ("%.0f Hz" % float(o["rate"])) if o.get("rate") else ""
+                t2 = "%d × %d  ·  %s" % (g[0], g[1], rate) if rate else "%d × %d" % (g[0], g[1])
+                e = cr.text_extents(t2)
+                cr.move_to(x + (ww - e.width) / 2, y + hh / 2 + 16); cr.show_text(t2)
+        area.set_draw_func(draw)
+        hero.append(area)
+        n = len(outs)
+        hero.append(Gtk.Label(label="%d screen%s connected. Press Super+P to switch how they're used." % (n, "" if n == 1 else "s"),
+                              xalign=0, css_classes=["set-row-sub"]))
+        return hero
+
+    def restyle_display(self, box):
+        """Turn the page's headings and rows into Lucid Spaces sections."""
+        kids, k = [], box.get_first_child()
+        while k:
+            kids.append(k); k = k.get_next_sibling()
+        sec = None
+        for k in kids:
+            if "set-group" in k.get_css_classes():
+                title = k.get_label()
+                k.set_label(self.SEC_NAMES.get(title, "PICTURE" + ("  ·  " + title if getattr(self, "_nouts", 1) > 1 else "")))
+                k.set_css_classes(["disp-sec-title"])
+                sec = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+                sec.add_css_class("disp-sec")
+                box.insert_child_after(sec, k)
+                continue
+            if sec is not None and k is not sec:
+                box.remove(k)
+                if sec.get_first_child():
+                    sep = Gtk.Box(); sep.add_css_class("disp-sep"); sec.append(sep)
+                sec.append(k)
+
     def page_display(self, box):
-        for o in self.outputs():
+        if not getattr(self, "_disp_css", False):
+            prov = Gtk.CssProvider(); prov.load_from_data(ui.themed_css(self.DISPLAY_CSS))
+            Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 3)
+            self._disp_css = True
+        outs = self.outputs()
+        self._nouts = len(outs)
+        box.append(self.display_hero(outs))
+        self.display_rows(box, outs)
+        self.restyle_display(box)
+
+    def display_rows(self, box, outs):
+        for o in outs:
             box.append(group(o["name"]))
             modes = [m for m, _ in o["modes"]]
             box.append(row("Resolution", "How sharp and how much fits", combo([(m, m.replace("x", " × ")) for m in modes], o["mode"],

@@ -44,7 +44,7 @@ APPS = [
 ]
 SHORTCUTS = [
     # Lucid hotkeys — the same as Windows
-    ("Super", "Open the menu (Start)"),
+    ("Super", "Lucid Spaces, the menu: Create, Play, Everyday"),
     ("Super + S", "Search"),
     ("Super + I", "Settings"),
     ("Super + E", "Files"),

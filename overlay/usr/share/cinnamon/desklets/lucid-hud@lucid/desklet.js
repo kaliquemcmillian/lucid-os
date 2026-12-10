@@ -143,6 +143,8 @@ class LucidHud extends Desklet.Desklet {
     openMenu() {
         try {
             let am = imports.ui.appletManager;
+            let spaces = am.getRunningInstancesForUuid("lucid-menu@lucid");
+            if (spaces && spaces.length) { spaces[0].sheet.toggle(); return; }
             let menus = am.getRunningInstancesForUuid("menu@cinnamon.org");
             if (menus && menus.length) { menus[0].menu.toggle(); return; }
         } catch (e) {}
