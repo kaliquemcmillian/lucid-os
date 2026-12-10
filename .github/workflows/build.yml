@@ -17,6 +17,32 @@ jobs:
     timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Every update must come with a What's New entry. If anything people get changed since the
+      # last release and What's New didn't get a new entry, stop here (before the long build).
+      - name: What's New check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          new=$(python3 -c "import json;print(max(u['id'] for u in json.load(open('overlay/usr/share/lucid/whats-new.json'))['updates']))")
+          rel=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v${{ inputs.version }}" --jq '.assets[] | select(.name=="lucid-update.json") | .url' 2>/dev/null || true)
+          if [ -n "$rel" ]; then
+            gh api "$rel" -H "Accept: application/octet-stream" > /tmp/prev.json || true
+            prev_id=$(python3 -c "import json;print(json.load(open('/tmp/prev.json')).get('whats_new',''))" 2>/dev/null)
+            prev_commit=$(python3 -c "import json;print(json.load(open('/tmp/prev.json')).get('commit',''))" 2>/dev/null)
+            if [ -n "$prev_id" ] && [ -n "$prev_commit" ] && git cat-file -e "$prev_commit" 2>/dev/null; then
+              changed=$(git diff --name-only "$prev_commit" HEAD -- overlay config scripts build.sh | grep -v 'whats-new.json' || true)
+              if [ -n "$changed" ] && [ "$new" -le "$prev_id" ]; then
+                echo "::error::Lucid changed since the last release, but What's New has no new entry (still $new). Add one to overlay/usr/share/lucid/whats-new.json."
+                echo "$changed"
+                exit 1
+              fi
+            fi
+          fi
+          echo "What's New: update $new"
+          echo "WHATS_NEW_ID=$new" >> "$GITHUB_ENV"
 
       - name: Free up disk space
         run: |
@@ -82,8 +108,10 @@ jobs:
           python3 - "$LUCID_BUILD" "$SUM" "${{ inputs.version }}" > lucid-update.json <<'PY'
           import json, sys, re
           notes = open("${{ github.workspace }}/RELEASE.md").read()
+          import os
           print(json.dumps({"build": sys.argv[1], "sha256": sys.argv[2], "version": sys.argv[3],
-                            "file": "lucid-update.tar.gz", "notes": notes[-4000:]}, indent=2))
+                            "file": "lucid-update.tar.gz", "notes": notes[-4000:],
+                            "commit": os.environ.get("GITHUB_SHA", ""), "whats_new": int(os.environ.get("WHATS_NEW_ID", "0"))}, indent=2))
           PY
           sudo cp lucid-update.tar.gz lucid-update.json /lucid/out/
           cat lucid-update.json | head -5
