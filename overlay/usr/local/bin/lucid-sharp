@@ -13,6 +13,7 @@ esac
 read -r W H <<<"$(xrandr --current 2>/dev/null | awk '/\*/{split($1,a,"x"); print a[1], a[2]; exit}')"
 [ -z "${W:-}" ] && { W=1920; H=1080; }
 w=$(( W * num / den )); h=$(( H * num / den ))
+export PATH="/usr/games:$PATH"
 if command -v gamescope >/dev/null 2>&1; then
   exec gamescope -W "$W" -H "$H" -w "$w" -h "$h" -F fsr -f -- "$@"
 fi

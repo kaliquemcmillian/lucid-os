@@ -40,6 +40,7 @@ SHORTCUTS = [
     ("Ctrl + Alt + Delete", "Task Manager — see what's running and end anything that's stuck"),
     ("Ctrl + Alt + X", "Force Quit — click a frozen window to close it"),
     ("Double-click a .exe", "Run a Windows program"),
+    ("Game Mode (in the menu)", "Steam full screen for a controller and TV — Switch to Desktop comes back"),
 ]
 
 

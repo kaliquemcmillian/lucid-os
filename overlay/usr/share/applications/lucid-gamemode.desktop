@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Game Mode
+GenericName=Steam on the big screen
+Comment=Steam full screen, made for a controller and a TV. Switch to Desktop brings you back.
+Exec=lucid-gamemode
+Icon=lucid-gamemode
+Terminal=false
+Categories=Game;
+Keywords=steam;big picture;controller;tv;console;deck;game mode;

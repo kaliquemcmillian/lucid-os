@@ -109,6 +109,7 @@ class EGPU(Adw.Application):
             self.box.append(self.igpu_card(ig))
         if ig.get("power_available"):
             self.box.append(self.power_card(ig))
+        self.box.append(self.gamemode_card())
         self.box.append(self.sharp_card(h.get("_games", [])))
         self.box.append(ui.label("eGPU", "lucid-title"))
         if egpu:
@@ -194,6 +195,28 @@ class EGPU(Adw.Application):
             cb.connect("toggled", lambda w, k=key: w.get_active() and k != ig.get("power") and
                        self.admin(["/usr/local/sbin/lucid-igpu", "power", k], None))
             c.append(row)
+        return c
+
+    # ---------- game mode
+    def gamemode_card(self):
+        c = ui.card(ui.label("Game Mode", "lucid-big"))
+        c.append(ui.label("Steam full screen, made for a controller and a TV — like a game console. "
+                          "Choose Switch to Desktop in Steam's menu to come back.", "lucid-sub"))
+        b = ui.button("Open Game Mode", True, lambda: subprocess.Popen(["lucid-gamemode"], start_new_session=True))
+        b.set_halign(Gtk.Align.START)
+        c.append(b)
+        on = subprocess.run(["/usr/local/sbin/lucid-gamemode-boot", "status"], capture_output=True, text=True).stdout.strip() == "on"
+        row = Gtk.Box(spacing=12)
+        row.append(ui.label("Start in Game Mode when the computer turns on", "lucid-big"))
+        row.append(Gtk.Box(hexpand=True))
+        sw = Gtk.Switch(active=on, valign=Gtk.Align.CENTER)
+        user = GLib.get_user_name()
+        sw.connect("state-set", lambda w, v: (self.admin(["/usr/local/sbin/lucid-gamemode-boot", "on" if v else "off", user],
+                                                         "Saved. Next time the computer turns on, it goes straight into Game Mode." if v else "Saved. The computer will start at the normal sign-in screen."), False)[1])
+        row.append(sw)
+        c.append(row)
+        c.append(ui.label("Good for a mini PC under the TV. It skips the password at startup, so anyone who turns the "
+                          "computer on gets in — leave it off on a laptop you carry around.", "lucid-sub"))
         return c
 
     # ---------- games: Proton + sharper games

@@ -1,0 +1,5 @@
+#!/bin/bash
+# Steam's "Switch to Desktop" calls this. Lucid: close Steam and go to the desktop.
+echo "${1:-desktop}" > "${XDG_RUNTIME_DIR:-/tmp}/lucid-next-session"
+/usr/games/steam -shutdown >/dev/null 2>&1 &
+exit 0

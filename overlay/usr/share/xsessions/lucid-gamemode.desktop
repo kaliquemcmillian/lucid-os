@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Lucid Game Mode
+Comment=Steam full screen, made for a controller and a TV
+Exec=/usr/local/bin/lucid-gamemode --session
+Type=Application
+DesktopNames=X-Cinnamon

@@ -42,3 +42,8 @@ The SHA-256 of the joined ISO is in `Lucid-OS-amd64.iso.sha256`.
 - If a game won't start, Lucid switches it to the next best Proton by itself and tells you to try again; once a game runs, Lucid keeps that choice.
 - Native Linux games are left alone. Pick a Proton yourself any time in Graphics Center → Games.
 - Player reports: ProtonDB (protondb.com), data licensed under ODbL.
+
+## Game Mode
+- Steam full screen, made for a controller and a TV. Open it from the menu, or pick "Lucid Game Mode" at the sign-in screen for Steam alone with nothing else running.
+- "Switch to Desktop" in Steam's menu brings you back to the desktop.
+- Optional: start in Game Mode when the computer turns on (Graphics Center) — great for a mini PC under the TV.

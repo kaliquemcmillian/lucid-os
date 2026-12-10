@@ -1,0 +1,13 @@
+#!/bin/bash
+# Start in Game Mode when the computer turns on: on USER | off
+CONF=/etc/lightdm/lightdm.conf.d/95-lucid-gamemode.conf
+case "$1" in
+  on)
+    u="$2"; id "$u" >/dev/null 2>&1 || { echo "no such user"; exit 1; }
+    getent group autologin >/dev/null || groupadd -r autologin
+    usermod -aG autologin "$u"
+    printf '[Seat:*]\nautologin-user=%s\nautologin-user-timeout=0\nautologin-session=lucid-gamemode\n' "$u" > "$CONF" ;;
+  off) rm -f "$CONF" ;;
+  status) [ -f "$CONF" ] && echo on || echo off ;;
+  *) echo "usage: lucid-gamemode-boot on USER | off | status"; exit 2 ;;
+esac

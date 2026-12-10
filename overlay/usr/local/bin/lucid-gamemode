@@ -1,0 +1,42 @@
+#!/bin/bash
+# Lucid Game Mode — Steam's TV mode, full screen, made for a controller.
+#   lucid-gamemode            from the desktop: returns to the desktop when you leave
+#   lucid-gamemode --session  as its own login session: "Switch to Desktop" opens the normal desktop
+export PATH="/usr/games:$PATH"
+FLAG="${XDG_RUNTIME_DIR:-/tmp}/lucid-next-session"
+rm -f "$FLAG"
+
+if [ ! -d "$HOME/.steam" ] && [ ! -d "$HOME/.local/share/Steam" ]; then
+  # Steam has to set itself up and you sign in once on the desktop first
+  if [ "$1" != "--session" ]; then
+    notify-send -a "Game Mode" -i steam "Sign in to Steam first" "Steam opens now. Sign in once, then start Game Mode again."
+    exec steam
+  fi
+fi
+
+read -r W H <<<"$(xrandr --current 2>/dev/null | awk '/\*/{split($1,a,"x"); print a[1], a[2]; exit}')"
+R=$(xrandr --current 2>/dev/null | grep -o '[0-9.]*\*' | head -1 | tr -d '*' | cut -d. -f1)
+[ -z "$W" ] && { W=1920; H=1080; }
+[ -z "$R" ] && R=60
+
+run_steam() {
+  gamescope -e -f -W "$W" -H "$H" -w "$W" -h "$H" -r "$R" -- \
+    steam -gamepadui -steamos3 -steampal
+}
+
+if [ "$1" = "--session" ]; then
+  # its own session: keep Steam up unless you ask for the desktop
+  tries=0
+  while :; do
+    start=$(date +%s)
+    run_steam
+    [ -f "$FLAG" ] && break
+    [ $(( $(date +%s) - start )) -lt 60 ] && tries=$((tries + 1)) || tries=0
+    [ "$tries" -ge 3 ] && break          # Steam keeps closing: fall back to the desktop
+  done
+  rm -f "$FLAG"
+  exec cinnamon-session-cinnamon
+else
+  run_steam
+  rm -f "$FLAG"
+fi
