@@ -50,11 +50,11 @@ primary-color='#0F0D1F'
 gtk-theme='${GTK}'
 icon-theme='${ICONS}'
 cursor-theme='Yaru'
-font-name='Inter 10'
+font-name='Inter 9'
 
 [org.cinnamon.desktop.wm.preferences]
 theme='${GTK}'
-titlebar-font='Inter Bold 10'
+titlebar-font='Inter Bold 9'
 
 [org.cinnamon.theme]
 name='Lucid'
@@ -67,7 +67,9 @@ gtk-theme='${GTK}'
 icon-theme='${ICONS}'
 cursor-theme='Yaru'
 color-scheme='prefer-dark'
-monospace-font-name='Fira Code 10'
+monospace-font-name='Fira Code 9.5'
+font-name='Inter 9'
+document-font-name='Inter 9.5'
 
 [org.cinnamon]
 favorite-apps=['${BROWSER}', 'org.gnome.Software.desktop', 'nemo.desktop', 'org.kde.kdenlive.desktop', 'steam.desktop', 'lucid-resolve-setup.desktop', 'org.gnome.Terminal.desktop']

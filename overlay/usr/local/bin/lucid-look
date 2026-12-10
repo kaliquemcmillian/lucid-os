@@ -247,6 +247,16 @@ switch:checked {{ background-color: {acc}; }}
 check:checked, radio:checked {{ background-color: {acc}; color: {on}; border-color: {acc}; }}
 notebook > header tab:checked {{ box-shadow: inset 0 -2px {acc}; }}
 link, *:link {{ color: {lighter(acc, 0.1)}; }}
+/* Lucid compact: fits more on the screen, like Windows */
+button {{ min-height: 22px; padding: 2px 8px; }}
+button.image-button {{ min-width: 22px; padding: 3px; }}
+entry, spinbutton, combobox button {{ min-height: 24px; }}
+headerbar {{ min-height: 36px; padding: 0 4px; }}
+headerbar button {{ min-height: 24px; }}
+menu menuitem, .menu menuitem {{ min-height: 20px; padding: 3px 8px; }}
+treeview.view, list row, row {{ min-height: 22px; }}
+notebook > header tab {{ min-height: 22px; padding: 3px 10px; }}
+scale {{ min-height: 8px; }}
 """
 
 
@@ -277,6 +287,12 @@ def gtk4_css(s, acc):
   --window-bg-color: {bg}; --window-fg-color: {tx}; --view-bg-color: {sf}; --view-fg-color: {tx};
   --headerbar-bg-color: {sf}; --headerbar-fg-color: {tx}; --sidebar-bg-color: {bg}; --card-bg-color: {sf2};
   --dialog-bg-color: {sf}; --popover-bg-color: {sf2}; }}
+/* Lucid compact: fits more on the screen, like Windows */
+button {{ min-height: 26px; padding: 2px 10px; }}
+headerbar {{ min-height: 40px; }}
+entry, spinbutton {{ min-height: 28px; }}
+row {{ min-height: 36px; }}
+popover.menu modelbutton {{ min-height: 26px; }}
 """
 
 
@@ -352,6 +368,7 @@ def icon_theme(acc):
 # Screen size lives in lucid-screen-size (whole screen, like Windows' scale setting).
 SCREEN = "/usr/local/bin/lucid-screen-size"
 SIZE_MIN, SIZE_MAX, SIZE_DEFAULT = 70, 125, 100
+LOOK_VERSION = 2      # 2 = compact sizes; older setups get re-applied once at sign-in
 
 
 # ---------------------------------------------------------------- panels + HUD
@@ -531,6 +548,7 @@ def apply(cfg, db, sid=None):
     hud(s, acc)
     wallpaper(s, acc)
     apply_sounds(cfg, s)
+    cfg["look_version"] = LOOK_VERSION
     save_cfg(cfg)
 
 
@@ -561,7 +579,8 @@ def main(argv):
     if cmd == "apply":
         apply(cfg, db, args[0] if args else None)
     elif cmd == "ensure":
-        if not os.path.exists(CFG) or "Lucid-Look" not in gget("org.cinnamon.theme", "name"):
+        if (not os.path.exists(CFG) or "Lucid-Look" not in gget("org.cinnamon.theme", "name")
+                or cfg.get("look_version", 1) < LOOK_VERSION):
             apply(cfg, db)
     elif cmd == "color":
         sid = style_arg or cfg["style"] or db["default"]
