@@ -1,6 +1,17 @@
 {
   "updates": [
     {
+      "id": 24,
+      "date": "Dec 10, 2026",
+      "title": "Three styles for your display screens",
+      "items": [
+        "Pick how Super+P and Settings › Display look: Cinema, Console or Gallery. The choice is at the top of Settings › Display.",
+        "Cinema: your own wallpaper on every screen picture, a big screen preview and Picture / Motion / Color / Monitor tabs.",
+        "Console: clear keys for Super+P, and dials with big numbers for refresh rate, screen size, Lucid size and night light.",
+        "Gallery: frosted glass over your wallpaper, with big type and a clean list of your screen's settings."
+      ]
+    },
+    {
       "id": 23,
       "date": "Dec 10, 2026",
       "title": "Lucid Spaces menu and new display screens",
@@ -421,7 +432,7 @@
         ],
         [
           "Display Modes",
-          "Super+P: Duplicate, Extend or one screen.",
+          "Super+P: Duplicate, Extend, Omni or one screen. Three looks to pick from.",
           "lucid-display-modes"
         ],
         [

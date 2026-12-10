@@ -439,16 +439,318 @@ class Settings(Adw.Application):
                     sep = Gtk.Box(); sep.add_css_class("disp-sep"); sec.append(sep)
                 sec.append(k)
 
+    DISPLAY_STYLE_CSS = b"""
+    .dsp-switch { background-color: #17142e; border-radius: 14px; padding: 4px; }
+    .dsp-switch button { border-radius: 10px; padding: 6px 14px; background: transparent; color: #BDB7DD; font-weight: 700; border: none; box-shadow: none; }
+    .dsp-switch button.on { background-color: #8F7BFF; color: #0F0D1F; }
+    .dsp-bezel { background-color: #050409; border-radius: 12px; padding: 8px; box-shadow: 0 18px 40px rgba(0,0,0,0.5); }
+    .dsp-name { font-size: 15pt; font-weight: 800; color: #ECEAF6; }
+    .dsp-info { color: #A9A4C7; }
+    /* Cinema */
+    .cin-stage { background-image: linear-gradient(#1a1730, #0f0d1f); border-radius: 18px; padding: 22px 20px 16px 20px; }
+    /* Console */
+    .con-deck { background-color: #0b0a16; border: 1px solid #221e3d; border-radius: 22px; padding: 18px; }
+    .con-cap { color: #8F7BFF; font-size: 8pt; font-weight: 800; letter-spacing: 3px; }
+    .con-big { font-family: Michroma, Inter; font-size: 22pt; color: #ECEAF6; }
+    .con-dial { background-color: #100e1f; border: 1px solid #221e3d; border-radius: 18px; padding: 14px 10px; }
+    .con-dial label.dial-name { font-weight: 700; color: #ECEAF6; }
+    .con-step { border-radius: 99px; min-width: 30px; min-height: 30px; padding: 0; background-color: #1b1838; color: #ECEAF6; border: none; }
+    .con-step:hover { background-color: #8F7BFF; color: #0F0D1F; }
+    .con-tile { background-color: #100e1f; border: 1px solid #221e3d; border-radius: 14px; }
+    .con-tile .set-row { background: transparent; border: none; box-shadow: none; }
+    /* Gallery */
+    .gal-page { border-radius: 24px; padding: 22px; background-size: cover; background-position: center; }
+    .gal-card { background-color: rgba(20,17,40,0.66); border: 1px solid rgba(255,255,255,0.14); border-radius: 22px; padding: 22px; }
+    .gal-title { font-size: 20pt; font-weight: 300; color: #F1EEFF; }
+    .gal-spec .set-row { background: transparent; border: none; box-shadow: none; border-bottom: 1px solid rgba(255,255,255,0.12); border-radius: 0; }
+    .gal-spec .set-row-title { font-size: 8pt; letter-spacing: 2px; color: #D7D2EE; }
+    """
+
     def page_display(self, box):
         if not getattr(self, "_disp_css", False):
-            prov = Gtk.CssProvider(); prov.load_from_data(ui.themed_css(self.DISPLAY_CSS))
-            Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 3)
+            for css, extra in ((self.DISPLAY_CSS, 3), (self.DISPLAY_STYLE_CSS, 4)):
+                prov = Gtk.CssProvider(); prov.load_from_data(ui.themed_css(css))
+                Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + extra)
             self._disp_css = True
         outs = self.outputs()
         self._nouts = len(outs)
-        box.append(self.display_hero(outs))
-        self.display_rows(box, outs)
-        self.restyle_display(box)
+        style = ui.display_style()
+        # the style picker: Cinema, Console or Gallery (also changes the Super+P screen)
+        pick = Gtk.Box(spacing=4, halign=Gtk.Align.START)
+        pick.add_css_class("dsp-switch")
+        for key, name in ui.DISPLAY_STYLES:
+            b = Gtk.Button(label=name)
+            if key == style:
+                b.add_css_class("on")
+            b.connect("clicked", lambda *_a, k=key: (ui.set_display_style(k), self.show("display")))
+            pick.append(b)
+        top = Gtk.Box(spacing=10)
+        top.append(Gtk.Label(label="Style", css_classes=["set-row-sub"]))
+        top.append(pick)
+        box.append(top)
+        # build every control once, grouped into sections, then lay them out in the chosen style
+        tmp = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.display_rows(tmp, outs)
+        self.restyle_display(tmp)
+        secs, cur, k = [], None, tmp.get_first_child()
+        while k:
+            nxt = k.get_next_sibling()
+            tmp.remove(k)
+            if "disp-sec-title" in k.get_css_classes():
+                cur = [k.get_label(), []]; secs.append(cur)
+            elif "disp-sec" in k.get_css_classes() and cur is not None:
+                c = k.get_first_child()
+                while c:
+                    n2 = c.get_next_sibling()
+                    k.remove(c)
+                    if "disp-sep" not in c.get_css_classes():
+                        cur[1].append(c)
+                    c = n2
+            k = nxt
+        {"cinema": self.display_cinema, "console": self.display_console, "gallery": self.display_gallery}[style](box, outs, secs)
+
+    def screen_preview(self, w, h):
+        """Your wallpaper in a screen frame."""
+        area = Gtk.DrawingArea(content_width=w, content_height=h, halign=Gtk.Align.CENTER)
+        from gi.repository import GdkPixbuf
+        try:
+            pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(ui.wallpaper_path(), w * 2, h * 2, True)
+        except Exception:
+            pb = None
+
+        def draw(_a, cr, ww, hh):
+            rr(cr, 0, 0, ww, hh, 6)
+            if pb is not None:
+                sc = max(ww / pb.get_width(), hh / pb.get_height())
+                cr.save(); cr.clip()
+                cr.translate((ww - pb.get_width() * sc) / 2, (hh - pb.get_height() * sc) / 2); cr.scale(sc, sc)
+                Gdk.cairo_set_source_pixbuf(cr, pb, 0, 0); cr.paint(); cr.restore()
+            else:
+                cr.set_source_rgb(0.1, 0.09, 0.2); cr.fill()
+        area.set_draw_func(draw)
+        frame = Gtk.Box(halign=Gtk.Align.CENTER)
+        frame.add_css_class("dsp-bezel")
+        frame.append(area)
+        return frame
+
+    def screen_words(self, outs):
+        o = outs[0] if outs else {"name": "", "mode": "", "rate": None}
+        name = "Built-in screen" if o["name"].startswith(("eDP", "LVDS", "DSI")) else ((o["name"].split("-")[0] + " screen") if "-" in o["name"] else "Screen")
+        rate = ("  ·  %.0f Hz" % float(o["rate"])) if o.get("rate") else ""
+        res = (o.get("mode") or "").replace("x", " × ")
+        more = "  ·  %d screens connected" % len(outs) if len(outs) > 1 else ""
+        return name, res + rate + more
+
+    def section_rows(self, secs, *names):
+        out = []
+        for t, rows in secs:
+            if any(t.startswith(n) for n in names):
+                out += rows
+        return out
+
+    # ---------------------------------------------------------------- Cinema
+    def display_cinema(self, box, outs, secs):
+        stage = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        stage.add_css_class("cin-stage")
+        stage.append(self.screen_preview(340, 191))
+        stand = Gtk.Box(halign=Gtk.Align.CENTER); stand.set_size_request(60, 10); stand.add_css_class("dsp-bezel")
+        stage.append(stand)
+        name, info = self.screen_words(outs)
+        stage.append(Gtk.Label(label=name, css_classes=["dsp-name"]))
+        stage.append(Gtk.Label(label=info, css_classes=["dsp-info"]))
+        box.append(stage)
+        stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
+        tabs = Gtk.Box(spacing=4, homogeneous=True)
+        tabs.add_css_class("dsp-switch")
+        buttons = []
+        for key, title, names in (("picture", "Picture", ("PICTURE", "SIZE")), ("motion", "Motion", ("MOTION",)),
+                                  ("color", "Color", ("COLOR",)), ("monitor", "Monitor", ("MONITOR",))):
+            page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            page.add_css_class("disp-sec")
+            rows = self.section_rows(secs, *names)
+            for i, r in enumerate(rows):
+                if i:
+                    sep = Gtk.Box(); sep.add_css_class("disp-sep"); page.append(sep)
+                page.append(r)
+            stack.add_named(page, key)
+            b = Gtk.Button(label=title)
+            buttons.append(b)
+
+            def go(_b, k=key, me=b):
+                stack.set_visible_child_name(k)
+                for x in buttons:
+                    (x.add_css_class if x is me else x.remove_css_class)("on")
+            b.connect("clicked", go)
+            tabs.append(b)
+        buttons[0].add_css_class("on")
+        box.append(tabs)
+        box.append(stack)
+
+    # ---------------------------------------------------------------- Console
+    def dial(self, name, unit, value, frac, minus, plus, tap=None):
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        card.add_css_class("con-dial")
+        card.set_size_request(150, -1)
+        area = Gtk.DrawingArea(content_width=110, content_height=110, halign=Gtk.Align.CENTER)
+        acc = ui.accent()
+        r_, g_, b_ = [int(acc[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+
+        def draw(_a, cr, w, h):
+            import math
+            cx, cy, rad = w / 2, h / 2, min(w, h) / 2 - 7
+            cr.set_line_width(9); cr.set_line_cap(1)
+            cr.set_source_rgb(0.13, 0.11, 0.24); cr.arc(cx, cy, rad, 0, 2 * math.pi); cr.stroke()
+            cr.set_source_rgb(r_, g_, b_); cr.arc(cx, cy, rad, -math.pi / 2, -math.pi / 2 + 2 * math.pi * max(0.02, min(frac(), 1))); cr.stroke()
+            cr.set_source_rgb(0.93, 0.92, 0.97); cr.select_font_face("Michroma", 0, 0); cr.set_font_size(19)
+            t = value(); e = cr.text_extents(t); cr.move_to(cx - e.width / 2 - e.x_bearing, cy + 4); cr.show_text(t)
+            cr.set_source_rgb(0.55, 0.53, 0.70); cr.select_font_face("Inter", 0, 0); cr.set_font_size(9)
+            e = cr.text_extents(unit); cr.move_to(cx - e.width / 2 - e.x_bearing, cy + 20); cr.show_text(unit)
+        area.set_draw_func(draw)
+        if tap:
+            g = Gtk.GestureClick(); g.connect("released", lambda *_: (tap(), area.queue_draw())); area.add_controller(g)
+            area.set_cursor(Gdk.Cursor.new_from_name("pointer"))
+        card.append(area)
+        card.append(Gtk.Label(label=name, css_classes=["dial-name"]))
+        steps = Gtk.Box(spacing=10, halign=Gtk.Align.CENTER)
+        for label, fn in (("−", minus), ("+", plus)):
+            b = Gtk.Button(label=label); b.add_css_class("con-step")
+            b.connect("clicked", lambda *_a, fn=fn: (fn(), area.queue_draw()))
+            steps.append(b)
+        card.append(steps)
+        return card
+
+    def display_console(self, box, outs, secs):
+        deck = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        deck.add_css_class("con-deck")
+        name, info = self.screen_words(outs)
+        head = Gtk.Box(spacing=10)
+        col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+        col.append(Gtk.Label(label=name.upper(), xalign=0, css_classes=["con-cap"]))
+        o = outs[0] if outs else None
+        col.append(Gtk.Label(label=(o["mode"] or "").replace("x", " × ") if o else "", xalign=0, css_classes=["con-big"]))
+        head.append(col)
+        deck.append(head)
+        dials = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, max_children_per_line=4, min_children_per_line=2,
+                            column_spacing=12, row_spacing=12)
+        if o:
+            rates = next((r for m, r in o["modes"] if m == o["mode"]), []) or [o["rate"] or "60"]
+            st = {"i": rates.index(o["rate"]) if o["rate"] in rates else 0}
+
+            def rate_step(d):
+                st["i"] = max(0, min(len(rates) - 1, st["i"] + d))
+                self.set_mode(o, o["mode"], rates[st["i"]])
+            dials.append(self.dial("Refresh rate", "HZ", lambda: "%.0f" % float(rates[st["i"]]),
+                                   lambda: float(rates[st["i"]] or 0) / max([float(x or 0) for x in rates] + [1]), lambda: rate_step(-1), lambda: rate_step(1)))
+        _, out = sh(["/usr/local/bin/lucid-screen-size", "status"])
+        try:
+            size0 = json.loads(out)["size"]
+        except Exception:
+            size0 = 100
+        sz = {"v": size0}
+
+        def size_step(d):
+            nv = max(70, min(125, sz["v"] + d))
+            if nv != sz["v"]:
+                old = sz["v"]; sz["v"] = nv
+                self.try_size(nv, old, None)
+        dials.append(self.dial("Screen size", "%", lambda: str(sz["v"]), lambda: (sz["v"] - 60) / 65.0, lambda: size_step(-5), lambda: size_step(5)))
+        _, ls = sh(["/usr/local/bin/lucid-look", "status"])
+        try:
+            lsz = {"v": int(json.loads(ls).get("lucid_size", 100))}
+        except Exception:
+            lsz = {"v": 100}
+
+        def lsize_step(d):
+            lsz["v"] = max(80, min(130, lsz["v"] + d))
+            ui.run_bg(lambda v=lsz["v"]: sh(["/usr/local/bin/lucid-look", "lucid-size", str(v)], 30))
+        dials.append(self.dial("Lucid size", "% · TEXT", lambda: str(lsz["v"]), lambda: (lsz["v"] - 70) / 60.0, lambda: lsize_step(-5), lambda: lsize_step(5)))
+        col_s = gs("org.cinnamon.settings-daemon.plugins.color", "night-light-temperature")
+
+        def temp():
+            try:
+                return col_s.get_uint("night-light-temperature")
+            except Exception:
+                return 4000
+
+        def on():
+            try:
+                return col_s.get_boolean("night-light-enabled")
+            except Exception:
+                return False
+
+        def temp_step(d):
+            try:
+                col_s.set_boolean("night-light-enabled", True)
+                col_s.set_uint("night-light-temperature", max(1700, min(6500, temp() + d)))
+            except Exception:
+                pass
+
+        def toggle():
+            try:
+                col_s.set_boolean("night-light-enabled", not on())
+            except Exception:
+                pass
+        dials.append(self.dial("Night light", "K · TAP TO TURN %s" % ("OFF" if on() else "ON"), lambda: str(temp()) if on() else "OFF",
+                               lambda: (6500 - temp()) / 4800.0 if on() else 0, lambda: temp_step(-300), lambda: temp_step(300), tap=toggle))
+        deck.append(dials)
+        tiles = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, max_children_per_line=2, min_children_per_line=1,
+                            column_spacing=12, row_spacing=12)
+        skip = ("Resolution", "Refresh rate", "Make everything smaller or bigger", "Lucid size", "Night light")
+        for r in self.section_rows(secs, "PICTURE", "SIZE", "MOTION", "COLOR"):
+            t = self.row_title(r)
+            if t in skip:
+                continue
+            w = Gtk.Box(); w.add_css_class("con-tile"); w.append(r); r.set_hexpand(True)
+            tiles.append(w)
+        deck.append(tiles)
+        mon = self.section_rows(secs, "MONITOR")
+        if mon:
+            deck.append(Gtk.Label(label="MONITOR", xalign=0, css_classes=["con-cap"]))
+            for r in mon:
+                deck.append(r)
+        box.append(deck)
+        # the full resolution list is still one click away
+        if o:
+            box.append(row("Resolution", "How sharp and how much fits", combo([(m, m.replace("x", " × ")) for m, _ in o["modes"]], o["mode"],
+                                                                                lambda v: self.set_mode(o, v, None))))
+
+    def row_title(self, r):
+        try:
+            c = r.get_first_child()
+            while c and not isinstance(c, Gtk.Box):
+                c = c.get_next_sibling()
+            return c.get_first_child().get_label() if c else ""
+        except Exception:
+            return ""
+
+    # ---------------------------------------------------------------- Gallery
+    def display_gallery(self, box, outs, secs):
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        page.add_css_class("gal-page")
+        prov = Gtk.CssProvider()
+        prov.load_from_data((".gal-page { background-image: url('file://%s'); }" % ui.wallpaper_path().replace("'", "")).encode())
+        page.get_style_context().add_provider(prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 5)
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
+        card.add_css_class("gal-card")
+        head = Gtk.Box(spacing=20)
+        head.append(self.screen_preview(220, 124))
+        name, info = self.screen_words(outs)
+        col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.END, spacing=4)
+        col.append(Gtk.Label(label=name, xalign=0, css_classes=["gal-title"]))
+        col.append(Gtk.Label(label=info, xalign=0, css_classes=["dsp-info"]))
+        head.append(col)
+        card.append(head)
+        spec = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, max_children_per_line=2, min_children_per_line=1,
+                           column_spacing=26, row_spacing=4)
+        spec.add_css_class("gal-spec")
+        for r in self.section_rows(secs, "PICTURE", "SIZE", "MOTION", "COLOR"):
+            t = r.get_first_child()
+            spec.append(r)
+        card.append(spec)
+        for r in self.section_rows(secs, "MONITOR"):
+            card.append(r)
+        page.append(card)
+        box.append(page)
 
     def display_rows(self, box, outs):
         for o in outs:

@@ -206,3 +206,59 @@ def window(app, title, w=760, h=620):
     tv.add_top_bar(hb)
     win.set_content(tv)
     return win, tv, hb
+
+
+# ---------------------------------------------------------------- display screens: style + wallpaper
+DISPLAY_STYLES = [("cinema", "Cinema"), ("console", "Console"), ("gallery", "Gallery")]
+
+
+def display_style():
+    """Which look the Display screens use (Super+P and Settings > Display). Cinema unless you picked another."""
+    try:
+        with open(os.path.join(GLib.get_user_config_dir(), "lucid", "look.json")) as f:
+            v = json.load(f).get("display_style", "cinema")
+        return v if v in [k for k, _ in DISPLAY_STYLES] else "cinema"
+    except Exception:
+        return "cinema"
+
+
+def set_display_style(v):
+    p = os.path.join(GLib.get_user_config_dir(), "lucid", "look.json")
+    try:
+        with open(p) as f:
+            d = json.load(f)
+    except Exception:
+        d = {}
+    d["display_style"] = v
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w") as f:
+        json.dump(d, f, indent=2)
+
+
+def wallpaper_path():
+    """The current desktop picture (a file path), or Lucid's default."""
+    try:
+        r = subprocess.run(["gsettings", "get", "org.cinnamon.desktop.background", "picture-uri"],
+                           capture_output=True, text=True, timeout=5)
+        uri = r.stdout.strip().strip("'")
+        if uri.startswith("file://"):
+            from urllib.parse import unquote
+            path = unquote(uri[7:])
+            if os.path.isfile(path):
+                return path
+    except Exception:
+        pass
+    return "/usr/share/backgrounds/lucid/lucid-default.jpg"
+
+
+def wallpaper_picture(width=None, height=None):
+    """A Gtk.Picture of the wallpaper that fills its box (cropped, never stretched)."""
+    pic = Gtk.Picture.new_for_filename(wallpaper_path())
+    try:
+        pic.set_content_fit(Gtk.ContentFit.COVER)
+    except Exception:
+        pic.set_keep_aspect_ratio(False)
+    pic.set_can_shrink(True)
+    if width or height:
+        pic.set_size_request(width or -1, height or -1)
+    return pic

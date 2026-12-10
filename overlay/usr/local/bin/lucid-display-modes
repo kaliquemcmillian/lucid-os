@@ -16,20 +16,91 @@ MODES = [
     ("second", "Other screen only", "Only the second screen is on"),
 ]
 
-# Lucid Spaces look: a wide glass sheet, the same family as Lucid's menu.
+# Three looks to pick from (Settings > Display > Style): Cinema, Console, Gallery.
 CSS = b"""
 window.lsp, window.lsp > * { background: transparent; }
-.lsp-sheet { background-color: rgba(20,17,40,0.96); border: 1px solid rgba(255,255,255,0.10); border-radius: 22px; padding: 20px 22px; }
 .lsp-sec { color: #8F7BFF; font-size: 7.5pt; font-weight: 800; letter-spacing: 3px; }
 .lsp-h { font-size: 13pt; font-weight: 800; color: #ECEAF6; }
 .lsp-dim { color: #A9A4C7; font-size: 8.5pt; }
-.lsp-tile { border-radius: 16px; padding: 12px 10px; border: 1px solid rgba(255,255,255,0.08); background-color: rgba(255,255,255,0.03); }
-.lsp-tile:hover { background-color: rgba(143,123,255,0.10); }
-.lsp-tile.selected { border: 2px solid #8F7BFF; background-color: rgba(143,123,255,0.16); }
 .lsp-name { font-weight: 700; color: #ECEAF6; }
 .lsp-chip { border-radius: 99px; padding: 6px 14px; border: 1px solid rgba(255,255,255,0.14); background: transparent; color: #ECEAF6; }
 .lsp-chip:hover { background-color: rgba(143,123,255,0.16); }
+.lsp-dash { border: 1.5px dashed rgba(143,123,255,0.45); border-radius: 5px; }
+.lsp-pic { border-radius: 5px; }
+
+/* Cinema: your real wallpaper on every screen picture */
+.cin-sheet { background-color: rgba(14,12,28,0.97); border: 1px solid rgba(143,123,255,0.22); border-radius: 24px; padding: 20px 22px 14px 22px; }
+.cin-tile { border-radius: 18px; padding: 12px; background-color: #121022; border: 1px solid #221e3d; }
+.cin-tile:hover { background-color: #1a1636; }
+.cin-tile.selected { background-color: #1d1840; border: 2px solid #8F7BFF; }
+
+/* Console: clear keys, like studio gear */
+.con-sheet { background-color: #0b0a16; border: 1px solid #2a2550; border-radius: 20px; padding: 18px; }
+.con-key { border-radius: 14px; padding: 14px 10px; border: 1px solid #2b2650; }
+.con-key:hover { background-color: rgba(143,123,255,0.10); }
+.con-key.selected { background-color: #8F7BFF; border-color: #8F7BFF; }
+.con-key.selected label { color: #0F0D1F; }
+.con-glyph { font-family: Michroma, Inter; font-size: 19pt; color: #ECEAF6; letter-spacing: 2px; }
+
+/* Gallery: frosted glass floating mid-screen */
+.gal-sheet { background-color: rgba(30,26,60,0.70); border: 1px solid rgba(255,255,255,0.20); border-radius: 26px; padding: 24px 28px; }
+.gal-q { font-size: 17pt; font-weight: 300; color: #F1EEFF; }
+.gal-tile { border-radius: 16px; padding: 10px; background-color: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); }
+.gal-tile:hover { background-color: rgba(255,255,255,0.12); }
+.gal-tile.selected { background-color: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.55); }
 """
+
+GLYPHS = {"single": "1 ·", "duplicate": "1 = 1", "extend": "1 + 2", "omni": "1 ⟷ 2", "second": "· 2"}
+
+
+_WALL = {}
+
+
+def wall_pixbuf():
+    if "pb" not in _WALL:
+        from gi.repository import GdkPixbuf
+        try:
+            _WALL["pb"] = GdkPixbuf.Pixbuf.new_from_file_at_scale(ui.wallpaper_path(), 480, 270, True)
+        except Exception:
+            _WALL["pb"] = None
+    return _WALL["pb"]
+
+
+def mode_picture(key, w=58, h=33):
+    """The mode drawn with your own wallpaper on the screens (exact size, cropped to fit)."""
+    gap = 5
+    total = 2 * w + gap
+    area = Gtk.DrawingArea(content_width=total, content_height=h, halign=Gtk.Align.CENTER)
+
+    def screen(cr, x, sw, filled, dim=False):
+        rr(cr, x, 0.5, sw, h - 1, 5)
+        if filled and wall_pixbuf() is not None:
+            pb = wall_pixbuf()
+            sc = max(sw / pb.get_width(), h / pb.get_height())
+            cr.save(); cr.clip()
+            cr.translate(x + (sw - pb.get_width() * sc) / 2, (h - pb.get_height() * sc) / 2)
+            cr.scale(sc, sc)
+            Gdk.cairo_set_source_pixbuf(cr, pb, 0, 0); cr.paint()
+            cr.restore()
+            if dim:
+                rr(cr, x, 0.5, sw, h - 1, 5); cr.set_source_rgba(0, 0, 0, 0.3); cr.fill()
+            rr(cr, x, 0.5, sw, h - 1, 5); cr.set_source_rgba(1, 1, 1, 0.14); cr.set_line_width(1); cr.stroke()
+        else:
+            cr.set_source_rgba(0.56, 0.48, 1.0, 0.5); cr.set_line_width(1.5); cr.set_dash([4, 3]); cr.stroke(); cr.set_dash([])
+
+    def draw(_a, cr, _w, _h):
+        if key == "single":
+            screen(cr, 0, w, True); screen(cr, w + gap, w, False)
+        elif key == "duplicate":
+            screen(cr, 0, w, True); screen(cr, w + gap, w, True)
+        elif key == "extend":
+            screen(cr, 0, w, True); screen(cr, w + gap, w, True, dim=True)
+        elif key == "omni":
+            screen(cr, 0, total, True)
+        else:
+            screen(cr, 0, w, False); screen(cr, w + gap, w, True)
+    area.set_draw_func(draw)
+    return area
 
 
 def rr(cr, x, y, w, h, r):
@@ -152,47 +223,101 @@ class Modes(Adw.Application):
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 2)
         self.outs = outputs()
         self.sel = [m[0] for m in MODES].index(current_mode(self.outs))
+        self.style = ui.display_style()
         self.win = Adw.ApplicationWindow(application=self, title="Display Modes", decorated=False, resizable=False)
         self.win.add_css_class("lsp")
-        sheet = Gtk.Box(spacing=22)
-        sheet.add_css_class("lsp-sheet")
-        for m in ("start", "end"):
-            getattr(sheet, "set_margin_" + m)(24)
-        n = len(self.outs)
-        # left: what this is
-        left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, valign=Gtk.Align.CENTER)
-        left.set_size_request(190, -1)
-        left.append(self.lab("SCREENS", "lsp-sec"))
-        left.append(self.lab("%d screen%s connected" % (n, "" if n == 1 else "s"), "lsp-h"))
-        left.append(self.lab("← → and Enter, or press Super+P again to move along.", "lsp-dim"))
-        sheet.append(left)
-        # middle: the five ways to use your screens
-        row = Gtk.Box(spacing=10, homogeneous=True)
-        self.tiles = []
-        for i, (key, name, desc) in enumerate(MODES):
-            t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-            t.add_css_class("lsp-tile"); t.set_size_request(150, 132)
-            pic = Gtk.DrawingArea(content_width=120, content_height=58)
-            pic.set_draw_func(draw_mode(key))
-            t.append(pic)
-            t.append(self.lab(name, "lsp-name", 0.5))
-            t.append(self.lab(desc, "lsp-dim", 0.5))
-            if key != "single" and n < 2:
-                t.set_sensitive(False)
-            click = Gtk.GestureClick(); click.connect("released", lambda *_a, i=i: self.choose(i)); t.add_controller(click)
-            row.append(t); self.tiles.append(t)
-        sheet.append(row)
-        # right: the full Display settings
-        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER)
-        b = Gtk.Button(label="Display settings")
-        b.add_css_class("lsp-chip")
-        b.connect("clicked", lambda *_: (subprocess.Popen(["lucid-settings", "--page", "display"], start_new_session=True), self.quit()))
-        right.append(b)
-        sheet.append(right)
-        self.win.set_content(sheet)
+        self.win.set_content({"cinema": self.build_cinema, "console": self.build_console, "gallery": self.build_gallery}[self.style]())
         keys = Gtk.EventControllerKey(); keys.connect("key-pressed", self.on_key); self.win.add_controller(keys)
         self.win.connect("notify::is-active", lambda w, *_: (not w.is_active()) and GLib.timeout_add(150, self.quit))
         self.paint(); self.win.present()
+
+    def tile(self, i, key, cls, child_widgets, size):
+        t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        t.add_css_class(cls)
+        t.set_size_request(*size)
+        for c in child_widgets:
+            t.append(c)
+        if key != "single" and len(self.outs) < 2:
+            t.set_sensitive(False)
+        click = Gtk.GestureClick(); click.connect("released", lambda *_a, i=i: self.choose(i)); t.add_controller(click)
+        self.tiles.append(t)
+        return t
+
+    def settings_chip(self):
+        b = Gtk.Button(label="Display settings", halign=Gtk.Align.CENTER)
+        b.add_css_class("lsp-chip")
+        b.connect("clicked", lambda *_: (subprocess.Popen(["lucid-settings", "--page", "display"], start_new_session=True), self.quit()))
+        return b
+
+    def hint(self):
+        n = len(self.outs)
+        return "%d screen%s connected  ·  ← → to pick  ·  Enter  ·  Super+P again to move along" % (n, "" if n == 1 else "s")
+
+    # Cinema: a wide sheet; every mode shows your wallpaper on its screens
+    def build_cinema(self):
+        self.tiles = []
+        sheet = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        sheet.add_css_class("cin-sheet")
+        for m in ("start", "end"):
+            getattr(sheet, "set_margin_" + m)(24)
+        row = Gtk.Box(spacing=14, homogeneous=True)
+        for i, (key, name, desc) in enumerate(MODES):
+            row.append(self.tile(i, key, "cin-tile", [mode_picture(key, 64, 36), self.lab(name, "lsp-name"), self.lab(desc, "lsp-dim")], (190, 120)))
+        sheet.append(row)
+        foot = Gtk.Box(spacing=12)
+        foot.append(self.lab(self.hint(), "lsp-dim", 0.0))
+        sp = Gtk.Box(hexpand=True); foot.append(sp)
+        foot.append(self.settings_chip())
+        sheet.append(foot)
+        return sheet
+
+    # Console: a row of clear keys with big signs (1 + 2)
+    def build_console(self):
+        self.tiles = []
+        sheet = Gtk.Box(spacing=10)
+        sheet.add_css_class("con-sheet")
+        for m in ("start", "end"):
+            getattr(sheet, "set_margin_" + m)(24)
+        left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, valign=Gtk.Align.CENTER)
+        left.set_size_request(150, -1)
+        left.append(self.lab("SCREENS", "lsp-sec"))
+        n = len(self.outs)
+        left.append(self.lab("%d connected" % n, "lsp-dim"))
+        sheet.append(left)
+        for i, (key, name, desc) in enumerate(MODES):
+            g = Gtk.Label(label=GLYPHS[key]); g.add_css_class("con-glyph")
+            short = {"single": "This screen", "second": "Other screen"}.get(key, name)
+            t = self.tile(i, key, "con-key", [g, self.lab(short, "lsp-name", 0.5)], (150, 86))
+            t.set_valign(Gtk.Align.CENTER)
+            sheet.append(t)
+        right = Gtk.Box(valign=Gtk.Align.CENTER)
+        right.append(self.settings_chip())
+        sheet.append(right)
+        return sheet
+
+    # Gallery: frosted glass floating in the middle of the screen
+    def build_gallery(self):
+        self.tiles = []
+        sheet = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        sheet.add_css_class("gal-sheet")
+        sheet.set_halign(Gtk.Align.CENTER)
+        for m in ("start", "end"):
+            getattr(sheet, "set_margin_" + m)(110)
+        sheet.append(self.lab("How should your screens work?", "gal-q"))
+        row = Gtk.Box(spacing=16, homogeneous=True)
+        for i, (key, name, desc) in enumerate(MODES):
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+            t = self.tile(i, key, "gal-tile", [mode_picture(key, 62, 35)], (150, 58))
+            col.append(t)
+            col.append(self.lab(name, "lsp-name", 0.5))
+            row.append(col)
+        sheet.append(row)
+        foot = Gtk.Box(spacing=12)
+        foot.append(self.lab(self.hint(), "lsp-dim", 0.0))
+        foot.append(Gtk.Box(hexpand=True))
+        foot.append(self.settings_chip())
+        sheet.append(foot)
+        return sheet
 
     def lab(self, text, cls, x=0.0):
         l = Gtk.Label(label=text, xalign=x, wrap=True, justify=Gtk.Justification.CENTER if x else Gtk.Justification.LEFT)
