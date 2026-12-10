@@ -4,7 +4,7 @@
   lucid-settings                 open
   lucid-settings --page NAME     open on a page (system, display, sound, notifications, power, storage,
                                  graphics, about, bluetooth, mouse, keyboard, printers, network, personalize,
-                                 apps, startup, defaults, accounts, signin, time, gaming, accessibility,
+                                 apps, startup, defaults, accounts, signin, transfer, time, gaming, accessibility,
                                  privacy, update, help)
 """
 import glob, json, os, pwd, re, shutil, subprocess, sys, time
@@ -134,7 +134,7 @@ PAGES = [
     ("network", "Network & internet", "network-wireless-symbolic", "wifi wi-fi ethernet internet airplane vpn"),
     ("personalize", "Personalization", "applications-graphics-symbolic", "look style color wallpaper background sounds size theme windows fit"),
     ("apps", "Apps", "view-app-grid-symbolic", "installed uninstall startup default browser"),
-    ("accounts", "Accounts", "avatar-default-symbolic", "pin face password sign-in signin login users"),
+    ("accounts", "Accounts", "avatar-default-symbolic", "pin face password sign-in signin login users transfer move windows migrate files"),
     ("time", "Time & language", "preferences-system-time-symbolic", "date time zone clock language region"),
     ("gaming", "Gaming", "input-gaming-symbolic", "game mode steam proton sharper fsr"),
     ("accessibility", "Accessibility", "preferences-desktop-accessibility-symbolic", "text size cursor magnifier screen reader"),
@@ -144,7 +144,7 @@ PAGES = [
 ]
 SUB = {"display": "system", "sound": "system", "notifications": "system", "power": "system", "storage": "system",
        "graphics": "system", "about": "system", "mouse": "bluetooth", "keyboard": "bluetooth", "printers": "bluetooth",
-       "startup": "apps", "defaults": "apps", "signin": "accounts", "hotkeys": "help", "captures": "gaming", "thunderbolt": "bluetooth"}
+       "startup": "apps", "defaults": "apps", "signin": "accounts", "transfer": "accounts", "hotkeys": "help", "captures": "gaming", "thunderbolt": "bluetooth"}
 
 
 class Settings(Adw.Application):
@@ -271,7 +271,7 @@ class Settings(Adw.Application):
         names = {"display": "Display", "sound": "Sound", "notifications": "Notifications", "power": "Power & battery",
                  "storage": "Storage", "graphics": "Graphics", "about": "About", "mouse": "Mouse & touchpad",
                  "keyboard": "Keyboard", "printers": "Printers", "startup": "Startup apps", "defaults": "Default apps",
-                 "signin": "Sign-in options", "hotkeys": "Lucid hotkeys", "captures": "Captures", "thunderbolt": "USB4 & Thunderbolt"}
+                 "signin": "Sign-in options", "transfer": "Lucid Transfer", "hotkeys": "Lucid hotkeys", "captures": "Captures", "thunderbolt": "USB4 & Thunderbolt"}
         title = names.get(key, title)
         sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
         clamp = Adw.Clamp(maximum_size=860)
@@ -867,6 +867,7 @@ class Settings(Adw.Application):
         name = USER.pw_gecos.split(",")[0] or USER.pw_name
         box.append(row(name, "Local account · " + USER.pw_name, icon="avatar-default-symbolic"))
         box.append(row("Sign-in options", "Password, PIN and face", icon="lucid-signin", on_click=lambda: self.show("signin")))
+        box.append(row("Lucid Transfer", "Bring your stuff from Windows", icon="lucid-transfer", on_click=lambda: self.show("transfer")))
         box.append(row("Change your picture", None, icon="camera-photo-symbolic", on_click=self.pick_face))
         box.append(row("Change your password", None, icon="dialog-password-symbolic", on_click=lambda: launch([CS, "user"])))
         box.append(row("Other people on this computer", None, icon="system-users-symbolic", on_click=lambda: launch([CS, "users"])))
@@ -897,6 +898,15 @@ class Settings(Adw.Application):
         si.chip = None
         si.refresh()
         ui.run_bg(mod.has_chip, lambda r: (setattr(si, "chip", r is True), si.refresh()))
+
+    def page_transfer(self, box):
+        import importlib.machinery, importlib.util
+        spec = importlib.util.spec_from_loader("lucid_tr", importlib.machinery.SourceFileLoader("lucid_tr", "/usr/local/bin/lucid-transfer"))
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        box.append(inner)
+        t = self.embed(mod.Transfer, inner)
+        t.refresh()
 
     # ================================================================== TIME & LANGUAGE
     def page_time(self, box):

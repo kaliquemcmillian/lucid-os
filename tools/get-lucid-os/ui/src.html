@@ -15,7 +15,7 @@ h1{font-family:'Michroma';font-weight:400;font-size:26px;letter-spacing:6px}
 h1 b{color:var(--violet);font-weight:400}
 .sub{color:var(--dim);font-size:15px;margin:12px 0 30px;line-height:1.45;max-width:400px}
 .btn{font-family:'Michroma';font-size:13px;letter-spacing:3px;padding:15px 34px;border:0;border-radius:10px;background:var(--violet);color:#0F0D1F;cursor:pointer;transition:.15s}
-.btn:hover{background:#A595FF}.btn:active{transform:scale(.97)}
+.btn:hover{background:#A595FF}.btn:disabled{opacity:.4;cursor:default}.btn:active{transform:scale(.97)}
 .btn.ghost{background:transparent;color:var(--text);border:1.5px solid var(--line)}
 .btn.ghost:hover{border-color:var(--violet)}
 .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
@@ -30,6 +30,27 @@ h1 b{color:var(--violet);font-weight:400}
 .link{background:none;border:0;color:var(--dim);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .err{color:var(--bad);font-size:14px;margin-bottom:22px;max-width:400px;line-height:1.4}
 .hidden{display:none!important}
+.tx{width:100%;max-width:560px;text-align:left}
+.tx h2{font-family:'Michroma';font-weight:400;font-size:15px;letter-spacing:4px;margin-bottom:6px}
+.tx .sub{margin:4px 0 16px;max-width:none;font-size:14px}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 14px;max-height:330px;overflow:auto;margin-bottom:16px}
+.it{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.it:last-child{border-bottom:0}
+.it .ic{width:18px;flex:none;font-weight:600;text-align:center}
+.it .ok{color:var(--ok)}.it .warn{color:#FFC857}.it .bad{color:var(--bad)}
+.it b{font-weight:600}.it small{display:block;color:var(--dim);font-size:13px;margin-top:2px;line-height:1.35}
+.it input{accent-color:var(--violet);width:16px;height:16px;margin-top:2px;flex:none}
+.it .sz{margin-left:auto;color:var(--dim);font-size:13px;white-space:nowrap}
+.sec{font-family:'Michroma';font-size:10px;letter-spacing:3px;color:var(--violet);margin:10px 0 2px}
+select{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;font-size:14px;margin-bottom:6px}
+.note{font-size:13px;color:var(--dim);margin-bottom:14px;line-height:1.4}
+.note.warn{color:#FFC857}
+.code{font-family:'Michroma';font-size:30px;letter-spacing:6px;color:var(--violet);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;margin:8px 0 14px;user-select:text}
+.tx .row{justify-content:flex-end}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--violet);border-radius:50%;animation:rot .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes rot{to{transform:rotate(360deg)}}
+.file{color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:520px;margin-bottom:16px}
+.big .mark{width:46px;height:62px;margin-bottom:12px}.big h1{font-size:18px;margin-bottom:14px}
 .foot{position:fixed;bottom:14px;left:0;right:0;text-align:center;color:#5E5885;font-size:11px;letter-spacing:1px}
 </style></head>
 <body><div class="wrap" id="wrap">
@@ -37,7 +58,8 @@ h1 b{color:var(--violet);font-weight:400}
 <h1>LUCID <b>OS</b></h1>
 
 <div id="idle"><p class="sub">Downloads Lucid OS from GitHub, checks every byte, and saves <b>Lucid OS.iso</b> to your desktop. About 4 GB.</p>
-<button class="btn" onclick="start()" id="go">DOWNLOAD</button></div>
+<button class="btn" onclick="start()" id="go">DOWNLOAD</button>
+<p style="margin-top:22px"><button class="link" onclick="tStart()">Moving to Lucid? Pack your stuff with Lucid Transfer</button></p></div>
 
 <div id="work" class="hidden"><p class="sub" id="worksub">Leave this open. You can keep using your PC.</p>
 <div class="phase" id="phase">Connecting</div>
@@ -47,14 +69,47 @@ h1 b{color:var(--violet);font-weight:400}
 <button class="link" onclick="glCancel()">Cancel</button></div>
 
 <div id="fin" class="hidden"><p class="sub"><b>Lucid OS.iso is on your desktop.</b><br>Next, flash it to a USB drive (8 GB or bigger).</p>
-<div class="row"><button class="btn" id="fpbtn" onclick="glFlashPoint()">OPEN FLASH POINT</button><button class="btn ghost" onclick="glReveal()">SHOW FILE</button></div></div>
+<div class="row"><button class="btn" id="fpbtn" onclick="glFlashPoint()">OPEN FLASH POINT</button><button class="btn ghost" onclick="glReveal()">SHOW FILE</button></div>
+<p style="margin-top:22px"><button class="link" onclick="tStart()">Moving to Lucid? Pack your stuff with Lucid Transfer</button></p></div>
 
+
+<div id="tcheck" class="hidden tx"><h2>LUCID TRANSFER</h2>
+<p class="sub">First, a quick check that this PC is ready for Lucid.</p>
+<div class="list" id="checklist"><div class="it"><span class="spin"></span>Checking this PC…</div></div>
+<div class="row"><button class="btn ghost" onclick="tHome()">BACK</button><button class="btn" id="cknext" onclick="tPick()" disabled>NEXT</button></div></div>
+
+<div id="tpick" class="hidden tx"><h2>WHAT TO BRING</h2>
+<p class="sub">Lucid Transfer copies these to a USB or external drive. Nothing on this PC is moved or deleted.</p>
+<div class="list" id="picklist"><div class="it"><span class="spin"></span>Looking at your stuff…</div></div>
+<div class="sec">SAVE TO</div><select id="drive" onchange="tTotals()"></select>
+<p class="note" id="drivenote"></p>
+<div class="row"><button class="btn ghost" onclick="tCheckAgain()">BACK</button><button class="btn" id="packbtn" onclick="tGo()" disabled>PACK</button></div></div>
+
+<div id="twork" class="hidden tx"><h2>PACKING</h2>
+<p class="sub" id="tworksub">Leave this open. You can keep using your PC.</p>
+<div class="phase" id="tphase">Getting ready</div>
+<div class="pct" id="tpct">0<small>%</small></div>
+<div class="bar indet" id="tbar" style="width:100%"><i id="tfill"></i></div>
+<div class="stats" style="justify-content:flex-start"><span id="tsize"></span><span id="tspeed"></span><span id="teta"></span></div>
+<div class="file" id="tfile"></div>
+<button class="link" onclick="glCancel()">Cancel</button></div>
+
+<div id="tdone" class="hidden tx"><h2>ALL PACKED</h2>
+<p class="sub" id="tdonesub"></p>
+<div id="codebox" class="hidden"><div class="sec">YOUR WI-FI CODE</div><div class="code" id="code"></div>
+<p class="note">Write this down. Lucid asks for it to unlock your Wi-Fi passwords. It isn't saved anywhere.</p></div>
+<p class="note">Next: install Lucid. Then plug this drive in and Lucid's Welcome screen brings everything in.<br><b>Don't flash Lucid onto this same drive</b>, or the pack gets erased.</p>
+<div class="row"><button class="btn ghost" onclick="tOpen(packPath)">SHOW PACK</button><button class="btn" onclick="tHome()">DONE</button></div></div>
+
+<div id="tbad" class="hidden tx"><h2>LUCID TRANSFER</h2><p class="err" id="terr" style="max-width:none"></p>
+<div class="row"><button class="btn ghost" onclick="tHome()">BACK</button><button class="btn" onclick="tPick()">TRY AGAIN</button></div></div>
 <div id="bad" class="hidden"><p class="err" id="errmsg"></p><button class="btn" onclick="start()">DOWNLOAD</button></div>
 </div>
 <div class="foot">by Kalique McMillian Productions</div>
 <script>
 const $=id=>document.getElementById(id);
-function show(id){['idle','work','fin','bad'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+const SCREENS=['idle','work','fin','bad','tcheck','tpick','twork','tdone','tbad'];
+function show(id){SCREENS.forEach(x=>$(x).classList.toggle('hidden',x!==id));const t=id[0]==='t';$('wrap').classList.toggle('big',t);$('wrap').style.justifyContent=t?'flex-start':'center'}
 function gb(n){return (n/1e9).toFixed(2)+' GB'}
 function eta(s){if(s<0)return'';if(s<60)return s+'s left';const m=Math.floor(s/60);return m<60?m+'m left':Math.floor(m/60)+'h '+(m%60)+'m left'}
 async function start(){show('work');$('wrap').className='wrap busy';$('bar').className='bar indet';$('phase').textContent='Connecting';$('pct').innerHTML='0<small>%</small>';await glStart()}
@@ -69,5 +124,64 @@ window.gl={on(m){
   else if(m.type==='error'){$('wrap').className='wrap';$('errmsg').textContent=m.message;show('bad')}
   else if(m.type==='cancelled'){$('wrap').className='wrap';show('idle');$('go').textContent='RESUME'}
 }};
+
+// ---------------- Lucid Transfer
+let inv=null,packPath='',fromFin=false,cloneFail='';
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function gbs(n){return n>=1e9?(n/1e9).toFixed(1)+' GB':n>=1e6?Math.round(n/1e6)+' MB':Math.max(1,Math.round(n/1e3))+' KB'}
+async function tStart(){fromFin=!$('fin').classList.contains('hidden');await tBig(true);tCheckAgain()}
+async function tHome(){await tBig(false);show(fromFin?'fin':'idle')}
+async function tCheckAgain(){show('tcheck');$('cknext').disabled=true;
+  $('checklist').innerHTML='<div class="it"><span class="spin"></span>Checking this PC…</div>';
+  const r=await tCheck();const sym={ok:'✓',warn:'!',bad:'✕'};
+  $('checklist').innerHTML=r.map(c=>`<div class="it"><span class="ic ${c.state}">${sym[c.state]}</span><div><b>${esc(c.title)}</b><small>${esc(c.text)}</small></div></div>`).join('');
+  $('cknext').disabled=false}
+async function tPick(){show('tpick');$('packbtn').disabled=true;
+  $('picklist').innerHTML='<div class="it"><span class="spin"></span>Looking at your stuff… (big folders take a moment)</div>';
+  inv=await tInventory();let h='<div class="sec">YOUR FOLDERS</div>';
+  for(const f of inv.folders)h+=`<label class="it"><input type="checkbox" data-f="${f.id}" data-s="${f.size}" ${f.size>0?'checked':''} onchange="tTotals()"><div><b>${esc(f.name)}</b><small>${f.files} files</small></div><span class="sz">${gbs(f.size)}</span></label>`;
+  if(!inv.clone.reason){h+='<div class="sec">YOUR WINDOWS</div>';
+    h+=`<label class="it"><input type="checkbox" id="cclone" data-need="${inv.clone.need}" onchange="tTotals()"><div><b>Bring my Windows (slim clone)</b><small>Windows, your programs and their settings, so they run in Lucid's Windows, in a window. Your folders above go to Lucid itself. Needs ${gbs(inv.clone.need)} free while it's made, then about ${gbs(inv.clone.bytes)}. Windows asks permission. Windows may ask to be activated again, and some paid programs may ask you to sign in again.</small></div><span class="sz">${gbs(inv.clone.bytes)}</span></label>`;
+    h+=`<p class="note" style="margin:2px 0 6px 26px">Leave it off to start fresh: Lucid can install a clean new Windows any time.</p>`}
+  h+='<div class="sec">SETTINGS</div>';
+  if(inv.wifi.length)h+=`<label class="it"><input type="checkbox" id="cwifi" checked><div><b>Wi-Fi networks</b><small>${inv.wifi.length} saved, with passwords. Windows asks permission, and they're locked with a code only you see.</small></div></label>`;
+  if(inv.wallpaper)h+=`<label class="it"><input type="checkbox" id="cwall" checked><div><b>Wallpaper</b><small>Your desktop picture.</small></div></label>`;
+  h+=`<div class="it"><span class="ic ok">✓</span><div><b>Your program list</b><small>${inv.apps.length} programs. Lucid shows how to get each one back, as a Lucid app or the Windows version.</small></div></div>`;
+  if(inv.browsers.length)h+=`<div class="it"><span class="ic ok">✓</span><div><b>Browser passwords and bookmarks</b><small>${esc(inv.browsers.join(', '))}: these come back when you sign in to your browser on Lucid. Make sure sync is on before you switch.</small></div></div>`;
+  if(inv.games.length){h+='<div class="sec">STEAM GAMES</div><p class="note" style="margin:4px 0">Copying saves downloading them again. Your Steam saves come back from Steam Cloud.</p>';
+    for(const g of inv.games)h+=`<label class="it"><input type="checkbox" data-g="${g.appid}" data-s="${g.size}" onchange="tTotals()"><div><b>${esc(g.name)}</b></div><span class="sz">${gbs(g.size)}</span></label>`}
+  $('picklist').innerHTML=h;
+  $('drive').innerHTML=inv.drives.length?inv.drives.map(d=>`<option value="${d.letter}" data-free="${d.free}" data-kind="${d.kind}" data-fs="${d.fs}">${d.letter} ${esc(d.label||(d.kind==='usb'?'USB drive':'Drive'))} — ${gbs(d.free)} free${d.kind==='usb'?'':' (inside this PC)'}</option>`).join(''):'<option value="">Plug in a USB or external drive</option>';
+  tTotals()}
+function tTotals(){if(!inv)return;let t=0;document.querySelectorAll('#picklist input[data-s]').forEach(c=>{if(c.checked)t+=+c.dataset.s});
+  const cl=$('cclone');if(cl&&cl.checked)t+=+cl.dataset.need;
+  const o=$('drive').selectedOptions[0];const n=$('drivenote');n.className='note';
+  if(!o||!o.value){n.textContent='Plug in a USB stick or external drive, then press Back and Next.';$('packbtn').disabled=true;return}
+  const free=+o.dataset.free;let msg=`You picked ${gbs(t)}. This drive has ${gbs(free)} free.`;
+  if(t>free){msg+=' Not enough room: pick less, or use a bigger drive.';n.className='note warn';$('packbtn').disabled=true}else $('packbtn').disabled=false;
+  if(o.dataset.kind!=='usb'){msg+=' This drive is inside the PC. Only use it if you won\'t erase it when installing Lucid.';n.className='note warn'}
+  if(/^FAT/i.test(o.dataset.fs)){msg+=' Files over 4 GB can\'t go on this drive\'s format and will be skipped.';if(cl&&cl.checked){msg+=' The Windows clone needs an exFAT or NTFS drive.';n.className='note warn';$('packbtn').disabled=true}}
+  n.textContent=msg}
+async function tGo(){const req={drive:$('drive').value,folders:[],games:[],wifi:!!($('cwifi')&&$('cwifi').checked),wallpaper:!!($('cwall')&&$('cwall').checked),clone:!!($('cclone')&&$('cclone').checked)};cloneFail='';
+  document.querySelectorAll('#picklist input[data-f]').forEach(c=>{if(c.checked)req.folders.push(c.dataset.f)});
+  document.querySelectorAll('#picklist input[data-g]').forEach(c=>{if(c.checked)req.games.push(c.dataset.g)});
+  $('code').textContent='';$('codebox').classList.add('hidden');show('twork');$('wrap').classList.add('busy');
+  $('tbar').className='bar indet';$('tpct').innerHTML='0<small>%</small>';$('tphase').textContent='Getting ready';$('tfile').textContent='';
+  await tPack(req)}
+const baseOn=gl.on;gl.on=function(m){
+  if(m.type==='tprogress'&&m.clone){$('tphase').textContent='Your Windows · '+m.phase;if(m.file)$('tfile').textContent=m.file;
+    if(m.pct!==undefined){$('tbar').className='bar';$('tfill').style.width=m.pct+'%';$('tpct').innerHTML=Math.floor(m.pct)+'<small>%</small>'}else{$('tbar').className='bar indet'}
+    $('tsize').textContent='';$('tspeed').textContent='';$('teta').textContent=''}
+  else if(m.type==='tclonefail')cloneFail=m.message;
+  else if(m.type==='tprogress'){$('tphase').textContent=m.phase;if(m.file)$('tfile').textContent=m.file;
+    if(m.total){$('tbar').className='bar';const p=m.done*100/m.total;$('tfill').style.width=p+'%';$('tpct').innerHTML=Math.floor(p)+'<small>%</small>';
+      $('tsize').textContent=gbs(m.done)+' of '+gbs(m.total);$('tspeed').textContent=m.speed>0?(m.speed/1e6).toFixed(1)+' MB/s':'';$('teta').textContent=eta(m.eta)}}
+  else if(m.type==='tfile')$('tfile').textContent=m.file;
+  else if(m.type==='tcode'){$('code').textContent=m.code;$('codebox').classList.remove('hidden')}
+  else if(m.type==='tdone'){$('wrap').classList.remove('busy');packPath=m.path;
+    $('tdonesub').innerHTML=`<b>${gbs(m.size)}</b> is packed in <b>${esc(m.path)}</b>.`+(m.skipped?` ${m.skipped} item${m.skipped>1?'s':''} couldn't be copied (listed in the pack).`:'')+(cloneFail?`<br><span style="color:var(--bad)">Your Windows clone didn't finish: ${esc(cloneFail)}</span>`:'');show('tdone')}
+  else if(m.type==='terror'){$('wrap').classList.remove('busy');$('terr').textContent=m.message;show('tbad')}
+  else if(m.type==='tcancelled'){$('wrap').classList.remove('busy');tPick()}
+  else baseOn(m)};
 glExisting().then(e=>{if(e)$('go').textContent='RESUME'});
 </script></body></html>

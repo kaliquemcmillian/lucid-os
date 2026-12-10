@@ -105,7 +105,7 @@ class Welcome(Adw.Application):
         for m in ("top", "bottom", "start", "end"):
             getattr(side, "set_margin_" + m)(16)
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, hexpand=True)
-        pages = [("welcome", "Welcome", self.page_welcome()), ("look", "Your Look", self.scroller(LookPage(lambda: self.win, ("look", "sounds")))), ("sizes", "Sizes", self.scroller(LookPage(lambda: self.win, ("sizes",)))), ("signin", "PIN & face", self.page_signin()), ("steps", "First Steps", self.page_cards(FIRST_STEPS, "First steps")),
+        pages = [("welcome", "Welcome", self.page_welcome()), ("transfer", "Lucid Transfer", self.page_transfer()), ("look", "Your Look", self.scroller(LookPage(lambda: self.win, ("look", "sounds")))), ("sizes", "Sizes", self.scroller(LookPage(lambda: self.win, ("sizes",)))), ("signin", "PIN & face", self.page_signin()), ("steps", "First Steps", self.page_cards(FIRST_STEPS, "First steps")),
                  ("apps", "Your Apps", self.page_cards(APPS, "Ready to go")), ("help", "Help", self.page_help())]
         self.navs = {}
         for key, title, page in pages:
@@ -132,6 +132,21 @@ class Welcome(Adw.Application):
             if k != key and b.get_active():
                 b.set_active(False)
         self.stack.set_visible_child_name(key)
+
+    def page_transfer(self):
+        """Moving in: bring your stuff over from Windows. Same page as Settings › Accounts › Lucid Transfer."""
+        import importlib.machinery, importlib.util
+        spec = importlib.util.spec_from_loader("lucid_tr", importlib.machinery.SourceFileLoader("lucid_tr", "/usr/local/bin/lucid-transfer"))
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        prov = Gtk.CssProvider(); prov.load_from_data(ui.themed_css(mod.CSS))
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 2)
+        t = mod.Transfer()
+        t.win = self.win; t.box = box
+        t.spin = Gtk.Spinner()
+        t.toasts = self.toasts if getattr(self, "toasts", None) else Adw.ToastOverlay()
+        t.refresh()
+        return self.scroller(box)
 
     def page_signin(self):
         """Set up your PIN and face, like Windows setup. Same page as Settings › Accounts › Sign-in options."""

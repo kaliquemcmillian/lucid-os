@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Mac box menu entry
+Exec=/usr/local/bin/lucid-mac --menu
+NoDisplay=true
+OnlyShowIn=X-Cinnamon;

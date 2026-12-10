@@ -1,0 +1,116 @@
+#!/bin/bash
+# Lucid OS "Mac" box: macOS in a Lucid window. Only on Apple-made computers, because Apple's
+# license allows macOS in a box only there (and Lucid follows the law).
+#   lucid-mac           -> open the Mac box (sets it up the first time)
+#   lucid-mac bring     -> bring your apps and settings in from a Time Machine drive (Migration Assistant)
+#   lucid-mac stop      -> shut the Mac box down
+#   lucid-mac --menu    -> show or hide "Mac" in the menu, depending on the computer (runs at sign-in)
+T="Mac"; W="--width=520 --window-icon=lucid-mac"
+D="$HOME/.local/share/lucid-mac"
+APPLE=$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null)
+mkdir -p "$D"
+
+is_apple(){ case "$APPLE" in *Apple*) return 0;; esac; return 1; }
+conf(){ ls "$D"/macos-*.conf 2>/dev/null | head -1; }
+running(){ pgrep -f "$D/macos-" >/dev/null 2>&1; }
+
+if [ "$1" = --menu ]; then
+  f="$HOME/.local/share/applications/lucid-mac.desktop"
+  if is_apple; then
+    mkdir -p "$(dirname "$f")"
+    cat > "$f" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Mac
+Comment=macOS in a Lucid window
+Exec=/usr/local/bin/lucid-mac
+Icon=lucid-mac
+Terminal=false
+Categories=X-Windows;
+Actions=Bring;Stop;
+
+[Desktop Action Bring]
+Name=Bring my apps and settings from Time Machine
+Exec=/usr/local/bin/lucid-mac bring
+
+[Desktop Action Stop]
+Name=Shut Down Mac
+Exec=/usr/local/bin/lucid-mac stop
+EOF
+  else
+    rm -f "$f"
+  fi
+  exit 0
+fi
+
+if ! is_apple; then
+  zenity --info $W --title="$T" --text="<b>The Mac box only runs on Apple computers.</b>\n\nApple's license allows macOS in a box only on Apple-made computers. On this computer, Lucid runs Windows in a box instead."
+  exit 0
+fi
+
+setup(){
+  if [ ! -e /dev/kvm ]; then
+    zenity --error $W --title="$T" --text="<b>Virtualization is turned off.</b>\n\nOn Intel Macs it's normally on. Restart the Mac and try again."; exit 1
+  fi
+  free=$(df --output=avail -BG "$HOME" | tail -1 | tr -dc 0-9)
+  if [ "${free:-0}" -lt 40 ]; then
+    zenity --error $W --title="$T" --text="The Mac box needs about 40 GB of free space. You have ${free} GB."; exit 1
+  fi
+  pick=$(zenity --list --radiolist $W --height=270 --title="$T" --text="<b>Set up Lucid's Mac box</b>" \
+    --column="" --column="Choice" --column="" --hide-column=3 --print-column=3 \
+    TRUE "Bring my Mac: your apps and settings, from your Time Machine drive" bring \
+    FALSE "Start fresh: a clean new macOS from Apple" fresh) || exit 0
+  # Newest macOS that still runs on Intel Macs first.
+  cd "$D"
+  ok=""
+  for rel in tahoe sequoia sonoma; do
+    ( quickget macos "$rel" 2>&1 | while IFS= read -r l; do echo "# ${l:0:90}"; done; echo 100 ) |
+      zenity --progress --pulsate --auto-close --no-cancel $W --title="$T" --text="Getting macOS from Apple (about 1 GB)…"
+    [ -n "$(conf)" ] && { ok=1; break; }
+  done
+  [ -n "$ok" ] || { zenity --error $W --title="$T" --text="macOS didn't download. Check your internet and try again."; exit 1; }
+  grep -q '^disk_size=' "$(conf)" || echo 'disk_size="80G"' >> "$(conf)"
+  if [ "$pick" = bring ]; then
+    zenity --info $W --title="$T" --text="<b>macOS installs first.</b>\n\nIn the Mac window, open <b>Disk Utility</b>, erase the virtual disk (APFS), then choose <b>Reinstall macOS</b>. It takes about an hour.\n\nWhen macOS asks to transfer information, plug in your Time Machine drive and run <b>Mac › Bring my apps and settings</b> from the Lucid menu."
+  else
+    zenity --info $W --title="$T" --text="<b>macOS installs now.</b>\n\nIn the Mac window, open <b>Disk Utility</b>, erase the virtual disk (APFS), then choose <b>Reinstall macOS</b>. It takes about an hour and restarts a few times."
+  fi
+  quickemu --vm "$(conf)" >/dev/null 2>&1
+  exit 0
+}
+
+# Hand the Time Machine drive to the Mac box so Migration Assistant can read it.
+bring(){
+  [ -n "$(conf)" ] || setup
+  mapfile -t disks < <(lsblk -dnpo NAME,TRAN,SIZE,MODEL | awk '$2=="usb"{n=$1;$1="";$2="";print n"|"$0}')
+  [ ${#disks[@]} -gt 0 ] || { zenity --error $W --title="$T" --text="Plug in your Time Machine drive first."; exit 1; }
+  args=(); for d in "${disks[@]}"; do args+=(FALSE "${d%%|*}" "${d#*|}"); done; args[0]=TRUE
+  dev=$(zenity --list --radiolist $W --height=300 --title="$T" --text="Which drive has your Time Machine backup?" \
+        --column="" --column="Drive" --column="What it is" "${args[@]}") || exit 0
+  vid=$(udevadm info -q property -n "$dev" | sed -n 's/^ID_VENDOR_ID=//p'); pid=$(udevadm info -q property -n "$dev" | sed -n 's/^ID_MODEL_ID=//p')
+  [ -n "$vid" ] && [ -n "$pid" ] || { zenity --error $W --title="$T" --text="Couldn't read that drive."; exit 1; }
+  for p in $(lsblk -lnpo NAME "$dev"); do udisksctl unmount -b "$p" >/dev/null 2>&1; done
+  bus=$(udevadm info -q property -n "$dev" | sed -n 's/^BUSNUM=//p'); num=$(udevadm info -q property -n "$dev" | sed -n 's/^DEVNUM=//p')
+  if [ -z "$bus" ]; then
+    sys=$(udevadm info -q path -n "$dev"); while [ "$sys" != "/" ] && [ ! -f "/sys$sys/busnum" ]; do sys=$(dirname "$sys"); done
+    bus=$(cat "/sys$sys/busnum" 2>/dev/null); num=$(cat "/sys$sys/devnum" 2>/dev/null)
+  fi
+  node=$(printf "/dev/bus/usb/%03d/%03d" "$bus" "$num")
+  [ -w "$node" ] || pkexec /usr/bin/chown "$USER" "$node" || exit 1
+  c="$(conf)"; sed -i '/^usb_devices=/d' "$c"; echo "usb_devices=(\"$vid:$pid\")" >> "$c"
+  zenity --info $W --title="$T" --text="<b>Your Time Machine drive goes to the Mac box now.</b>\n\nIn the Mac window, open <b>Migration Assistant</b> (or the transfer step during setup), choose <b>From a Mac, Time Machine backup or startup disk</b>, and pick your backup.\n\nWhen it's done, shut the Mac box down and the drive comes back to Lucid." &
+  running || quickemu --vm "$c" >/dev/null 2>&1
+  sed -i '/^usb_devices=/d' "$c"
+  exit 0
+}
+
+case "${1:-open}" in
+  bring) bring ;;
+  stop)
+    sock=$(ls "$D"/macos-*/*monitor.socket 2>/dev/null | head -1)
+    [ -n "$sock" ] && echo system_powerdown | socat - "unix-connect:$sock" >/dev/null 2>&1
+    zenity --notification --text="The Mac box is shutting down." 2>/dev/null ;;
+  *)
+    [ -n "$(conf)" ] || setup
+    running || quickemu --vm "$(conf)" >/dev/null 2>&1 ;;
+esac

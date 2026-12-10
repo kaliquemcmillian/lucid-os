@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Windows
-Comment=Full Windows 11 desktop
+Comment=Full Windows 11 desktop in a Lucid window
 Exec=/usr/local/bin/lucid-windows desktop
 Icon=lucid-windows
 Terminal=false

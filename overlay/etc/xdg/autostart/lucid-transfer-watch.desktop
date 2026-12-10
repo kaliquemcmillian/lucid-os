@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Transfer drive watcher
+Exec=/usr/local/bin/lucid-transfer --watch
+NoDisplay=true
+X-GNOME-Autostart-Delay=20
+OnlyShowIn=X-Cinnamon;

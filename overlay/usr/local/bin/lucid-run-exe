@@ -1,43 +1,82 @@
 #!/usr/bin/python3
-"""Double-click a Windows program (.exe / .msi) and it just runs.
+"""Double-click a Windows program (.exe / .msi / Windows shortcut) and Lucid keeps trying until it runs.
 
-1. Reads the program to see what Windows parts it needs (Visual C++, DirectX, .NET…)
-   and installs those first, once.
-2. Runs it with Wine, with DXVK/VKD3D so games use your graphics card properly.
-3. If it won't start, offers to open it in the Windows app instead (and can remember that).
+The fix ladder, one step after another, until the program works:
+  1. The fix that worked last time (remembered per program)
+  2. Wine with the Windows parts the program says it needs (Visual C++, DirectX, .NET…)
+  3. Windows parts Wine reported missing while it tried (read from the error log, repeated)
+  4. Wine's own graphics instead of DXVK
+  5. Pretend to be Windows 7, then Windows 8.1
+  6. A fresh, separate space just for this program
+  7. Proton-GE (the gaming version of Wine, with community game fixes built in)
+  8. Real Windows in a box (the Windows app), in its own window right here
+
+While a program runs, a notification lets you say "not working right" and Lucid moves on.
+Whatever works is remembered, so next time it opens straight away. Everything stays on this PC.
 """
-import hashlib, json, os, re, shutil, subprocess, sys, time
+import glob, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, threading, time
 
 sys.path.insert(0, "/usr/lib/lucid")
 import lucidui as ui  # noqa: E402
 from lucidui import Adw, GLib, Gtk  # noqa: E402
 
-PREFIX = os.path.join(GLib.get_user_data_dir(), "lucid", "wine")
+DATA = os.path.join(GLib.get_user_data_dir(), "lucid")
+PREFIX = os.path.join(DATA, "wine")                 # the shared space most programs use
+OWN = os.path.join(DATA, "wine-apps")               # separate spaces for hard programs
+PROTON_DATA = os.path.join(DATA, "proton-apps")
+LOGS = os.path.join(GLib.get_user_state_dir(), "lucid", "windows-programs")
 APP = "run-exe"
-DEFAULTS = {"always_windows": [], "always_wine": []}
+DEFAULTS = {"recipes": {}, "always_windows": [], "always_wine": []}
+WORKS_AFTER = 25        # seconds running = it started
+SHORT = 10              # closed this fast with "OK" = ask if it worked
 
-# DLL the program loads -> winetricks package that provides it
+# DLL the program needs -> winetricks package that provides it
 DEPS = [
-    (r"^(msvcp140|vcruntime140(_1)?|concrt140|mfc140u?|api-ms-win-crt-.*|ucrtbase)\.dll$", "vcrun2022"),
-    (r"^(msvcp120|msvcr120|mfc120u?)\.dll$", "vcrun2013"),
-    (r"^(msvcp110|msvcr110|mfc110u?)\.dll$", "vcrun2012"),
-    (r"^(msvcp100|msvcr100|mfc100u?)\.dll$", "vcrun2010"),
+    (r"^(msvcp140(_\d|_atomic_wait|_codecvt_ids)?|vcruntime140(_1)?|concrt140|mfc140u?|atl140|vcomp140|vccorlib140|api-ms-win-crt-.*|ucrtbase)\.dll$", "vcrun2022"),
+    (r"^(msvcp120|msvcr120|mfc120u?|vcomp120)\.dll$", "vcrun2013"),
+    (r"^(msvcp110|msvcr110|mfc110u?|vcomp110)\.dll$", "vcrun2012"),
+    (r"^(msvcp100|msvcr100|mfc100u?|vcomp100)\.dll$", "vcrun2010"),
     (r"^(msvcp90|msvcr90|mfc90u?)\.dll$", "vcrun2008"),
     (r"^(msvcp80|msvcr80)\.dll$", "vcrun2005"),
+    (r"^(msvcp71|msvcr71|mfc71u?)\.dll$", "vcrun2003"),
     (r"^mfc42u?\.dll$", "mfc42"),
     (r"^msvbvm60\.dll$", "vb6run"),
     (r"^d3dx9_\d+\.dll$", "d3dx9"),
     (r"^d3dx10(_\d+)?\.dll$", "d3dx10"),
     (r"^d3dx11_\d+\.dll$", "d3dx11_43"),
-    (r"^d3dcompiler_43\.dll$", "d3dcompiler_43"),
-    (r"^d3dcompiler_47\.dll$", "d3dcompiler_47"),
-    (r"^(xactengine|x3daudio|xapofx).*\.dll$", "xact"),
+    (r"^d3dcompiler_4[0-3]\.dll$", "d3dcompiler_43"),
+    (r"^d3dcompiler_4[67]\.dll$", "d3dcompiler_47"),
+    (r"^(xactengine.*|x3daudio.*|xapofx.*|xaudio2_[0-7])\.dll$", "xact"),
+    (r"^xinput1_[123]\.dll$", "xinput"),
     (r"^physxloader\.dll$", "physx"),
     (r"^(openal32|wrap_oal)\.dll$", "openal"),
-    (r"^msxml[36]\.dll$", "msxml6"),
+    (r"^msxml3\.dll$", "msxml3"),
+    (r"^msxml6\.dll$", "msxml6"),
     (r"^gdiplus\.dll$", "gdiplus"),
+    (r"^riched20\.dll$", "riched20"),
+    (r"^quartz\.dll$", "quartz"),
+    (r"^(mscoree|mscorwks|clr)\.dll$", "dotnet48"),
+    (r"^(hostfxr|hostpolicy|coreclr)\.dll$", "dotnetdesktop8"),
 ]
 BASE = ["corefonts", "dxvk", "vkd3d"]
+NICE = {"corefonts": "Windows fonts", "dxvk": "DirectX 9–11", "vkd3d": "DirectX 12", "dotnet48": ".NET Framework",
+        "dotnetdesktop8": ".NET 8", "dotnetdesktop6": ".NET 6", "xact": "Xbox audio", "xinput": "controller support",
+        "physx": "PhysX", "openal": "OpenAL audio", "vb6run": "Visual Basic 6"}
+
+STEPS = [  # id, what the window says
+    ("wine", "Wine with the Windows parts it needs"),
+    ("parts", "Windows parts it was missing"),
+    ("gl", "Wine's own graphics"),
+    ("win7", "Acting like Windows 7"),
+    ("win81", "Acting like Windows 8.1"),
+    ("own", "A separate space just for this program"),
+    ("proton", "Proton-GE with game fixes"),
+    ("windows", "Real Windows, in its own window"),
+]
+
+
+def nice_verb(v):
+    return NICE.get(v, v.replace("vcrun", "Visual C++ ").replace("d3dx", "DirectX d3dx").replace("d3dcompiler_", "DirectX compiler "))
 
 
 def online():
@@ -49,7 +88,7 @@ def online():
         return False
 
 
-def sha(path):
+def file_key(path):
     h = hashlib.sha1()
     with open(path, "rb") as f:
         h.update(f.read(1 << 20))
@@ -57,8 +96,10 @@ def sha(path):
 
 
 def needs(path):
-    """Windows packages this program needs."""
+    """Windows parts this program says it needs (read from the file itself)."""
     want = set()
+    if not path or not os.path.isfile(path):
+        return want
     try:
         import pefile
         pe = pefile.PE(path, fast_load=True)
@@ -67,40 +108,80 @@ def needs(path):
                                                pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_COM_DESCRIPTOR"]])
         dlls = [e.dll.decode(errors="ignore").lower() for e in getattr(pe, "DIRECTORY_ENTRY_IMPORT", [])]
         dlls += [e.dll.decode(errors="ignore").lower() for e in getattr(pe, "DIRECTORY_ENTRY_DELAY_IMPORT", [])]
-        for d in dlls:
-            for rx, verb in DEPS:
-                if re.match(rx, d):
-                    want.add(verb)
+        want |= verbs_for(dlls)
         com = pe.OPTIONAL_HEADER.DATA_DIRECTORY[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_COM_DESCRIPTOR"]]
         if com.VirtualAddress and com.Size:
-            want.add("dotnet48")  # a .NET Framework program
+            want.add("dotnet48")
     except Exception:
         pass
-    # Bundled runtimes in an installer's folder ("vc_redist.x64.exe", "dxsetup.exe") hint at needs too.
-    folder = os.path.dirname(path)
     try:
-        names = " ".join(os.listdir(folder)).lower()
+        names = " ".join(os.listdir(os.path.dirname(path))).lower()
         if "vc_redist" in names or "vcredist" in names:
             want.add("vcrun2022")
         if "dxsetup" in names or "directx" in names:
             want.add("d3dx9")
+        if "hostfxr.dll" in names or ".runtimeconfig.json" in names:
+            want.add("dotnetdesktop8")
     except Exception:
         pass
     return want
 
 
-def installed():
+def verbs_for(dlls):
+    out = set()
+    for d in dlls:
+        for rx, verb in DEPS:
+            if re.match(rx, d.lower()):
+                out.add(verb)
+    return out
+
+
+def missing_from_log(err):
+    """Windows parts Wine said were missing while the program tried to start."""
+    dlls = re.findall(r"(?:Library|library) ([\w.\-]+\.dll)", err)
+    dlls += re.findall(r"could not load L?\"?([\w.\-]+\.dll)", err, re.I)
+    out = verbs_for(dlls)
+    if re.search(r"(\.NET Framework|mscoree|CLR error|System\.IO\.FileNotFoundException.*mscorlib)", err, re.I):
+        out.add("dotnet48")
+    m = re.search(r"(?:\.NET|dotnet)[^\n]{0,40}?(?:Desktop )?Runtime[^\n]{0,20}?\b([5-9])\.\d", err, re.I)
+    if m or re.search(r"hostfxr|You must install or update \.NET", err, re.I):
+        out.add("dotnetdesktop%s" % (m.group(1) if m and m.group(1) in "6789" else "8"))
+    return out
+
+
+def installed(prefix):
     try:
-        return set(open(os.path.join(PREFIX, "winetricks.log")).read().split())
+        return set(open(os.path.join(prefix, "winetricks.log")).read().split())
     except FileNotFoundError:
         return set()
 
 
-def sync_plugins():
+def wine_env(prefix, extra=None):
+    path = os.environ.get("PATH", "/usr/bin:/bin")
+    if os.path.isdir("/opt/wine-stable/bin"):
+        path = "/opt/wine-stable/bin:" + path
+    e = dict(os.environ, WINEPREFIX=prefix, PATH=path, WINEDEBUG="err+module,err+seh,-fixme,-warn")
+    e.update(extra or {})
+    return e
+
+
+def prefix_of(path):
+    """The Wine space a file lives in, if it's inside one (…/drive_c/…)."""
+    i = path.find("/drive_c/")
+    if i > 0 and os.path.exists(os.path.join(path[:i], "system.reg")):
+        return path[:i]
+    return None
+
+
+def kill_prefix(prefix):
+    subprocess.run(["wineserver", "-k"], env=wine_env(prefix), capture_output=True, timeout=30)
+
+
+def sync_plugins(prefix):
     """Windows VST/CLAP plugins you install show up in Linux DAWs (yabridge)."""
     if not shutil.which("yabridgectl"):
         return
-    c = os.path.join(PREFIX, "drive_c")
+    c = os.path.join(prefix, "drive_c")
     for d in ["Program Files/Common Files/VST3", "Program Files/Common Files/CLAP", "Program Files/VSTPlugins",
               "Program Files/Steinberg/VSTPlugins", "Program Files/Common Files/VST2"]:
         full = os.path.join(c, d)
@@ -109,119 +190,485 @@ def sync_plugins():
     subprocess.run(["yabridgectl", "sync", "--prune"], capture_output=True, timeout=300)
 
 
-def env():
-    # Programs you install get Lucid menu entries automatically (Wine's menu builder stays on).
-    path = os.environ.get("PATH", "/usr/bin:/bin")
-    if os.path.isdir("/opt/wine-stable/bin"):
-        path = "/opt/wine-stable/bin:" + path   # WineHQ's Wine, always found
-    return dict(os.environ, WINEPREFIX=PREFIX, WINEDEBUG="-all", PATH=path)
+def route_shortcuts():
+    """Menu entries for programs installed through Wine also open through this runner,
+    so they get the same never-give-up treatment and the fix that worked."""
+    base = os.path.join(GLib.get_user_data_dir(), "applications", "wine")
+    for f in glob.glob(os.path.join(base, "**", "*.desktop"), recursive=True):
+        try:
+            s = open(f, encoding="utf-8", errors="ignore").read()
+        except OSError:
+            continue
+        m = re.search(r"^Exec=env WINEPREFIX=\"([^\"]+)\" (?:/\S+/)?wine (.+)$", s, re.M)
+        if not m or "lucid-run-exe" in s:
+            continue
+        pre, target = m.group(1), m.group(2).strip()
+        target = target.replace("\\\\\\\\", "\\").replace("\\\\", "\\").replace("\\ ", " ")
+        if target.startswith("start /unix "):
+            target = target[len("start /unix "):].strip().strip('"')
+            new = "Exec=/usr/local/bin/lucid-run-exe --prefix %s %s" % (shlex.quote(pre), shlex.quote(target))
+        else:
+            new = "Exec=/usr/local/bin/lucid-run-exe --prefix %s --win %s" % (shlex.quote(pre), shlex.quote(target))
+        s = s[:m.start()] + new.replace("\\", "\\\\") + s[m.end():]
+        try:
+            open(f, "w", encoding="utf-8").write(s)
+        except OSError:
+            pass
+
+
+class Target:
+    """What to run: a file on Lucid, or a Windows path inside a Wine space (an installed shortcut)."""
+
+    def __init__(self, path=None, win=None, prefix=None):
+        self.win = win
+        self.path = os.path.abspath(path) if path else None
+        self.prefix = prefix or (prefix_of(self.path) if self.path else None)
+        if self.path and os.path.isfile(self.path):
+            self.key = file_key(self.path)
+            self.name = os.path.basename(self.path)
+        else:
+            src = win or self.path or "?"
+            self.key = "s" + hashlib.sha1(((prefix or "") + src).encode()).hexdigest()[:15]
+            self.name = re.split(r"[\\/]", src)[-1]
+        self.title = re.sub(r"\.(exe|msi|lnk)$", "", self.name, flags=re.I)
+        low = self.name.lower()
+        self.is_msi = low.endswith(".msi")
+        self.is_lnk = low.endswith(".lnk") or bool(win)
+        self.is_installer = self.is_msi or bool(re.search(r"(setup|install|installer|_x64|redist|update)", low))
+
+    def wine_cmd(self):
+        if self.win:
+            return ["wine", "start", "/wait", self.win]
+        if self.is_msi:
+            return ["wine", "msiexec", "/i", self.path]
+        if self.path.lower().endswith(".lnk"):
+            return ["wine", "start", "/wait", "/unix", self.path]
+        return ["wine", self.path]
+
+    def exe_file(self):
+        """The .exe on disk (for reading what it needs)."""
+        if self.path and self.path.lower().endswith((".exe", ".msi")):
+            return self.path
+        return None
+
+    def cwd(self):
+        return os.path.dirname(self.path) if self.path else os.path.expanduser("~")
 
 
 class Runner(Adw.Application):
-    def __init__(self, path):
+    def __init__(self, target):
         super().__init__(application_id="os.lucid.RunExe.p%d" % os.getpid())
-        self.path = os.path.abspath(path)
-        self.key = sha(self.path) if os.path.isfile(self.path) else ""
+        self.t = target
         self.settings = ui.load_settings(APP, DEFAULTS)
+        self.log = []                 # what we tried, for the report
+        self.extra = set()            # Windows parts found missing so far
+        self.last_err = ""
+        self.stop_next = threading.Event()
+        self.failed = 0
 
+    # ------------------------------------------------------------ window
     def do_activate(self):
         ui.setup_style()
-        if not os.path.isfile(self.path):
+        t = self.t
+        if t.key in self.settings["always_windows"] and t.exe_file():
+            subprocess.Popen(["lucid-windows", "exe", t.path], start_new_session=True)
             return
-        if self.key in self.settings["always_windows"]:
-            subprocess.Popen(["lucid-windows", "exe", self.path], start_new_session=True); return
-        self.win, tv, hb = ui.window(self, "Windows program", 520, 300)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.CENTER)
+        self.win, tv, hb = ui.window(self, "Windows program", 540, 420)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         for m in ("top", "bottom", "start", "end"):
-            getattr(box, "set_margin_" + m)(28)
-        self.title = ui.label("Opening " + os.path.basename(self.path), "lucid-big")
+            getattr(box, "set_margin_" + m)(24)
+        self.head = ui.label("Opening " + t.title, "lucid-big")
         self.sub = ui.label("Getting things ready…", "lucid-sub")
-        self.bar = Gtk.ProgressBar(); self.bar.set_pulse_step(0.08)
-        self.btns = Gtk.Box(spacing=10, halign=Gtk.Align.END)
-        for w in (self.title, self.sub, self.bar, self.btns):
+        self.bar = Gtk.ProgressBar()
+        self.bar.set_pulse_step(0.08)
+        self.steps = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        self.step_rows = {}
+        for sid, text in STEPS:
+            row = Gtk.Box(spacing=8)
+            mark = Gtk.Label(label="·", width_chars=2)
+            lab = ui.label(text, "dim-label")
+            row.append(mark)
+            row.append(lab)
+            self.step_rows[sid] = (row, mark, lab)
+            self.steps.append(row)
+        self.steps.set_visible(False)
+        self.btns = Gtk.Box(spacing=10, halign=Gtk.Align.END, valign=Gtk.Align.END, vexpand=True)
+        for w in (self.head, self.sub, self.bar, self.steps, self.btns):
             box.append(w)
         tv.set_content(box)
         self.pulse = GLib.timeout_add(120, lambda: (self.bar.pulse(), True)[1])
         self.win.present()
-        ui.run_bg(self.prepare, self.launch)
+        threading.Thread(target=self.ladder, daemon=True).start()
+
+    def ui(self, fn):
+        GLib.idle_add(lambda: (fn(), False)[1])
 
     def say(self, text):
-        GLib.idle_add(lambda: (self.sub.set_text(text), False)[1])
+        self.ui(lambda: self.sub.set_text(text))
 
-    def prepare(self):
-        e = env()
-        os.makedirs(os.path.dirname(PREFIX), exist_ok=True)
-        if not os.path.exists(os.path.join(PREFIX, "system.reg")):
+    def mark(self, sid, state):
+        sym = {"try": "▸", "ok": "✓", "no": "✕", "skip": "–"}[state]
+        if state == "no":
+            self.failed += 1
+
+        def do():
+            self.steps.set_visible(True)
+            row, mark, lab = self.step_rows[sid]
+            mark.set_text(sym)
+            for c in ("dim-label", "accent", "error", "success"):
+                lab.remove_css_class(c)
+            lab.add_css_class({"try": "accent", "ok": "success", "no": "error", "skip": "dim-label"}[state])
+        self.ui(do)
+
+    def hide(self):
+        self.ui(lambda: self.win.set_visible(False))
+
+    def show(self):
+        self.ui(lambda: (self.win.set_visible(True), self.win.present()))
+
+    def ask(self, title, text, buttons, check=None):
+        """Show a question in the window and wait for the answer (from the worker thread)."""
+        ev, out = threading.Event(), {}
+
+        def build():
+            GLib.source_remove(self.pulse) if self.pulse else None
+            self.pulse = None
+            self.bar.set_visible(False)
+            self.head.set_text(title)
+            self.sub.set_text(text)
+            while self.btns.get_first_child():
+                self.btns.remove(self.btns.get_first_child())
+            cb = None
+            if check:
+                cb = Gtk.CheckButton(label=check)
+                self.btns.append(cb)
+            for i, (label, val) in enumerate(buttons):
+                def pick(v=val):
+                    out["v"], out["c"] = v, bool(cb and cb.get_active())
+                    ev.set()
+                self.btns.append(ui.button(label, i == len(buttons) - 1, pick))
+            self.win.set_visible(True)
+            self.win.present()
+        self.ui(build)
+        ev.wait()
+
+        def back():
+            while self.btns.get_first_child():
+                self.btns.remove(self.btns.get_first_child())
+            self.head.set_text("Opening " + self.t.title)
+            self.bar.set_visible(True)
+            if not self.pulse:
+                self.pulse = GLib.timeout_add(120, lambda: (self.bar.pulse(), True)[1])
+        self.ui(back)
+        return out.get("v"), out.get("c")
+
+    # ------------------------------------------------------------ preparing a Wine space
+    def ensure_prefix(self, prefix):
+        e = wine_env(prefix)
+        os.makedirs(os.path.dirname(prefix), exist_ok=True)
+        if not os.path.exists(os.path.join(prefix, "system.reg")):
             self.say("Setting up Windows support (first time only)…")
-            subprocess.run(["wineboot", "-u"], env=e, capture_output=True, timeout=600)
-            if shutil.which("wineasio-register"):  # ASIO for Windows DAWs and plugins
+            subprocess.run(["wineboot", "-u"], env=e, capture_output=True, timeout=900)
+            # Crashes end the program instead of opening Wine's debugger, so Lucid can try the next fix.
+            subprocess.run(["wine", "reg", "add", r"HKCU\Software\Wine\WineDbg", "/v", "ShowCrashDialog",
+                            "/t", "REG_DWORD", "/d", "0", "/f"], env=e, capture_output=True, timeout=60)
+            if shutil.which("wineasio-register"):
                 subprocess.run(["wineasio-register"], env=e, capture_output=True, timeout=120)
-        have = installed()
-        if not online():
-            self.say("Offline — skipping extra Windows parts for now.")
+
+    def add_parts(self, prefix, verbs):
+        have = installed(prefix)
+        todo = [v for v in verbs if v not in have]
+        if not todo:
             return True
-        todo = [v for v in BASE if v not in have] + sorted(v for v in needs(self.path) if v not in have)
+        if not online():
+            return False
         for v in todo:
-            label = {"corefonts": "Windows fonts", "dxvk": "DirectX 9–11 for games", "vkd3d": "DirectX 12 for games",
-                     "dotnet48": ".NET Framework (a few minutes)"}.get(v, v.replace("vcrun", "Visual C++ ").replace("d3dx", "DirectX d3dx"))
-            self.say("Installing %s…" % label)
+            self.say("Installing %s…" % nice_verb(v))
             try:
-                subprocess.run(["winetricks", "-q", "--unattended", v], env=e, capture_output=True, timeout=1800)
+                subprocess.run(["winetricks", "-q", "--unattended", v], env=wine_env(prefix), capture_output=True, timeout=2400)
             except subprocess.TimeoutExpired:
                 pass
         return True
 
-    def launch(self, _r):
-        self.say("Starting…")
-        e = env()
-        low = self.path.lower()
-        cmd = ["wine", "msiexec", "/i", self.path] if low.endswith(".msi") else ["wine", self.path]
-        start = time.time()
-        try:
-            p = subprocess.Popen(cmd, env=e, cwd=os.path.dirname(self.path), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-        except OSError:
-            self.offer_windows("")
+    def set_winver(self, prefix, ver):
+        exe = re.split(r"[\\/]", self.t.win or self.t.path or "")[-1]
+        if not exe.lower().endswith(".exe"):
             return
-        self.win.set_visible(False)
+        key = r"HKCU\Software\Wine\AppDefaults\%s" % exe
+        e = wine_env(prefix)
+        if ver:
+            subprocess.run(["wine", "reg", "add", key, "/v", "Version", "/d", ver, "/f"], env=e, capture_output=True, timeout=60)
+        else:
+            subprocess.run(["wine", "reg", "delete", key, "/v", "Version", "/f"], env=e, capture_output=True, timeout=60)
 
-        def watch():
-            _, err = p.communicate()
-            sync_plugins()
-            return p.returncode, time.time() - start, err.decode(errors="ignore")[-4000:]
+    # ------------------------------------------------------------ one try
+    def attempt(self, cmd, env, prefix, label):
+        """Run once. Returns 'ok', 'no' or 'next' (you said it wasn't working)."""
+        self.say("Starting…")
+        start = time.time()
+        os.makedirs(LOGS, exist_ok=True)
+        try:
+            p = subprocess.Popen(cmd, env=env, cwd=self.t.cwd(), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                                 start_new_session=True)
+        except OSError as e:
+            self.last_err = str(e)
+            return "no"
+        self.hide()
+        errbuf = []
+        reader = threading.Thread(target=lambda: errbuf.append(p.stderr.read().decode(errors="ignore")), daemon=True)
+        reader.start()
+        self.stop_next.clear()
+        note = None
+        # After it's been up a few seconds: a notification to say "not working right".
+        while p.poll() is None:
+            time.sleep(0.5)
+            if note is None and time.time() - start > 6 and shutil.which("notify-send"):
+                note = subprocess.Popen(["notify-send", "--app-name=Lucid", "-i", "lucid-exe", "--wait",
+                                         "-A", "next=Not working? Try the next fix",
+                                         "%s is open" % self.t.title,
+                                         "If it isn't working right, Lucid can try the next fix."],
+                                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+            if note is not None and note.poll() is not None:
+                ans = (note.stdout.read() or "").strip()
+                if ans == "next":
+                    kill_prefix(prefix)
+                    try:
+                        os.killpg(p.pid, signal.SIGKILL)
+                    except OSError:
+                        pass
+                    p.wait()
+                    reader.join(5)
+                    self.last_err = (errbuf[0] if errbuf else "")[-6000:]
+                    self.write_log(label, "you said it wasn't working")
+                    return "next"
+                note = False   # dismissed: leave it be
+        if note:
+            note.terminate()
+        reader.join(5)
+        secs = time.time() - start
+        self.last_err = (errbuf[0] if errbuf else "")[-6000:]
+        rc = p.returncode
+        self.write_log(label, "exit %s after %ds" % (rc, secs))
+        if secs >= WORKS_AFTER:
+            return "ok"
+        if rc == 0:
+            if self.t.is_installer and secs >= 3:
+                return "ok"
+            v, _ = self.ask("Did %s work?" % self.t.title, "It closed quickly. If it opened and did its job, say yes.",
+                            [("No, keep trying", "no"), ("Yes, it worked", "yes")])
+            return "ok" if v == "yes" else "no"
+        return "no"
 
-        def done(r):
-            rc, secs, err = r if not isinstance(r, Exception) else (1, 0, "")
-            if rc == 0 or secs > 25:
-                if self.key not in self.settings["always_wine"]:
-                    self.settings["always_wine"].append(self.key); ui.save_settings(APP, self.settings)
-                self.quit(); return
-            self.offer_windows(err)
-        ui.run_bg(watch, done)
+    def write_log(self, label, result):
+        self.log.append("%s: %s" % (label, result))
+        try:
+            with open(os.path.join(LOGS, self.t.key + ".log"), "a") as f:
+                f.write("== %s — %s — %s\n%s\n" % (time.strftime("%F %T"), label, result, self.last_err[-3000:]))
+        except OSError:
+            pass
 
-    def offer_windows(self, err):
-        GLib.source_remove(self.pulse); self.bar.set_visible(False)
-        self.title.set_text("This program didn't start in Lucid")
-        anticheat = re.search(r"(EasyAntiCheat|BattlEye|vgk|Vanguard|Ricochet|faceit)", err, re.I)
-        self.sub.set_text(("It uses anti-cheat that only works on Windows. " if anticheat else "Some programs need real Windows. ") +
-                          "Open it in the Windows app instead? It still opens in its own window, right here.")
-        while self.btns.get_first_child():
-            self.btns.remove(self.btns.get_first_child())
-        remember = Gtk.CheckButton(label="Always open this program in Windows")
-        self.btns.append(remember)
-        self.btns.append(ui.button("Not now", cb=self.quit))
+    # ------------------------------------------------------------ the ladder
+    def run_recipe(self, r):
+        """Run one recipe. Returns 'ok' / 'no' / 'next' / 'skip' / 'offline'."""
+        t = self.t
+        kind = r["kind"]
+        if kind == "proton":
+            return self.run_proton()
+        prefix = r.get("prefix") or t.prefix or PREFIX
+        if t.win and not os.path.exists(os.path.join(prefix, "system.reg")):
+            return "skip"
+        self.ensure_prefix(prefix)
+        verbs = list(BASE) + sorted(needs(t.exe_file()) | set(r.get("verbs", [])) | self.extra)
+        got_parts = self.add_parts(prefix, verbs)
+        self.set_winver(prefix, r.get("winver"))
+        env = wine_env(prefix, r.get("env"))
+        res = self.attempt(t.wine_cmd(), env, prefix, r["label"])
+        if res == "no" and not got_parts:
+            return "offline"      # it might just need the parts it couldn't download
+        if res != "ok" and r.get("winver"):
+            self.set_winver(prefix, None)
+        if res == "ok":
+            sync_plugins(prefix)
+            route_shortcuts()
+            r = dict(r, prefix=prefix, verbs=sorted(set(r.get("verbs", [])) | self.extra))
+            self.remember(r)
+        return res
 
+    def run_proton(self):
+        import protonpick as pp
+        tags = pp.installed_ge()
+        if not tags:
+            if not online():
+                return "offline"
+            self.say("Getting Proton-GE (about 500 MB, once)…")
+            tag = pp.latest_ge()
+            if not tag or not pp.install_ge(tag):
+                return "no"
+            tags = pp.installed_ge()
+        proton = os.path.join(pp.ge_dir(), tags[-1], "proton")
+        if not os.path.exists(proton) or not self.t.exe_file() and not self.t.win:
+            return "skip"
+        data = os.path.join(PROTON_DATA, self.t.key)
+        os.makedirs(data, exist_ok=True)
+        env = dict(os.environ, STEAM_COMPAT_DATA_PATH=data,
+                   STEAM_COMPAT_CLIENT_INSTALL_PATH=pp.root() or os.path.expanduser("~/.steam/root"),
+                   UMU_ID="umu-default", PROTON_LOG="0")
+        target = self.t.exe_file() or self.t.win
+        res = self.attempt([proton, "run", target], env, os.path.join(data, "pfx"), "Proton-GE " + tags[-1])
+        if res == "ok":
+            self.remember({"kind": "proton", "label": "Proton-GE"})
+        return res
+
+    def remember(self, r):
+        self.settings["recipes"][self.t.key] = dict(r, name=self.t.title, when=time.strftime("%F"))
+        ui.save_settings(APP, self.settings)
+
+    def finish(self):
+        self.ui(self.quit)
+
+    def ladder(self):
+        t = self.t
+        self.ui(lambda: self.head.set_text("Opening " + t.title))
+        tried_known = None
+        known = self.settings["recipes"].get(t.key)
+        if not known and t.key in self.settings["always_wine"]:
+            known = {"kind": "wine", "label": "Wine"}
+        if known:
+            res = self.run_recipe(known)
+            if res == "ok":
+                return self.finish()
+            tried_known = known.get("kind")
+            self.settings["recipes"].pop(t.key, None)
+            ui.save_settings(APP, self.settings)
+
+        own = os.path.join(OWN, t.key)
+        plan = [
+            ("wine", {"kind": "wine", "label": "Wine"}),
+            ("parts", None),
+            ("gl", {"kind": "wine", "label": "Wine's own graphics",
+                    "env": {"WINEDLLOVERRIDES": "d3d8,d3d9,d3d10core,d3d11,dxgi=b"}}),
+            ("win7", {"kind": "wine", "label": "Windows 7 mode", "winver": "win7"}),
+            ("win81", {"kind": "wine", "label": "Windows 8.1 mode", "winver": "win81"}),
+            ("own", {"kind": "wine", "label": "Separate space", "prefix": own}),
+            ("proton", {"kind": "proton", "label": "Proton-GE"}),
+        ]
+        for sid, r in plan:
+            if sid == "parts":
+                # Keep adding whatever Wine says is missing, as long as it finds something new.
+                found_any = False
+                for _ in range(4):
+                    new = missing_from_log(self.last_err) - self.extra - installed(t.prefix or PREFIX)
+                    if not new:
+                        break
+                    found_any = True
+                    self.mark("parts", "try")
+                    self.extra |= new
+                    self.say("Adding " + ", ".join(nice_verb(v) for v in sorted(new)) + "…")
+                    res = self.run_recipe({"kind": "wine", "label": "Missing parts: " + " ".join(sorted(new))})
+                    if res == "ok":
+                        self.mark("parts", "ok")
+                        return self.finish()
+                    if res == "offline":
+                        break
+                self.mark("parts", "no" if found_any else "skip")
+                continue
+            if t.win and sid in ("own", "proton"):
+                self.mark(sid, "skip")      # an installed program lives in its own space already
+                continue
+            if sid == "wine" and tried_known == "wine" and not self.extra:
+                self.mark(sid, "no")
+                continue
+            self.mark(sid, "try")
+            res = self.run_recipe(r)
+            while res == "offline":
+                v, _ = self.ask("Lucid needs the internet to keep trying",
+                                "The next fix downloads a few Windows parts. Connect to the internet, then press Try again.",
+                                [("Stop", "stop"), ("Try again", "again")])
+                if v != "again":
+                    return self.finish()
+                res = self.run_recipe(r)
+            if res == "ok":
+                self.mark(sid, "ok")
+                return self.finish()
+            self.mark(sid, "skip" if res == "skip" else "no")
+            self.show()
+        self.last_step()
+
+    def last_step(self):
+        """Everything Wine-based failed: real Windows in a box."""
+        t = self.t
+        self.mark("windows", "try")
+        anticheat = re.search(r"(EasyAntiCheat|BattlEye|vgk|Vanguard|Ricochet|faceit)", self.last_err, re.I)
+        if anticheat:
+            self.mark("windows", "no")
+            return self.give_up("It uses anti-cheat, which only runs on a real Windows PC, not on Lucid or in Windows-in-a-box.")
+        if not t.exe_file():
+            # An installed Wine program: Windows needs the installer instead.
+            self.mark("windows", "no")
+            return self.give_up("Lucid tried every fix. To run it in real Windows, double-click its installer "
+                                "(the setup .exe) and Lucid will offer Windows at the end.")
+        windows_ready = os.path.exists(os.path.expanduser("~/.local/share/lucid-windows/windows-11.conf"))
+        text = ("Lucid tried %d fixes. The last step runs it in real Windows. It still opens in its own window, right here." % self.failed)
+        if not windows_ready:
+            text += ("\n\nWindows isn't set up yet. Lucid downloads it from Microsoft (about 6 GB) and sets it up, "
+                     "which takes about 40 minutes and needs about 40 GB of space.")
+        v, always = self.ask("Open it in Windows?", text,
+                             [("Not now", "no"), ("Open in Windows", "yes")],
+                             check="Always open this program in Windows")
+        if v != "yes":
+            return self.give_up("You can open it in Windows any time by double-clicking it again.")
+        if always:
+            self.settings["always_windows"].append(t.key)
+            ui.save_settings(APP, self.settings)
+        self.mark("windows", "ok")
+        subprocess.Popen(["lucid-windows", "exe", t.path], start_new_session=True)
+        self.finish()
+
+    def give_up(self, why):
         def go():
-            if remember.get_active():
-                self.settings["always_windows"].append(self.key); ui.save_settings(APP, self.settings)
-            subprocess.Popen(["lucid-windows", "exe", self.path], start_new_session=True)
-            self.quit()
-        self.btns.append(ui.button("Open in Windows", True, go))
-        self.win.set_visible(True); self.win.present()
+            from report import build, send
+            subject, body = build("Windows program won't run: " + self.t.name,
+                                  note="Lucid couldn't get this Windows program running.",
+                                  details="Program: %s\nTried:\n- %s\n\nLast error:\n%s" % (
+                                      self.t.name, "\n- ".join(self.log), self.last_err[-1500:]))
+            send(subject, body)
+        v, _ = self.ask("%s didn't start" % self.t.title, why,
+                        [("Report a problem", "report"), ("Close", "close")])
+        if v == "report":
+            self.ui(go)
+        self.finish()
+
+
+def main():
+    a = sys.argv[1:]
+    if a and a[0] == "--reset":
+        ui.reset_settings(APP)
+        return
+    if a and a[0] == "--forget" and len(a) > 1:
+        s = ui.load_settings(APP, DEFAULTS)
+        s["recipes"].pop(a[1], None)
+        s["always_windows"] = [k for k in s["always_windows"] if k != a[1]]
+        s["always_wine"] = [k for k in s["always_wine"] if k != a[1]]
+        ui.save_settings(APP, s)
+        return
+    prefix = win = None
+    while a and a[0] in ("--prefix", "--win"):
+        if a[0] == "--prefix" and len(a) > 1:
+            prefix = a[1]
+            a = a[2:]
+        elif a[0] == "--win" and len(a) > 1:
+            win = a[1]
+            a = a[2:]
+        else:
+            break
+    path = a[0] if a else None
+    if not path and not win:
+        sys.exit("usage: lucid-run-exe [--prefix DIR] (program.exe | --win 'C:\\path\\app.lnk')")
+    t = Target(path=path, win=win, prefix=prefix)
+    if t.path and not os.path.exists(t.path):
+        sys.exit("not found: " + t.path)
+    Runner(t).run([sys.argv[0]])
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        sys.exit("usage: lucid-run-exe program.exe")
-    if sys.argv[1] == "--reset":
-        ui.reset_settings(APP); sys.exit(0)
-    Runner(sys.argv[1]).run([sys.argv[0]])
+    main()

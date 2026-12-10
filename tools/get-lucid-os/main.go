@@ -335,6 +335,9 @@ func flashPointPath() string {
 }
 
 func main() {
+	if len(os.Args) >= 4 && os.Args[1] == "--clone" {
+		os.Exit(cloneMain(os.Args[2], os.Args[3]))
+	}
 	dpi := uintptr(96)
 	if procDpi.Find() == nil {
 		if d, _, _ := procDpi.Call(); d > 0 {
@@ -353,6 +356,7 @@ func main() {
 	}
 	defer w.Destroy()
 	a := &app{w: w}
+	a.bindTransfer()
 	w.SetSize(int(sc(560)), int(sc(600)), webview2.HintFixed)
 	w.Bind("glStart", func() error {
 		a.mu.Lock()

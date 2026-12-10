@@ -5,21 +5,32 @@
 #   lucid-windows app <ID>   -> open one Windows program in its own window
 #   lucid-windows exe <file> -> run a .exe/.msi from Lucid inside Windows, in its own window
 #   lucid-windows stop       -> shut Windows down
+#   lucid-windows adopt <disk.qcow2> <windows-clone.json> -> use your own cloned Windows (from Lucid Transfer)
 T="Windows"; W="--width=500 --window-icon=lucid-windows"
 D="$HOME/.local/share/lucid-windows"; CONF="$D/windows-11.conf"; VMDIR="$D/windows-11"
-PASSF="$D/.password"; PORT=3390
+PASSF="$D/.password"; CLONE="$D/clone.json"; PORT=3390
 mkdir -p "$D/share"
 
 running(){ pgrep -f "windows-11.conf" >/dev/null 2>&1 || pgrep -f "$VMDIR" >/dev/null 2>&1; }
 rdp_up(){ timeout 1 bash -c "</dev/tcp/127.0.0.1/$PORT" 2>/dev/null; }
 
+# A Windows clone waiting on a plugged-in Lucid Transfer drive?
+pack_clone(){ for f in /media/*/*/"Lucid Transfer"/windows-clone.json /run/media/*/*/"Lucid Transfer"/windows-clone.json; do [ -f "$f" ] && { echo "$f"; return 0; }; done; return 1; }
+
 setup(){
+  if pack_clone >/dev/null; then
+    pick=$(zenity --list --radiolist $W --height=260 --title="$T" --text="<b>Set up Lucid's Windows</b>" \
+      --column="" --column="Choice" --column="" --hide-column=3 --print-column=3 \
+      TRUE "Bring my Windows: your programs and settings, from your Lucid Transfer drive" bring \
+      FALSE "Start fresh: a clean new Windows 11 from Microsoft" fresh) || exit 0
+    if [ "$pick" = bring ]; then exec lucid-settings --page transfer; fi
+  fi
   if [ ! -e /dev/kvm ]; then
     zenity --error $W --title="$T" --text="<b>Virtualization is turned off on this PC.</b>\n\nRestart, open your BIOS/UEFI settings and turn on <b>SVM</b> (AMD) or <b>VT-x</b> (Intel). Then open Windows again."; exit 1
   fi
   free=$(df --output=avail -BG "$HOME" | tail -1 | tr -dc 0-9)
-  if [ "${free:-0}" -lt 80 ]; then
-    zenity --error $W --title="$T" --text="Windows needs about 80 GB of free space. You have ${free} GB."; exit 1
+  if [ "${free:-0}" -lt 40 ]; then
+    zenity --error $W --title="$T" --text="Windows needs about 40 GB of free space. You have ${free} GB."; exit 1
   fi
   zenity --question $W --title="$T" --ok-label="Set up Windows" --cancel-label="Not now" --text="<b>Set up Windows 11?</b>\n\nLucid OS downloads Windows 11 from Microsoft (about 6 GB) and installs it in its own private space. Then Windows installs itself, which takes about 30 minutes and restarts a few times. Just let it run.\n\nWindows runs unactivated until you enter your own Windows 11 Pro key." || exit 0
   cd "$D"
@@ -50,7 +61,7 @@ PY
   fi
   # Remote Desktop only reachable from this PC, never from your network.
   cat >> "$CONF" <<CONFEOF
-disk_size="80G"
+disk_size="80G"  # grows only as Windows fills it (usually 25-35 GB)
 extra_args="-netdev user,id=lucidrdp,restrict=on,hostfwd=tcp:127.0.0.1:${PORT}-:3389 -device virtio-net-pci,netdev=lucidrdp"
 CONFEOF
   zenity --info $W --title="$T" --text="<b>Windows is installing now.</b>\n\nA window opens and Windows sets itself up. It restarts a few times. When you see the Windows desktop, it's done.\n\nAfter that, open <b>Windows Apps</b> in the menu to put your Windows programs in the Lucid menu." &
@@ -58,28 +69,76 @@ CONFEOF
   exit 0
 }
 
-pass(){ cat "$PASSF" 2>/dev/null || echo quickemu; }
+# Fresh Windows: Lucid's own private account. Your clone: your own account, kept in Lucid's keyring.
+user(){ if [ -f "$CLONE" ]; then cat "$D/.clone-user" 2>/dev/null || python3 -c "import json;print(json.load(open('$CLONE'))['user'])"; else echo Quickemu; fi; }
+pass(){
+  if [ -f "$CLONE" ]; then secret-tool lookup app lucid-windows account "$(user)" 2>/dev/null
+  else cat "$PASSF" 2>/dev/null || echo quickemu; fi
+}
+
+# Your clone, the first time: sign in on Windows' own screen once, then tell Lucid your Windows password
+# so your programs can open in their own windows. It's kept in Lucid's keyring, never in a plain file.
+first_signin(){
+  [ -f "$CLONE" ] && [ -z "$(pass)" ] || return 0
+  ms=$(python3 -c "import json;print(json.load(open('$CLONE')).get('ms_account',False))" 2>/dev/null)
+  hint="your Windows password"; [ "$ms" = True ] && hint="your Microsoft account email and password"
+  running || (cd "$D" && quickemu --vm "$CONF" >/dev/null 2>&1 &)
+  zenity --info $W --title="$T" --ok-label="I'm signed in" --text="<b>Your Windows is starting in its own screen.</b>\n\nSign in with $hint. Your old PIN or face won't work the first time, because to Windows this is a new computer.\n\nWhen you see your desktop, press <b>I'm signed in</b>." || exit 0
+  acct=$(zenity --entry $W --title="$T" --text="Your Windows account name (for a Microsoft account, its email):" --entry-text="$(user)") || exit 0
+  pw=$(zenity --password $W --title="$T" --text="Your Windows password (kept in Lucid's keyring):") || exit 0
+  [ -n "$acct" ] && echo "$acct" > "$D/.clone-user"
+  printf '%s' "$pw" | secret-tool store --label="Lucid Windows" app lucid-windows account "$acct"
+  pw=""
+}
 
 start_hidden(){
   running || (cd "$D" && quickemu --vm "$CONF" --display none >/dev/null 2>&1 &)
   ( for i in $(seq 1 120); do rdp_up && break; echo "# Starting Windows in the background…"; sleep 2; done; echo 100 ) |
     zenity --progress --pulsate --auto-close --no-cancel $W --title="$T" --text="Starting Windows in the background…"
   sleep 4
-  rdp_up || { zenity --error $W --title="$T" --text="Windows didn't answer. Open the full Windows desktop once and sign in, then try again."; exit 1; }
+  rdp_up || return 1
 }
 
-rdp(){ xfreerdp3 /v:127.0.0.1:$PORT /u:Quickemu /p:"$(pass)" /cert:ignore +clipboard /sound /drive:home,"$HOME" /drive:lucid,"$D/share" -wallpaper /dynamic-resolution "$@" >/dev/null 2>&1; }
+rdp(){ xfreerdp3 /v:127.0.0.1:$PORT /u:"$(user)" /p:"$(pass)" /cert:ignore +clipboard /sound /drive:home,"$HOME" /drive:lucid,"$D/share" -wallpaper /dynamic-resolution "$@" >/dev/null 2>&1; }
+
+# If Windows' remote desktop isn't answering yet, show Windows' own screen instead.
+no_answer(){ zenity --error $W --title="$T" --text="Windows didn't answer yet. Its own screen opens now; sign in there once, then try again."; (cd "$D" && quickemu --vm "$CONF" >/dev/null 2>&1 &); exit 1; }
+
+if [ "$1" = adopt ]; then
+  # Called by Lucid Transfer after it brought your Windows clone in.
+  [ -f "$2" ] && [ -f "$3" ] || exit 1
+  running && { zenity --error $W --title="$T" --text="Shut down Windows first."; exit 1; }
+  mkdir -p "$VMDIR"
+  [ -f "$CONF" ] && mv -f "$CONF" "$CONF.before-clone"
+  [ -d "$VMDIR" ] && ls "$VMDIR"/*.qcow2 >/dev/null 2>&1 && mkdir -p "$D/before-clone" && mv -f "$VMDIR"/*.qcow2 "$D/before-clone/" 2>/dev/null
+  mv -f "$2" "$VMDIR/disk.qcow2"
+  cp -f "$3" "$CLONE"
+  rm -f "$PASSF" "$D/.clone-user"
+  cat > "$CONF" <<CONFEOF
+#!/usr/bin/quickemu --vm
+guest_os="windows"
+disk_img="windows-11/disk.qcow2"
+tpm="on"
+secureboot="off"
+extra_args="-netdev user,id=lucidrdp,restrict=on,hostfwd=tcp:127.0.0.1:${PORT}-:3389 -device virtio-net-pci,netdev=lucidrdp"
+CONFEOF
+  exit 0
+fi
 
 [ -f "$CONF" ] || setup
+first_signin
 
 case "${1:-desktop}" in
   desktop)
-    if running && rdp_up; then rdp /f; else cd "$D" && quickemu --vm "$CONF" >/dev/null 2>&1; fi ;;
+    # Full Windows desktop inside a normal Lucid window: move, resize and snap it like any app.
+    # Windows resizes itself to the window. Ctrl+Alt+Enter = full screen and back.
+    start_hidden || no_answer
+    rdp /size:80% /title:"Windows" /wm-class:lucid-windows ;;
   app)
-    start_hidden
+    start_hidden || no_answer
     rdp /app:program:"C:\\Windows\\explorer.exe",cmd:"shell:AppsFolder\\$2" ;;
   apps)
-    start_hidden
+    start_hidden || no_answer
     rm -f "$D/share/apps.json"
     rdp /app:program:"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",cmd:"-NoProfile -WindowStyle Hidden -Command Get-StartApps | ConvertTo-Json | Out-File -Encoding utf8 \\\\tsclient\\lucid\\apps.json" &
     for i in $(seq 1 60); do [ -s "$D/share/apps.json" ] && break; sleep 1; done
@@ -109,7 +168,7 @@ PY
   exe)
     f="$2"; [ -f "$f" ] || exit 1
     mkdir -p "$D/share/run"; b=$(basename "$f"); cp -f "$f" "$D/share/run/$b"
-    start_hidden
+    start_hidden || no_answer
     case "${b,,}" in
       *.msi) rdp /app:program:"C:\\Windows\\System32\\msiexec.exe",cmd:"/i \\\\tsclient\\lucid\\run\\$b" ;;
       *)     rdp /app:program:"\\\\tsclient\\lucid\\run\\$b" ;;
