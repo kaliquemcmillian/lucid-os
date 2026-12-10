@@ -16,6 +16,7 @@ power-profiles-daemon
 python3-vdf
 systemd-coredump
 xclip
+pulseaudio-utils
 gamescope
 traceroute
 network-manager-gnome

@@ -102,17 +102,26 @@ def chk_flatpak():
 
 
 def chk_audio():
-    # Only meaningful inside a user session.
+    # Only meaningful inside a user session. Uses wpctl (PipeWire's own tool), with pactl as a fallback.
     if os.geteuid() == 0 or not os.environ.get("XDG_RUNTIME_DIR"):
         return None
-    rc, out = sh("pactl info", 10)
+    tool = "wpctl" if shutil.which("wpctl") else ("pactl" if shutil.which("pactl") else None)
+    if not tool:
+        return None   # can't check — never report a problem we can't see
+    rc, out = sh("wpctl status" if tool == "wpctl" else "pactl info", 10)
     if rc != 0:
         return {"id": "audio", "scope": "user", "title": "Sound isn't working",
                 "detail": "The sound service stopped. Lucid can restart it."}
-    rc, out = sh("pactl get-default-sink", 10)
-    if "auto_null" in out:
+    if tool == "wpctl":
+        rc, out = sh("wpctl inspect @DEFAULT_AUDIO_SINK@", 10)
+        missing = rc != 0 or "Dummy Output" in out or "auto_null" in out
+    else:
+        rc, out = sh("pactl get-default-sink", 10)
+        missing = "auto_null" in out
+    if missing:
         return {"id": "audio", "scope": "user", "title": "No speakers or headphones found",
                 "detail": "Lucid can restart sound and look again. Check that the cable or Bluetooth device is connected."}
+    return None
 
 
 CHECKS = [chk_space, chk_packages, chk_services, chk_network, chk_gpu, chk_restore, chk_flatpak, chk_audio]
