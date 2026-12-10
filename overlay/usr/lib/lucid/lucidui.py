@@ -13,7 +13,7 @@ window, .background { background-color: #0F0D1F; color: #ECEAF6; }
 headerbar { background-color: #0F0D1F; box-shadow: none; border-bottom: 1px solid rgba(143,123,255,0.14); }
 .lucid-title { font-family: Inter; font-size: 16.5pt; font-weight: 700; letter-spacing: 0.2px; }
 .lucid-sub { color: #A9A4C7; font-size: 9.75pt; }
-.lucid-card { background-color: #17142E; border: 1px solid rgba(143,123,255,0.16); border-radius: 18px; padding: 18px; }
+.lucid-card { background-color: #17142E; border: 1px solid rgba(143,123,255,0.16); border-radius: 14px; padding: 12px 14px; }
 .lucid-card:hover { border-color: rgba(143,123,255,0.36); }
 .lucid-card.selected { border-color: #8F7BFF; background-color: #1E1A3D; }
 .lucid-big { font-size: 11.25pt; font-weight: 600; }

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Sign-in
+Comment=Sign in with a PIN or your face
+Exec=/usr/local/bin/lucid-signin
+Icon=lucid-signin
+Terminal=false
+Categories=Settings;Security;
+Keywords=pin;face;sign in;login;lock;hello;password;security;
+StartupWMClass=os.lucid.SignIn

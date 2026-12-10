@@ -7,6 +7,7 @@
   lucid-look sounds match|off|SET   which sound set plays (match = follow style)
   lucid-look sound EVENT on|off|reset|FILE
   lucid-look size PCT [--try] | size-reset  how big everything on screen looks (70-125, default 100)
+  lucid-look window-fit on|off      new windows open at a size that fits the screen
   lucid-look ensure                 first login: apply the default once
   lucid-look status                 print current settings as JSON
 """
@@ -371,6 +372,54 @@ SIZE_MIN, SIZE_MAX, SIZE_DEFAULT = 70, 125, 100
 LOOK_VERSION = 2      # 2 = compact sizes; older setups get re-applied once at sign-in
 
 
+# ---------------------------------------------------------------- fit this computer
+def screen_info():
+    """(width, height, mm_width) of the main screen, in its real pixels (ignores the Size slider)."""
+    q = subprocess.run(["xrandr", "--query"], capture_output=True, text=True).stdout
+    best, cur = None, None
+    for line in q.splitlines():
+        m = re.match(r"^\S+ connected( primary)?.*?(\d+)mm x (\d+)mm", line)
+        if m:
+            cur = (bool(m.group(1)), int(m.group(2)))
+            continue
+        if re.match(r"^\S", line):
+            cur = None
+            continue
+        m = re.match(r"^\s+(\d+)x(\d+)\S*\s+.*\*", line)
+        if cur and m:
+            info = (int(m.group(1)), int(m.group(2)), cur[1])
+            if cur[0] or best is None:
+                best = info
+            cur = None
+    return best
+
+
+def adapt(cfg):
+    """Pick sizes for this screen: tighter on small laptops, roomier on big monitors.
+    Your own font choices are never overwritten: Lucid only changes a font it set itself."""
+    si = screen_info()
+    if not si:
+        return
+    w, h, mm = si
+    if w <= 1600 or h <= 900:
+        tier, font, fit = "small", 9, (0.72, 0.86)
+    elif w < 2560:
+        tier, font, fit = "medium", 9, (0.62, 0.80)
+    else:
+        tier, font, fit = "large", 10, (0.55, 0.75)
+    cfg["screen"] = {"width": w, "height": h, "tier": tier}
+    cfg["fit_w"], cfg["fit_h"] = fit
+    cfg.setdefault("window_fit", True)
+    last = cfg.get("auto_font")
+    for schema, key, fam in (("org.cinnamon.desktop.interface", "font-name", "Inter"),
+                             ("org.gnome.desktop.interface", "font-name", "Inter"),
+                             ("org.cinnamon.desktop.wm.preferences", "titlebar-font", "Inter Bold")):
+        cur = gget(schema, key).strip("'\"")
+        if cur in ("", "%s 9" % fam, "%s 10" % fam, "%s %s" % (fam, last)) or cur.startswith("Adwaita Sans"):
+            gset(schema, key, gv("%s %g" % (fam, font)))
+    cfg["auto_font"] = font
+
+
 # ---------------------------------------------------------------- panels + HUD
 def panel_layout(db, s):
     enabled, heights, autohide, applets = [], [], [], []
@@ -560,6 +609,7 @@ def status(cfg, db):
            "styles": [{"id": x["id"], "name": x["name"], "accent": cfg["accents"].get(x["id"], x["accent"]),
                        "default_accent": x["accent"]} for x in db["styles"]],
            "presets": db["presets"], "events": EVENTS,
+           "window_fit": cfg.get("window_fit", True), "screen": cfg.get("screen"),
            "size": cfg.get("size", SIZE_DEFAULT), "size_min": SIZE_MIN, "size_max": SIZE_MAX, "size_default": SIZE_DEFAULT}
     print(json.dumps(out, indent=2))
 
@@ -582,6 +632,14 @@ def main(argv):
         if (not os.path.exists(CFG) or "Lucid-Look" not in gget("org.cinnamon.theme", "name")
                 or cfg.get("look_version", 1) < LOOK_VERSION):
             apply(cfg, db)
+        adapt(cfg)
+        save_cfg(cfg)
+    elif cmd == "adapt":
+        adapt(cfg)
+        save_cfg(cfg)
+    elif cmd == "window-fit":
+        cfg["window_fit"] = args[0] == "on"
+        save_cfg(cfg)
     elif cmd == "color":
         sid = style_arg or cfg["style"] or db["default"]
         cfg["accents"][sid] = hex_ok(args[0])

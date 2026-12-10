@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#211D15"/>
+      <stop offset="1" stop-color="#0D0B08"/>
+    </linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6CF7E"/>
+      <stop offset="1" stop-color="#D49A33"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bg)"/>
+  <rect x="8.75" y="8.75" width="110.5" height="110.5" rx="27.25" fill="none" stroke="#E8B04B" stroke-opacity="0.3" stroke-width="1.5"/>
+  <!-- scan corners -->
+  <g fill="none" stroke="#F4EEE2" stroke-opacity="0.9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 44 V30 H44"/><path d="M84 30 H98 V44"/><path d="M98 84 V98 H84"/><path d="M44 98 H30 V84"/>
+  </g>
+  <!-- PIN dots forming a face line -->
+  <g fill="url(#g)">
+    <circle cx="50" cy="56" r="6"/><circle cx="78" cy="56" r="6"/>
+    <circle cx="50" cy="78" r="4"/><circle cx="64" cy="82" r="4"/><circle cx="78" cy="78" r="4"/>
+  </g>
+</svg>

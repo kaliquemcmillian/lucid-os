@@ -63,7 +63,7 @@ class EGPU(Adw.Application):
         sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         for m in ("top", "bottom", "start", "end"):
-            getattr(self.box, "set_margin_" + m)(24)
+            getattr(self.box, "set_margin_" + m)(16)
         sc.set_child(self.box); tv.set_content(sc)
         self.win.present()
         self.refresh()

@@ -1,0 +1,8 @@
+Name: Lucid Sign-in (face and PIN)
+Default: yes
+Priority: 1024
+Auth-Type: Primary
+Auth:
+	[success=end default=ignore]	pam_lucid.so
+Auth-Initial:
+	[success=end default=ignore]	pam_lucid.so

@@ -22,7 +22,7 @@ class Doctor(Adw.Application):
         self.tried = set()
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         for m in ("top", "bottom", "start", "end"):
-            getattr(box, "set_margin_" + m)(24)
+            getattr(box, "set_margin_" + m)(16)
         head = Gtk.Box(spacing=16)
         img = Gtk.Image.new_from_icon_name("lucid-doctor"); img.set_pixel_size(64)
         t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, valign=Gtk.Align.CENTER)

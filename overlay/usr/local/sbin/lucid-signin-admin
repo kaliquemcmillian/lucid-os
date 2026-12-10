@@ -1,0 +1,148 @@
+#!/usr/bin/python3 -I
+"""Lucid Sign-in setup (runs as admin through pkexec; only changes the account of the person who asked).
+
+  lucid-signin-admin pin-set           PIN on stdin
+  lucid-signin-admin pin-remove
+  lucid-signin-admin face-enroll CAMERA
+  lucid-signin-admin face-remove
+  lucid-signin-admin places LIST       e.g. signin,lock,admin
+  lucid-signin-admin remember          password on stdin (sealed by the security chip)
+  lucid-signin-admin cameras
+"""
+import ctypes, json, os, pwd, re, subprocess, sys
+
+DIR = "/var/lib/lucid/signin"
+HELPER = "/usr/lib/lucid/lucid-signin-helper"
+FACE = "/usr/lib/lucid/face.py"
+PLACES = ("signin", "lock", "admin")
+
+
+def who():
+    uid = os.environ.get("PKEXEC_UID")
+    if uid is None or not uid.isdigit():
+        sys.exit("Run this from Lucid Sign-in.")
+    return pwd.getpwuid(int(uid)).pw_name
+
+
+def udir(user):
+    os.makedirs(DIR, mode=0o711, exist_ok=True)
+    os.chmod(DIR, 0o711)
+    d = os.path.join(DIR, user)
+    os.makedirs(d, mode=0o711, exist_ok=True)
+    os.chmod(d, 0o711)
+    return d
+
+
+def read_conf(user):
+    c = {"pinhash": "", "face": "0", "places": ",".join(PLACES)}
+    try:
+        for line in open(os.path.join(DIR, user, "conf")):
+            k, _, v = line.strip().partition("=")
+            if k in c:
+                c[k] = v
+    except FileNotFoundError:
+        pass
+    return c
+
+
+def write_conf(user, c):
+    d = udir(user)
+    p = os.path.join(d, "conf")
+    fd = os.open(p + ".new", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write("pinhash=%s\nface=%s\nplaces=%s\n" % (c["pinhash"], c["face"], c["places"]))
+    os.replace(p + ".new", p)
+    face_ir = None
+    try:
+        face_ir = json.load(open(os.path.join(d, "face.json"))).get("ir")
+    except Exception:
+        pass
+    has_face = c["face"] == "1" and os.path.exists(os.path.join(d, "face.npy"))
+    st = {"pin": c["pinhash"].startswith("$"), "face": has_face, "face_ir": face_ir,
+          "places": [x for x in c["places"].split(",") if x in PLACES],
+          "sealed": os.path.exists(os.path.join(d, "password.cred"))}
+    if not st["pin"] and not st["face"]:
+        for f in ("password.cred", "fails"):
+            try:
+                os.remove(os.path.join(d, f))
+            except FileNotFoundError:
+                pass
+        st["sealed"] = False
+    with open(os.path.join(d, "status.json.new"), "w") as f:
+        json.dump(st, f)
+    os.chmod(os.path.join(d, "status.json.new"), 0o644)
+    os.replace(os.path.join(d, "status.json.new"), os.path.join(d, "status.json"))
+
+
+def hash_pin(pin):
+    lib = ctypes.CDLL("libcrypt.so.1")
+    lib.crypt_gensalt_ra.restype = ctypes.c_void_p
+    lib.crypt_gensalt_ra.argtypes = [ctypes.c_char_p, ctypes.c_ulong, ctypes.c_char_p, ctypes.c_int]
+    lib.crypt.restype = ctypes.c_char_p
+    lib.crypt.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
+    salt = lib.crypt_gensalt_ra(b"$y$", 9, None, 0)          # yescrypt, slow on purpose
+    if not salt:
+        raise SystemExit("Couldn't make the PIN lock.")
+    h = lib.crypt(pin.encode(), ctypes.c_char_p(salt).value)
+    if not h or not h.startswith(b"$y$"):
+        raise SystemExit("Couldn't make the PIN lock.")
+    return h.decode()
+
+
+def main(a):
+    if not a:
+        print(__doc__); return 2
+    cmd = a[0]
+    if cmd == "cameras":
+        return subprocess.run(["/usr/bin/python3", "-I", FACE, "cameras"]).returncode
+    user = who()
+    c = read_conf(user)
+    if cmd == "pin-set":
+        pin = sys.stdin.readline().strip()
+        if not re.fullmatch(r"\d{4,8}", pin):
+            sys.exit("A PIN is 4 to 8 numbers.")
+        c["pinhash"] = hash_pin(pin)
+        try:
+            os.remove(os.path.join(DIR, user, "fails"))
+        except FileNotFoundError:
+            pass
+        write_conf(user, c)
+    elif cmd == "pin-remove":
+        c["pinhash"] = ""
+        write_conf(user, c)
+    elif cmd == "face-enroll":
+        cam = a[1] if len(a) > 1 else "auto"
+        if cam != "auto" and not re.fullmatch(r"/dev/video\d+", cam):
+            sys.exit("Unknown camera.")
+        udir(user)
+        rc = subprocess.run(["/usr/bin/python3", "-I", FACE, "enroll", user, cam]).returncode
+        if rc == 0:
+            c["face"] = "1"
+            write_conf(user, c)
+        return rc
+    elif cmd == "face-remove":
+        c["face"] = "0"
+        for f in ("face.npy", "face.json"):
+            try:
+                os.remove(os.path.join(DIR, user, f))
+            except FileNotFoundError:
+                pass
+        write_conf(user, c)
+    elif cmd == "places":
+        want = [x for x in (a[1] if len(a) > 1 else "").split(",") if x in PLACES]
+        c["places"] = ",".join(want)
+        write_conf(user, c)
+    elif cmd == "remember":
+        pw = sys.stdin.readline().rstrip("\n")
+        r = subprocess.run([HELPER, "remember", user], input=pw, text=True)
+        write_conf(user, c)
+        if r.returncode == 1:
+            sys.exit("That password isn't right.")
+        return r.returncode
+    else:
+        print(__doc__); return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

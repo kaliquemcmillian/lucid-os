@@ -1,0 +1,6 @@
+Name: Lucid Sign-in (keep saved passwords unlocking)
+Default: yes
+Priority: 0
+Auth-Type: Additional
+Auth:
+	optional	pam_lucid.so remember

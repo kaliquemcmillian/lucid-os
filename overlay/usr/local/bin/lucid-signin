@@ -1,0 +1,382 @@
+#!/usr/bin/python3
+"""Lucid Sign-in — PIN and face sign-in for the sign-in screen, lock screen and admin prompts."""
+import json, os, pwd, subprocess, sys
+
+sys.path.insert(0, "/usr/lib/lucid")
+import lucidui as ui  # noqa: E402
+from lucidui import Adw, Gdk, GLib, Gtk  # noqa: E402
+from gi.repository import Gio  # noqa: E402
+import report  # noqa: E402
+
+TITLE = "Lucid Sign-in"
+ADMIN = "/usr/local/sbin/lucid-signin-admin"
+DIR = "/var/lib/lucid/signin"
+USER = pwd.getpwuid(os.getuid()).pw_name
+PLACES = [("signin", "Sign-in screen", "When the computer starts"),
+          ("lock", "Lock screen", "Waking up or after locking"),
+          ("admin", "Admin prompts", "Instead of your password when Lucid asks to install or change things")]
+
+# Its own colors: black with a gold accent.
+CSS = b"""
+window.lsi, window.lsi .background { background-color: #0F0D0A; }
+window.lsi headerbar { background-color: #0F0D0A; border-bottom: 1px solid rgba(232,176,75,0.20); }
+.lsi-brand { font-weight: 700; color: #F4EEE2; }
+.lsi-card { background-color: #19160F; border: 1px solid rgba(232,176,75,0.16); border-radius: 14px; padding: 14px; }
+.lsi-h { font-size: 11.5pt; font-weight: 700; }
+.lsi-dim { color: #A89F8C; font-size: 9pt; }
+.lsi-ok { color: #8FD9A8; font-weight: 600; }
+.lsi-warn { color: #F2B45A; }
+button.lsi-go { background: #E8B04B; color: #0F0D0A; font-weight: 800; border-radius: 10px; padding: 6px 16px; }
+button.lsi-go:hover { background: #F1C267; }
+button.lsi-ghost { background: rgba(232,176,75,0.10); color: #F4EEE2; border-radius: 10px; padding: 6px 14px; }
+button.lsi-ghost:hover { background: rgba(232,176,75,0.20); }
+switch:checked { background-color: #E8B04B; }
+switch { background-color: #3A342A; }
+.lsi-scan { font-size: 40pt; color: #E8B04B; }
+entry.lsi-pin { font-size: 18pt; letter-spacing: 6px; }
+"""
+
+
+def status():
+    st = {"pin": False, "face": False, "face_ir": None, "places": [p for p, _, _ in PLACES], "sealed": False}
+    try:
+        st.update(json.load(open(os.path.join(DIR, USER, "status.json"))))
+    except Exception:
+        pass
+    st["sealed"] = os.path.exists(os.path.join(DIR, USER, "password.cred"))
+    return st
+
+
+def has_chip():
+    try:
+        return subprocess.run(["systemd-creds", "has-tpm2", "--quiet"], timeout=10).returncode == 0
+    except Exception:
+        return False
+
+
+def btn(label, primary=False, cb=None):
+    b = Gtk.Button(label=label)
+    b.add_css_class("lsi-go" if primary else "lsi-ghost")
+    if cb:
+        b.connect("clicked", lambda *_: cb())
+    return b
+
+
+class SignIn(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="os.lucid.SignIn")
+        self.win = None
+        self.busy = False
+
+    def do_activate(self):
+        if self.win:
+            self.win.present(); return
+        ui.setup_style()
+        prov = Gtk.CssProvider(); prov.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 2)
+        self.win, tv, hb = ui.window(self, TITLE, 640, 640)
+        self.win.add_css_class("lsi")
+        brand = Gtk.Box(spacing=8)
+        brand.append(Gtk.Image(icon_name="lucid-signin", pixel_size=22))
+        nm = Gtk.Label(label=TITLE); nm.add_css_class("lsi-brand"); brand.append(nm)
+        hb.pack_start(brand)
+        hb.set_title_widget(Gtk.Label())
+        hb.pack_end(self.build_menu())
+        self.spin = Gtk.Spinner(); hb.pack_end(self.spin)
+        self.toasts = Adw.ToastOverlay()
+        sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(self.box, "set_margin_" + m)(16)
+        sc.set_child(self.box); self.toasts.set_child(sc); tv.set_content(self.toasts)
+        self.chip = None
+        self.win.present()
+        ui.run_bg(has_chip, lambda r: (setattr(self, "chip", r is True), self.refresh()))
+        self.refresh()
+
+    def build_menu(self):
+        menu = Gio.Menu()
+        menu.append("Reset to defaults", "app.reset")
+        menu.append("Report a problem", "app.report")
+        for name, cb in (("reset", self.on_reset), ("report", self.on_report)):
+            a = Gio.SimpleAction.new(name, None); a.connect("activate", cb); self.add_action(a)
+        return Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu)
+
+    def toast(self, t):
+        self.toasts.add_toast(Adw.Toast(title=t, timeout=4))
+
+    # ---------- running the admin part (asks for your password once) ----------
+    def admin(self, args, stdin=None, done=None, msg="Working…"):
+        if self.busy:
+            return
+        self.busy = True
+        self.spin.start()
+
+        def work():
+            return subprocess.run(["pkexec", ADMIN] + args, input=stdin, capture_output=True, text=True, timeout=120)
+
+        def back(r):
+            self.busy = False
+            self.spin.stop()
+            ok = not isinstance(r, Exception) and r.returncode == 0
+            err = "" if ok else (str(r) if isinstance(r, Exception) else (r.stderr.strip().splitlines() or [""])[-1])
+            if not ok and (isinstance(r, Exception) or r.returncode in (126, 127)):
+                err = "Not changed. Your password is needed to change sign-in."
+            if done:
+                done(ok, err)
+            self.refresh()
+        ui.run_bg(work, back)
+
+    # ---------- page ----------
+    def refresh(self):
+        while self.box.get_first_child():
+            self.box.remove(self.box.get_first_child())
+        st = status()
+        head = Gtk.Label(label="Sign in with a PIN or your face", xalign=0, css_classes=["lucid-title"])
+        self.box.append(head)
+        self.box.append(Gtk.Label(label="Your password always still works too.", xalign=0, css_classes=["lsi-dim"]))
+
+        # PIN
+        c = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); c.add_css_class("lsi-card")
+        top = Gtk.Box(spacing=8)
+        top.append(Gtk.Label(label="PIN", xalign=0, hexpand=True, css_classes=["lsi-h"]))
+        top.append(Gtk.Label(label="On" if st["pin"] else "Not set up", css_classes=["lsi-ok" if st["pin"] else "lsi-dim"]))
+        c.append(top)
+        c.append(Gtk.Label(label="4 to 8 numbers. Type it in the normal password box.", xalign=0, wrap=True, css_classes=["lsi-dim"]))
+        row = Gtk.Box(spacing=8)
+        row.append(btn("Change PIN" if st["pin"] else "Set up PIN", True, self.pin_dialog))
+        if st["pin"]:
+            row.append(btn("Remove", cb=lambda: self.admin(["pin-remove"], done=lambda ok, e: self.toast("PIN removed" if ok else e))))
+        c.append(row)
+        self.box.append(c)
+
+        # Face
+        c = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); c.add_css_class("lsi-card")
+        top = Gtk.Box(spacing=8)
+        top.append(Gtk.Label(label="Face", xalign=0, hexpand=True, css_classes=["lsi-h"]))
+        top.append(Gtk.Label(label="On" if st["face"] else "Not set up", css_classes=["lsi-ok" if st["face"] else "lsi-dim"]))
+        c.append(top)
+        if st["face"] and st.get("face_ir") is False:
+            c.append(Gtk.Label(label="Using the normal camera. A photo of you could fool it.", xalign=0, wrap=True, css_classes=["lsi-warn"]))
+        else:
+            c.append(Gtk.Label(label="Uses your Windows Hello (infrared) camera. Just look at the screen.", xalign=0, wrap=True,
+                               css_classes=["lsi-dim"]))
+        row = Gtk.Box(spacing=8)
+        row.append(btn("Set up again" if st["face"] else "Set up face", True, self.face_setup))
+        if st["face"]:
+            row.append(btn("Remove", cb=lambda: self.admin(["face-remove"], done=lambda ok, e: self.toast("Face removed" if ok else e))))
+        c.append(row)
+        self.box.append(c)
+
+        # Where
+        c = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6); c.add_css_class("lsi-card")
+        c.append(Gtk.Label(label="Where to use them", xalign=0, css_classes=["lsi-h"]))
+        self.place_sw = {}
+        for key, title, sub in PLACES:
+            r = Gtk.Box(spacing=10)
+            v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+            v.append(Gtk.Label(label=title, xalign=0))
+            v.append(Gtk.Label(label=sub, xalign=0, wrap=True, css_classes=["lsi-dim"]))
+            sw = Gtk.Switch(active=key in st["places"], valign=Gtk.Align.CENTER)
+            sw.connect("state-set", self.on_place, key)
+            self.place_sw[key] = sw
+            r.append(v); r.append(sw); c.append(r)
+        self.box.append(c)
+
+        # Saved passwords
+        if st["pin"] or st["face"]:
+            c = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); c.add_css_class("lsi-card")
+            c.append(Gtk.Label(label="Saved passwords", xalign=0, css_classes=["lsi-h"]))
+            if st["sealed"]:
+                txt = ("Your saved passwords unlock with your PIN or face. Your password is locked in the security chip."
+                       if self.chip else "Your saved passwords unlock with your PIN or face. This computer has no security chip, "
+                       "so your password is locked with a key only this computer's admin can read.")
+                c.append(Gtk.Label(label=txt, xalign=0, wrap=True, css_classes=["lsi-ok"]))
+            else:
+                c.append(Gtk.Label(label="Type your password once so your PIN and face can also unlock saved passwords "
+                                         "(browser logins and similar). It also happens by itself the next time you sign in with your password.",
+                                   xalign=0, wrap=True, css_classes=["lsi-dim"]))
+                c.append(btn("Type password once", True, self.remember_dialog))
+            self.box.append(c)
+
+    # ---------- PIN ----------
+    def pin_dialog(self):
+        dlg = Adw.AlertDialog(heading="Set up your PIN", body="4 to 8 numbers.")
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        e1 = Gtk.PasswordEntry(placeholder_text="New PIN", show_peek_icon=True); e1.add_css_class("lsi-pin")
+        e2 = Gtk.PasswordEntry(placeholder_text="Type it again"); e2.add_css_class("lsi-pin")
+        note = Gtk.Label(label="", css_classes=["lsi-warn"])
+        for e in (e1, e2):
+            e.set_property("input-purpose", Gtk.InputPurpose.PIN)
+            box.append(e)
+        box.append(note)
+        dlg.set_extra_child(box)
+        dlg.add_response("cancel", "Cancel"); dlg.add_response("ok", "Save PIN")
+        dlg.set_response_appearance("ok", Adw.ResponseAppearance.SUGGESTED)
+        dlg.set_response_enabled("ok", False)
+
+        def check(*_):
+            p1, p2 = e1.get_text(), e2.get_text()
+            good = p1.isdigit() and 4 <= len(p1) <= 8
+            note.set_text("" if not p1 or good else "Only numbers, 4 to 8 of them." if p1 else "")
+            if good and p2 and p1 != p2:
+                note.set_text("The two PINs don't match.")
+            dlg.set_response_enabled("ok", good and p1 == p2)
+        e1.connect("changed", check); e2.connect("changed", check)
+
+        def resp(_d, r):
+            if r == "ok":
+                pin = e1.get_text()
+                self.admin(["pin-set"], stdin=pin + "\n", done=lambda ok, e: self.toast("PIN saved" if ok else e))
+        dlg.connect("response", resp)
+        dlg.present(self.win)
+
+    # ---------- face ----------
+    def face_setup(self, cam="auto"):
+        dlg = Adw.AlertDialog(heading="Set up your face", body="Look at the screen. Turn your head a little when asked.")
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        scan = Gtk.Label(label="◉", css_classes=["lsi-scan"])
+        bar = Gtk.ProgressBar()
+        msg = Gtk.Label(label="Starting the camera…", wrap=True, css_classes=["lsi-dim"])
+        box.append(scan); box.append(bar); box.append(msg)
+        dlg.set_extra_child(box)
+        dlg.add_response("close", "Cancel")
+        state = {"pulse": True, "proc": None, "dark": False}
+
+        def pulse():
+            if not state["pulse"]:
+                return False
+            scan.set_opacity(0.35 if scan.get_opacity() > 0.7 else 1.0)
+            return True
+        GLib.timeout_add(450, pulse)
+
+        def run():
+            p = subprocess.Popen(["pkexec", ADMIN, "face-enroll", cam], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            state["proc"] = p
+            for line in p.stdout:
+                try:
+                    d = json.loads(line)
+                except Exception:
+                    continue
+                GLib.idle_add(show, d)
+            p.wait()
+            GLib.idle_add(finish, p.returncode)
+
+        def show(d):
+            if "progress" in d:
+                bar.set_fraction(d["progress"] / max(d.get("total", 6), 1))
+            if d.get("dark"):
+                state["dark"] = True
+            if d.get("error"):
+                msg.set_text(d["error"])
+            elif d.get("msg"):
+                msg.set_text(d["msg"])
+            if d.get("done"):
+                state["ir"] = d.get("ir")
+            return False
+
+        def finish(rc):
+            state["pulse"] = False
+            scan.set_opacity(1.0)
+            if rc == 0:
+                scan.set_text("✓")
+                msg.set_text("Your face is set up." if state.get("ir") else
+                             "Set up with the normal camera. A photo of you could fool it. You can remove it anytime.")
+                dlg.set_response_label("close", "Done")
+            elif rc in (126, 127):
+                msg.set_text("Not changed. Your password is needed to set up face sign-in.")
+            elif state["dark"] and cam == "auto":
+                msg.set_text("The infrared light didn't turn on, so the camera saw only darkness. "
+                             "Linux can't switch on this laptop's infrared light yet. You can use the normal camera instead, "
+                             "but a photo of you could fool it.")
+                color = self.color_camera()
+                if color:
+                    state["color"] = color
+                    dlg.add_response("color", "Use normal camera")
+            self.refresh()
+            return False
+
+        import threading
+        threading.Thread(target=run, daemon=True).start()
+
+        def resp(_d, r):
+            state["pulse"] = False
+            if r == "color" and state.get("color"):
+                GLib.idle_add(lambda: (self.face_setup(state["color"]), False)[1])
+                return
+            p = state["proc"]
+            if p and p.poll() is None:
+                try:
+                    p.terminate()
+                except Exception:
+                    pass
+        dlg.connect("response", resp)
+        dlg.present(self.win)
+
+    def color_camera(self):
+        try:
+            out = subprocess.run(["/usr/bin/python3", "-I", "/usr/lib/lucid/face.py", "cameras"],
+                                 capture_output=True, text=True, timeout=30).stdout
+            cams = json.loads(out.strip().splitlines()[-1])["cameras"]
+            col = [c["path"] for c in cams if not c["ir"]]
+            return col[0] if col else None
+        except Exception:
+            return None
+
+    # ---------- where ----------
+    def on_place(self, sw, active, key):
+        want = [k for k, _, _ in PLACES if (active if k == key else self.place_sw[k].get_active())]
+        self.admin(["places", ",".join(want)], done=lambda ok, e: self.toast("Saved" if ok else e))
+        return False
+
+    # ---------- saved passwords ----------
+    def remember_dialog(self):
+        dlg = Adw.AlertDialog(heading="Type your password once",
+                              body="Lucid keeps it locked away so your PIN and face can unlock your saved passwords.")
+        e = Gtk.PasswordEntry(placeholder_text="Your password", show_peek_icon=True)
+        dlg.set_extra_child(e)
+        dlg.add_response("cancel", "Cancel"); dlg.add_response("ok", "Save")
+        dlg.set_response_appearance("ok", Adw.ResponseAppearance.SUGGESTED)
+
+        def resp(_d, r):
+            if r == "ok" and e.get_text():
+                self.admin(["remember"], stdin=e.get_text() + "\n",
+                           done=lambda ok, err: self.toast("Saved passwords will unlock with your PIN and face" if ok else err))
+        dlg.connect("response", resp)
+        dlg.present(self.win)
+
+    # ---------- menu ----------
+    def on_reset(self, *_):
+        self.admin(["places", "signin,lock,admin"], done=lambda ok, e: self.toast("Back to the default settings" if ok else e))
+
+    def on_report(self, *_):
+        dlg = Adw.AlertDialog(heading="Report a problem",
+                              body="Tell us what happened. Your email app opens with the report filled in, ready to send to Lucid support.")
+        tv = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, top_margin=8, bottom_margin=8, left_margin=8, right_margin=8)
+        tv.set_size_request(360, 110)
+        dlg.set_extra_child(tv)
+        dlg.add_response("cancel", "Cancel"); dlg.add_response("send", "Open email")
+        dlg.set_response_appearance("send", Adw.ResponseAppearance.SUGGESTED)
+
+        def resp(_d, r):
+            if r != "send":
+                return
+            b = tv.get_buffer()
+            what = b.get_text(b.get_start_iter(), b.get_end_iter(), False).strip()
+            st = status()
+            cams = ""
+            try:
+                cams = subprocess.run(["v4l2-ctl", "--list-devices"], capture_output=True, text=True, timeout=10).stdout[-600:]
+            except Exception:
+                pass
+            det = "PIN: %s, face: %s (infrared: %s), places: %s, saved passwords: %s, security chip: %s\nCameras:\n%s" % (
+                st["pin"], st["face"], st.get("face_ir"), ",".join(st["places"]), st["sealed"], self.chip, cams)
+            s, body = report.build("Lucid Sign-in", note=("What happened: " + what) if what else "", details=det)
+            how = report.send(s, body)
+            self.toast("Your email app is open with the report" if how == "app" else "Gmail is open with the report")
+        dlg.connect("response", resp)
+        dlg.present(self.win)
+
+
+if __name__ == "__main__":
+    sys.exit(SignIn().run(sys.argv))

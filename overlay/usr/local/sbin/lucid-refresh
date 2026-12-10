@@ -72,6 +72,7 @@ font-name='Inter 9'
 document-font-name='Inter 9.5'
 
 [org.cinnamon]
+enabled-extensions=['lucid-fit@lucid']
 favorite-apps=['${BROWSER}', 'org.gnome.Software.desktop', 'nemo.desktop', 'org.kde.kdenlive.desktop', 'steam.desktop', 'lucid-resolve-setup.desktop', 'org.gnome.Terminal.desktop']
 EOF
 glib-compile-schemas /usr/share/glib-2.0/schemas
@@ -113,3 +114,12 @@ systemctl enable lucid-boot-ok.service || true
 systemctl enable systemd-resolved.service
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
 dconf update || true
+
+# Lucid Sign-in (PIN and face): the checker must be owned by root and setuid, like unix_chkpwd
+if [ -f /usr/lib/x86_64-linux-gnu/security/pam_lucid.so ] && [ -f /usr/lib/lucid/lucid-signin-helper ]; then
+  chown root:root /usr/lib/lucid/lucid-signin-helper /usr/lib/x86_64-linux-gnu/security/pam_lucid.so
+  chmod 4755 /usr/lib/lucid/lucid-signin-helper
+  chmod 644 /usr/lib/x86_64-linux-gnu/security/pam_lucid.so
+  mkdir -p /var/lib/lucid/signin && chmod 711 /var/lib/lucid/signin
+  DEBIAN_FRONTEND=noninteractive pam-auth-update --package --enable lucid-signin lucid-signin-remember || true
+fi

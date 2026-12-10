@@ -1,0 +1,7 @@
+{
+  "uuid": "lucid-fit@lucid",
+  "name": "Lucid Window Fit",
+  "description": "Windows open at a size that fits your screen, always stay fully visible, and Super+Z lays out your open windows side by side.",
+  "cinnamon-version": ["6.0", "6.2", "6.4", "6.6", "7.0"],
+  "max-instances": 1
+}
