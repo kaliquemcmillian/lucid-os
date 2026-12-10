@@ -31,3 +31,8 @@ The SHA-256 of the joined ISO is in `Lucid-OS-amd64.iso.sha256`.
 ## Update Lucid
 - One click gets the newest Lucid features and fixes; a restore point is made first.
 - Lucid tells you when a new one is ready (checks after you log in, then once a day).
+
+## Problem reports
+- Lucid checks itself after startup and every 6 hours, and fixes what it safely can (a restore point is made first).
+- If it can't fix something, or a program keeps crashing, you get a notice with a **Send report** button: the report opens as an email to support@kaliquemcmillianproductions.com, ready to send. Nothing is sent without you pressing Send.
+- Lucid Doctor has a Send report button too, and Lucid's own apps offer a report if they ever hit an error.

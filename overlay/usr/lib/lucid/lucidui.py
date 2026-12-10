@@ -33,7 +33,40 @@ progressbar progress { min-height: 6px; border-radius: 99px; background-color: #
 """
 
 
+def _crash_hook(etype, value, tb):
+    """A Lucid app hit an error: keep a note and offer a one-click report to Lucid support."""
+    import sys, traceback
+    text = "".join(traceback.format_exception(etype, value, tb))
+    sys.stderr.write(text)
+    app = os.path.basename(sys.argv[0])
+    try:
+        d = os.path.join(GLib.get_user_state_dir(), "lucid", "crashes")
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "%s-%d.txt" % (app, int(GLib.get_real_time() / 1e6))), "w") as f:
+            f.write(text)
+    except Exception:
+        pass
+    try:
+        import report
+        dlg = Adw.AlertDialog(heading="%s hit a problem" % app.replace("lucid-", "Lucid ").replace("-", " ").title(),
+                              body="Send a report to Lucid support so it can be fixed? You'll see the email before it's sent.")
+        dlg.add_response("no", "Not now"); dlg.add_response("send", "Send report")
+        dlg.set_response_appearance("send", Adw.ResponseAppearance.SUGGESTED)
+        def resp(_d, r):
+            if r == "send":
+                s, b = report.build("%s crashed" % app, note="A Lucid app stopped with an error.", details=text[-1200:])
+                report.send(s, b)
+        dlg.connect("response", resp)
+        app_obj = Gtk.Application.get_default()
+        win = app_obj.get_active_window() if app_obj else None
+        dlg.present(win)
+    except Exception:
+        pass
+
+
 def setup_style():
+    import sys
+    sys.excepthook = _crash_hook
     Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.FORCE_DARK)
     prov = Gtk.CssProvider()
     prov.load_from_data(CSS)

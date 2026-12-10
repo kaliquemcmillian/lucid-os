@@ -1,0 +1,9 @@
+[Unit]
+Description=Lucid Watch (finds and fixes problems, notes what it can't fix)
+After=network-online.target
+
+[Service]
+Type=oneshot
+Nice=10
+IOSchedulingClass=idle
+ExecStart=/usr/local/sbin/lucid-watch

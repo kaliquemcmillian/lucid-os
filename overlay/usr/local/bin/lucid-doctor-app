@@ -4,6 +4,7 @@ import json, subprocess, sys
 
 sys.path.insert(0, "/usr/lib/lucid")
 import lucidui as ui  # noqa: E402
+import report  # noqa: E402
 from lucidui import Adw, Gtk  # noqa: E402
 
 DOC = "/usr/local/sbin/lucid-doctor"
@@ -17,6 +18,8 @@ class Doctor(Adw.Application):
         ui.setup_style()
         self.win, tv, hb = ui.window(self, "Lucid Doctor", 700, 620)
         hb.pack_end(ui.button("Restore points", cb=lambda: subprocess.Popen(["timeshift-launcher"])))
+        hb.pack_end(ui.button("Send report", cb=self.send_report))
+        self.tried = set()
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         for m in ("top", "bottom", "start", "end"):
             getattr(box, "set_margin_" + m)(24)
@@ -68,11 +71,19 @@ class Doctor(Adw.Application):
         self.fixall.set_visible(len(probs) > 1)
         for p in probs:
             c = ui.card(ui.label(p["title"], "lucid-big lucid-warn"), ui.label(p["detail"], "lucid-sub"))
-            b = ui.button("Fix", True); b.set_halign(Gtk.Align.END)
-            b.connect("clicked", lambda w, i=p["id"]: self.fix([i], w))
-            c.append(b); self.list.append(c)
+            row = Gtk.Box(spacing=10, halign=Gtk.Align.END)
+            if p["id"] in self.tried:
+                c.append(ui.label("Lucid tried to fix this but it's still happening. Send a report so it can be fixed for you.", "lucid-sub"))
+                row.append(ui.button("Send report", True, lambda p=p: self.send_report([p])))
+                row.append(ui.button("Try again", cb=lambda i=p["id"]: self.fix([i])))
+            else:
+                b = ui.button("Fix", True)
+                b.connect("clicked", lambda w, i=p["id"]: self.fix([i], w))
+                row.append(b)
+            c.append(row); self.list.append(c)
 
     def fix(self, ids, btn=None):
+        self.tried.update(ids)
         if btn: btn.set_label("Fixing…"); btn.set_sensitive(False)
         self.busy(True, "Fixing…", "You may be asked for your password.")
         user = [i for i in ids if i == "audio"]; system = [i for i in ids if i != "audio"]
@@ -83,6 +94,20 @@ class Doctor(Adw.Application):
             if system:
                 ui.root_run([DOC, "fix"] + system, timeout=3600)
         ui.run_bg(work, lambda r: self.scan())
+
+    def send_report(self, probs=None):
+        probs = probs if probs is not None else getattr(self, "probs", [])
+        title = probs[0]["title"] if probs else "Something isn't working"
+        note = ("Lucid Doctor tried to fix this and couldn't." if any(p["id"] in self.tried for p in probs)
+                else "Sent from Lucid Doctor." if probs else "Sent from Lucid Doctor. Describe what's going wrong here:")
+        subj, body = report.build(title, problems=probs, note=note)
+        how = report.send(subj, body)
+        if how == "web":
+            d = Adw.AlertDialog(heading="Report ready", body="Your report opened in Gmail in your browser. Check it and press Send. "
+                                "If you use a different email, copy the report and send it to " + report.SUPPORT + ".")
+            d.add_response("copy", "Copy report"); d.add_response("ok", "OK")
+            d.connect("response", lambda dd, r: r == "copy" and report.copy(body))
+            d.present(self.win)
 
     def fix_all(self):
         self.fix([p["id"] for p in self.probs])

@@ -14,6 +14,8 @@ network-manager
 iputils-ping
 power-profiles-daemon
 python3-vdf
+systemd-coredump
+xclip
 gamescope
 traceroute
 network-manager-gnome

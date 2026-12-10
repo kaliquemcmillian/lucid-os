@@ -1,0 +1,68 @@
+#!/usr/bin/python3
+"""Lucid Watch — runs in the background: finds problems, fixes the ones it safely can,
+and writes down what it couldn't fix (and recent crashes) for the report notification."""
+import json, os, subprocess, time
+
+DOC = "/usr/local/sbin/lucid-doctor"
+OUT = "/var/lib/lucid/health.json"
+# fixed automatically, no questions asked (a restore point is made first)
+AUTO = {"packages", "services", "network", "restore", "flatpak"}
+# crashes in these are noise, not problems
+IGNORE = ("lucid-watch", "python3", "bash", "sh", "timeshift")
+
+
+def run(args, timeout=1800):
+    try:
+        return subprocess.run(args, capture_output=True, text=True, timeout=timeout).stdout
+    except Exception:
+        return ""
+
+
+def check():
+    try:
+        return json.loads(run([DOC, "check"], 300) or "[]")
+    except ValueError:
+        return []
+
+
+def crashes():
+    out = run(["coredumpctl", "list", "--since", "-1d", "--no-pager", "--json=short"], 60)
+    counts = {}
+    try:
+        for c in json.loads(out or "[]"):
+            name = os.path.basename(c.get("exe") or c.get("comm") or "?")
+            if name and name not in IGNORE:
+                counts[name] = counts.get(name, 0) + 1
+    except ValueError:
+        pass
+    return [{"name": k, "count": v} for k, v in sorted(counts.items(), key=lambda kv: -kv[1])][:8]
+
+
+def main():
+    if "boot=casper" in open("/proc/cmdline").read():
+        return
+    found = check()
+    auto = [p["id"] for p in found if p["id"] in AUTO]
+    fixed = []
+    if auto:
+        r = run([DOC, "fix"] + auto, 3600)
+        try:
+            fixed = json.loads(r.strip().splitlines()[-1]).get("fixed", [])
+        except Exception:
+            fixed = []
+    still = check()
+    titles = {p["id"]: p["title"] for p in found}
+    data = {"time": int(time.time()),
+            "fixed": [titles.get(i, i) for i in fixed],
+            "still": [{"id": p["id"], "title": p["title"], "detail": p.get("detail", ""),
+                       "tried": p["id"] in auto} for p in still],
+            "crashes": crashes()}
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT + ".tmp", "w") as f:
+        json.dump(data, f, indent=2)
+    os.chmod(OUT + ".tmp", 0o644)
+    os.replace(OUT + ".tmp", OUT)
+
+
+if __name__ == "__main__":
+    main()

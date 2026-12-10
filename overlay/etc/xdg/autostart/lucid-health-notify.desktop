@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid health notices
+Exec=/usr/local/bin/lucid-health-notify
+NoDisplay=true
+OnlyShowIn=X-Cinnamon;

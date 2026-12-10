@@ -1,0 +1,79 @@
+#!/usr/bin/python3
+"""Tells you when Lucid fixed something by itself, and offers a one-click report to Lucid support
+when it found something it couldn't fix (or programs keep crashing)."""
+import hashlib, json, os, subprocess, sys, time
+
+sys.path.insert(0, "/usr/lib/lucid")
+import report  # noqa: E402
+
+HEALTH = "/var/lib/lucid/health.json"
+SEEN = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")), "lucid", "health-seen.json")
+
+
+def load(p, default):
+    try:
+        return json.load(open(p))
+    except Exception:
+        return default
+
+
+def notify(title, body, actions=()):
+    cmd = ["notify-send", "-a", "Lucid", "-i", "lucid-doctor"]
+    for key, label in actions:
+        cmd += ["-A", "%s=%s" % (key, label)]
+    if actions:
+        cmd.append("-w")
+    cmd += [title, body]
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=None if actions else 10).stdout.strip()
+    except Exception:
+        return ""
+
+
+def handle(h, seen):
+    when = h.get("time", 0)
+    if h.get("fixed") and seen.get("fixed_time") != when:
+        seen["fixed_time"] = when
+        notify("Lucid fixed %s for you" % ("a problem" if len(h["fixed"]) == 1 else "%d problems" % len(h["fixed"])),
+               "\n".join(h["fixed"]))
+    still = h.get("still", [])
+    crash = [c for c in h.get("crashes", []) if c.get("count", 0) >= 2]
+    if not still and not crash:
+        return
+    key = hashlib.sha1(json.dumps([sorted(p["id"] for p in still), sorted(c["name"] for c in crash)]).encode()).hexdigest()
+    if seen.get("problem_key") == key:
+        return            # already told you about exactly these
+    seen["problem_key"] = key
+    lines = [p["title"] for p in still] + ["%s keeps crashing" % c["name"] for c in crash]
+    title = "Lucid couldn't fix this by itself" if still else "A program keeps crashing"
+    act = notify(title, "\n".join(lines[:4]) + "\nSend a report to Lucid support so it can be fixed.",
+                 [("report", "Send report"), ("doctor", "Open Lucid Doctor")])
+    if act == "report":
+        subj, body = report.build(lines[0], problems=still, crashes=crash,
+                                  note="Lucid found this during its automatic check and couldn't fix it on its own.")
+        report.send(subj, body)
+    elif act == "doctor":
+        subprocess.Popen(["lucid-doctor-app"], start_new_session=True)
+
+
+def main():
+    if "boot=casper" in open("/proc/cmdline").read():
+        return
+    os.makedirs(os.path.dirname(SEEN), exist_ok=True)
+    time.sleep(90)
+    last = 0
+    while True:
+        try:
+            m = os.path.getmtime(HEALTH)
+        except OSError:
+            m = 0
+        if m and m != last:
+            last = m
+            seen = load(SEEN, {})
+            handle(load(HEALTH, {}), seen)
+            json.dump(seen, open(SEEN, "w"))
+        time.sleep(600)
+
+
+if __name__ == "__main__":
+    main()
