@@ -137,6 +137,9 @@ favorite-apps=['${BROWSER}', 'org.gnome.Software.desktop', 'nemo.desktop', 'org.
 EOF
 glib-compile-schemas /usr/share/glib-2.0/schemas
 
+# Wired networks: NetworkManager manages every device (Ubuntu's default leaves Ethernet unmanaged without this).
+chmod 600 /etc/netplan/*.yaml 2>/dev/null || true
+
 # Lucid L in the menu button.
 MENU=/usr/share/cinnamon/applets/menu@cinnamon.org/settings-schema.json
 if [ -f "$MENU" ]; then
@@ -145,6 +148,7 @@ import json,sys
 p=sys.argv[1]; d=json.load(open(p))
 if "menu-icon" in d: d["menu-icon"]["default"]="/usr/share/icons/hicolor/scalable/apps/lucid-os-symbolic.svg"
 if "menu-custom" in d: d["menu-custom"]["default"]=True
+if "menu-label" in d: d["menu-label"]["default"]=""   # Lucid Mint turns the "Menu" text back on
 json.dump(d,open(p,"w"),indent=4)
 PY
 fi

@@ -69,8 +69,11 @@ function online() {
         while ((info = en.next_file(null)) !== null) {
             let n = info.get_name();
             if (n === "lo") continue;
+            if (n.startsWith("virbr") || n.startsWith("docker") || n.startsWith("veth")) continue;
             let s = readText("/sys/class/net/" + n + "/operstate");
+            let c = readText("/sys/class/net/" + n + "/carrier");
             if (s && s.trim() === "up") return true;
+            if (s && s.trim() === "unknown" && c && c.trim() === "1") return true;
         }
     } catch (e) {}
     return false;

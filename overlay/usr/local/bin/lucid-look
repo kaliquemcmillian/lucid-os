@@ -377,7 +377,9 @@ def set_menu_label(label, retry=True):
     after the panel loads (and a reloaded menu rewrites its file), so set it again shortly in the background."""
     mf = os.path.join(HOME, ".config", "cinnamon", "spices", "menu@cinnamon.org", "1.json")
     if retry:
-        subprocess.Popen(["sh", "-c", "sleep 6; exec /usr/local/bin/lucid-look menu-label '%s'" % label.replace("'", "")],
+        lab = label.replace("'", "")
+        subprocess.Popen(["sh", "-c", "for i in $(seq 1 30); do [ -f '%s' ] && break; sleep 2; done; sleep 4; "
+                          "exec /usr/local/bin/lucid-look menu-label '%s'" % (mf, lab)],
                          start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         with open(mf) as f:

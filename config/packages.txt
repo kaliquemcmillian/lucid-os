@@ -11,6 +11,8 @@ sudo
 systemd-resolved
 libnss-resolve
 network-manager
+iputils-ping
+traceroute
 network-manager-gnome
 network-manager-openvpn-gnome
 wpasupplicant
