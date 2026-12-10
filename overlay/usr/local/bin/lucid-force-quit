@@ -1,0 +1,4 @@
+#!/bin/bash
+# Force Quit: the pointer turns into a target — click the frozen window to close it. Right-click cancels.
+notify-send -a "Lucid" -i process-stop -t 4000 "Force Quit" "Click the window you want to close. Right-click to cancel."
+exec xkill

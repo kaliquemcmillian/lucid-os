@@ -1,6 +1,6 @@
 # Lucid OS defaults (you can change any of these; your changes win)
 [org/cinnamon/desktop/keybindings]
-custom-list=['lucid-display', 'lucid-assistant']
+custom-list=['lucid-display', 'lucid-assistant', 'lucid-taskmgr', 'lucid-forcequit']
 
 [org/cinnamon/desktop/keybindings/custom-keybindings/lucid-display]
 name='Display Modes'
@@ -11,6 +11,20 @@ binding=['<Super>p']
 name='Lucid Assistant'
 command='/usr/local/bin/lucid-assistant'
 binding=['<Super>a']
+
+[org/cinnamon/desktop/keybindings/custom-keybindings/lucid-taskmgr]
+name='Task Manager'
+command='gnome-system-monitor -p'
+binding=['<Control><Alt>Delete']
+
+[org/cinnamon/desktop/keybindings/custom-keybindings/lucid-forcequit]
+name='Force Quit a Window'
+command='/usr/local/bin/lucid-force-quit'
+binding=['<Control><Alt>x']
+
+# Ctrl+Alt+Delete opens Task Manager (log out is still in the menu)
+[org/cinnamon/desktop/keybindings/media-keys]
+logout=@as []
 
 [org/cinnamon/desktop/keybindings/wm]
 switch-monitor=['XF86Display']
