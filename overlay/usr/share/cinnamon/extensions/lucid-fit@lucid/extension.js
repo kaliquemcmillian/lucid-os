@@ -7,6 +7,7 @@
 //    (Lucid's built-in edge tiling). Hold Alt (Mac's Option) while dragging to see every tile spot right away:
 //    halves, quarters, top and bottom, and Fill. Drag a tiled window away and it goes back to its own size.
 //    Double-click a title bar to fill the screen.
+//  * Mac-style tiling keys: Super+Alt+F fill, Super+Alt+C center, Super+Alt+B back to the size it had before.
 const Main = imports.ui.main;
 const Meta = imports.gi.Meta;
 const GLib = imports.gi.GLib;
@@ -370,6 +371,47 @@ class Assist {
     }
 }
 
+// ------------------------------------------------------------------ Mac-style tiling keys
+let before = new Map();     // window id -> where it was before the last Fill / Center
+
+function keyWin() {
+    let w = global.display.focus_window;
+    return w && w.get_window_type() === Meta.WindowType.NORMAL && !w.is_fullscreen() ? w : null;
+}
+
+function remember(w) {
+    let r = w.get_frame_rect();
+    before.set(wid(w), [r.x, r.y, r.width, r.height]);
+}
+
+function fillWin() {
+    let w = keyWin(); if (!w) return;
+    remember(w);
+    let a = wa(w);
+    snapTo(w, [a.x, a.y, a.width, a.height]);
+}
+
+function centerWin() {
+    let w = keyWin(); if (!w) return;
+    remember(w);
+    if (w.get_maximized()) w.unmaximize(Meta.MaximizeFlags.BOTH);
+    let a = wa(w), r = w.get_frame_rect();
+    let nw = Math.min(r.width, a.width), nh = Math.min(r.height, a.height);
+    w.move_resize_frame(true, a.x + Math.round((a.width - nw) / 2), a.y + Math.round((a.height - nh) / 2), nw, nh);
+}
+
+function backWin() {
+    let w = keyWin(); if (!w) return;
+    let r = before.get(wid(w));
+    let t = ownSize.get(wid(w));
+    if (!r && t && sameRect(w.get_frame_rect(), t.tiled)) r = t.own;
+    if (!r) return;
+    if (w.get_maximized()) w.unmaximize(Meta.MaximizeFlags.BOTH);
+    w.move_resize_frame(true, r[0], r[1], r[2], r[3]);
+    before.delete(wid(w));
+    ownSize.delete(wid(w));
+}
+
 function showPicker() {
     let w = global.display.focus_window;
     if (!w || w.get_window_type() !== Meta.WindowType.NORMAL) return;
@@ -449,6 +491,9 @@ function enable() {
         Mainloop.timeout_add(300, () => { allWindows().forEach(w => { try { keepVisible(w); } catch (e) {} }); return false; });
     })]);
     Main.keybindingManager.addHotKey("lucid-snap", "<Super>z", showPicker);
+    Main.keybindingManager.addHotKey("lucid-fill", "<Super><Alt>f", fillWin);
+    Main.keybindingManager.addHotKey("lucid-center", "<Super><Alt>c", centerWin);
+    Main.keybindingManager.addHotKey("lucid-back", "<Super><Alt>b", backWin);
     sigs.push([global.display, global.display.connect("grab-op-begin", onGrabBegin)]);
     sigs.push([global.display, global.display.connect("grab-op-end", onGrabEnd)]);
 }
@@ -457,6 +502,7 @@ function disable() {
     sigs.forEach(([o, id]) => o.disconnect(id));
     sigs = [];
     Main.keybindingManager.removeHotKey("lucid-snap");
+    ["lucid-fill", "lucid-center", "lucid-back"].forEach(k => Main.keybindingManager.removeHotKey(k));
     stopPoll();
     if (picker) picker.close();
     if (assist) assist.close();

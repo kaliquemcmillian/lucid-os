@@ -8,7 +8,8 @@
         "Drag a window to the left or right edge for half the screen, or to a corner for a quarter.",
         "Hold Alt while dragging a window to see every spot right away: halves, quarters, top, bottom and Fill.",
         "Drag a tiled window away and it goes back to its own size.",
-        "Double-click a title bar to fill the screen."
+        "Double-click a title bar to fill the screen.",
+        "Mac-style keys: Super+Alt+F fill, Super+Alt+C center, Super+Alt+B back to the size it had before."
       ]
     },
     {
