@@ -39,7 +39,7 @@ SHORTCUTS = [
     ("Super + D  or  Super + M", "Show the desktop"),
     ("Super + L", "Lock the computer"),
     ("Super + W", "Widgets"),
-    ("Super + Z", "Lay out your open windows side by side"),
+    ("Super + Z", "Snap layouts — pick where the window goes, then fill the rest"),
     ("Super + ← / →", "Snap a window to half the screen"),
     ("Super + ↑ / ↓", "Maximize / restore a window"),
     ("Super + Shift + ← / →", "Move a window to the other screen"),
