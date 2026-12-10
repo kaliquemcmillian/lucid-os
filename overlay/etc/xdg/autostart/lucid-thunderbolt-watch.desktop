@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Thunderbolt
+Comment=Asks before a new Thunderbolt device is allowed, when needed
+Exec=/usr/local/bin/lucid-thunderbolt-watch
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

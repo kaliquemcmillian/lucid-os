@@ -99,10 +99,12 @@ fi
 gtk-update-icon-cache -f -q /usr/share/icons/hicolor || true
 update-desktop-database -q || true
 
-# eGPUs over Thunderbolt/USB4: trust them automatically so they just work when plugged in.
+# Thunderbolt / USB4 devices (docks, drives, displays, eGPUs) are allowed the way Windows does it:
+# automatically when the computer has Thunderbolt protection, otherwise Lucid asks first.
+# Change it in Settings › Bluetooth & devices › USB4 & Thunderbolt.
 mkdir -p /etc/udev/rules.d
 cat > /etc/udev/rules.d/90-lucid-egpu.rules <<'EOF'
-ACTION=="add", SUBSYSTEM=="thunderbolt", ATTR{authorized}=="0", ATTR{device_name}=="*", ATTR{authorized}="1"
+ACTION=="add", SUBSYSTEM=="thunderbolt", ATTR{authorized}=="0", RUN+="/usr/local/sbin/lucid-tb-authorize %p"
 EOF
 
 systemctl enable switcheroo-control.service || true

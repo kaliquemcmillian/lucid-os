@@ -1,0 +1,91 @@
+#!/usr/bin/python3 -I
+"""Lucid Thunderbolt / USB4 — devices are allowed the way Windows does it.
+
+  lucid-tb-authorize DEVPATH        (from udev) allow a new device if the rules say so
+  lucid-tb-authorize --mode MODE    protected | always | ask
+  lucid-tb-authorize --status       JSON for Settings
+
+Modes:
+  protected (default, like Windows): new devices just work when this computer has Thunderbolt protection
+            (Kernel DMA protection). Without it, Lucid asks you first.
+  always:    every device is allowed as soon as it's plugged in.
+  ask:       Lucid asks you every time a new device is plugged in.
+"""
+import glob, json, os, sys
+
+CONF = "/etc/lucid/thunderbolt.conf"
+TB = "/sys/bus/thunderbolt/devices"
+
+
+def mode():
+    try:
+        for line in open(CONF):
+            if line.startswith("mode="):
+                v = line.split("=", 1)[1].strip()
+                if v in ("protected", "always", "ask"):
+                    return v
+    except FileNotFoundError:
+        pass
+    return "protected"
+
+
+def protected():
+    for d in glob.glob(TB + "/domain*"):
+        try:
+            if open(d + "/iommu_dma_protection").read().strip() == "1":
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def read(p, default=""):
+    try:
+        return open(p).read().strip()
+    except OSError:
+        return default
+
+
+def main(a):
+    if not a:
+        print(__doc__); return 2
+    if a[0] == "--mode":
+        if len(a) < 2 or a[1] not in ("protected", "always", "ask"):
+            print(__doc__); return 2
+        os.makedirs(os.path.dirname(CONF), exist_ok=True)
+        with open(CONF, "w") as f:
+            f.write("mode=%s\n" % a[1])
+        return 0
+    if a[0] == "--status":
+        devs = []
+        for d in sorted(glob.glob(TB + "/[0-9]*-*")):
+            if ":" in os.path.basename(d) or not os.path.exists(d + "/authorized"):
+                continue
+            speed = read(d + "/rx_speed")       # e.g. "20.0 Gb/s" per lane
+            lanes = read(d + "/rx_lanes", "1")
+            gen = read(d + "/generation")
+            try:
+                gbps = float(speed.split()[0]) * int(lanes)
+            except (ValueError, IndexError):
+                gbps = None
+            devs.append({"path": d, "uuid": read(d + "/unique_id"), "name": read(d + "/device_name") or "Thunderbolt device",
+                         "vendor": read(d + "/vendor_name"), "authorized": read(d + "/authorized") not in ("0", ""),
+                         "gbps": gbps, "generation": gen})
+        print(json.dumps({"has": bool(glob.glob(TB + "/domain*")), "protected": protected(), "mode": mode(), "devices": devs}))
+        return 0
+    # called by udev for a new device
+    path = a[0] if a[0].startswith("/sys/") else "/sys" + a[0]
+    if read(path + "/authorized", "1") != "0":
+        return 0
+    m = mode()
+    if m == "always" or (m == "protected" and protected()):
+        try:
+            with open(path + "/authorized", "w") as f:
+                f.write("1")
+        except OSError:
+            pass
+    return 0     # otherwise the person is asked (lucid-thunderbolt-watch)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -144,7 +144,7 @@ PAGES = [
 ]
 SUB = {"display": "system", "sound": "system", "notifications": "system", "power": "system", "storage": "system",
        "graphics": "system", "about": "system", "mouse": "bluetooth", "keyboard": "bluetooth", "printers": "bluetooth",
-       "startup": "apps", "defaults": "apps", "signin": "accounts", "hotkeys": "help", "captures": "gaming"}
+       "startup": "apps", "defaults": "apps", "signin": "accounts", "hotkeys": "help", "captures": "gaming", "thunderbolt": "bluetooth"}
 
 
 class Settings(Adw.Application):
@@ -271,7 +271,7 @@ class Settings(Adw.Application):
         names = {"display": "Display", "sound": "Sound", "notifications": "Notifications", "power": "Power & battery",
                  "storage": "Storage", "graphics": "Graphics", "about": "About", "mouse": "Mouse & touchpad",
                  "keyboard": "Keyboard", "printers": "Printers", "startup": "Startup apps", "defaults": "Default apps",
-                 "signin": "Sign-in options", "hotkeys": "Lucid hotkeys", "captures": "Captures"}
+                 "signin": "Sign-in options", "hotkeys": "Lucid hotkeys", "captures": "Captures", "thunderbolt": "USB4 & Thunderbolt"}
         title = names.get(key, title)
         sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
         clamp = Adw.Clamp(maximum_size=860)
@@ -586,6 +586,7 @@ class Settings(Adw.Application):
         box.append(row("Mouse & touchpad", "Speed, scrolling, tap to click", icon="input-mouse-symbolic", on_click=lambda: self.show("mouse")))
         box.append(row("Keyboard", "Typing and shortcuts", icon="input-keyboard-symbolic", on_click=lambda: self.show("keyboard")))
         box.append(row("Printers", None, icon="printer-symbolic", on_click=lambda: self.show("printers")))
+        box.append(row("USB4 & Thunderbolt", "Docks, fast drives, displays and eGPUs", icon="thunderbolt-symbolic", on_click=lambda: self.show("thunderbolt")))
 
     def page_mouse(self, box):
         m, t = "org.cinnamon.desktop.peripherals.mouse", "org.cinnamon.desktop.peripherals.touchpad"
@@ -615,6 +616,44 @@ class Settings(Adw.Application):
         box.append(row("Keyboard layouts", "Languages you type in", icon="input-keyboard-symbolic", on_click=lambda: launch([CS, "keyboard", "-t", "layouts"])))
         box.append(row("Keyboard shortcuts", "Change any shortcut", icon="preferences-desktop-keyboard-shortcuts-symbolic",
                        on_click=lambda: launch([CS, "keyboard", "-t", "shortcuts"])))
+
+    def page_thunderbolt(self, box):
+        code, out = sh(["/usr/local/sbin/lucid-tb-authorize", "--status"])
+        try:
+            st = json.loads(out)
+        except Exception:
+            st = {"has": False, "devices": [], "mode": "protected", "protected": False}
+        if not st["has"]:
+            box.append(row("This computer has no USB4 or Thunderbolt port",
+                           "Its USB-C ports work as normal USB. Lucid turns Thunderbolt on by itself on computers that have it.",
+                           icon="dialog-information-symbolic"))
+        else:
+            box.append(row("USB4 & Thunderbolt is on", "Fast transfers up to 40 Gb/s, displays over DisplayPort, docks and eGPUs",
+                           icon="thunderbolt-symbolic"))
+            box.append(row("Protection", "On: devices can't reach memory they shouldn't" if st["protected"]
+                           else "This computer doesn't have Thunderbolt protection, so Lucid asks before allowing a new device",
+                           icon="security-high-symbolic" if st["protected"] else "security-low-symbolic"))
+        box.append(group("Allow new devices"))
+        opts = [("protected", "Automatically when this computer is protected (like Windows)"), ("always", "Always automatically"), ("ask", "Ask me every time")]
+        box.append(row("When I plug in a new device", None,
+                       combo(opts, st.get("mode", "protected"), lambda v: ui.run_bg(lambda: ui.root_run(["/usr/local/sbin/lucid-tb-authorize", "--mode", v]),
+                                                                                    lambda r: self.toast("Saved")))))
+        box.append(group("Connected devices"))
+        if not st["devices"]:
+            box.append(row("Nothing plugged in", "Docks, drives and displays you plug in show up here"))
+        for d in st["devices"]:
+            speed = ("%.0f Gb/s" % d["gbps"]) if d.get("gbps") else ""
+            sub = " · ".join(x for x in (d.get("vendor"), speed, "Allowed" if d["authorized"] else "Waiting for you to allow it") if x)
+            right = None
+            if not d["authorized"] and d.get("uuid"):
+                right = btn("Allow", True, lambda u=d["uuid"]: ui.run_bg(lambda: sh(["boltctl", "enroll", "--policy", "auto", u], 120),
+                                                                        lambda r: self.show("thunderbolt")))
+            elif d.get("uuid"):
+                right = btn("Forget", cb=lambda u=d["uuid"]: ui.run_bg(lambda: sh(["boltctl", "forget", u], 120), lambda r: self.show("thunderbolt")))
+            box.append(row(d["name"], sub, right, icon="thunderbolt-symbolic"))
+        box.append(group("Displays"))
+        box.append(row("Screens on USB-C and Thunderbolt", "Show up like any other screen. Lucid sets each one to its fastest refresh rate.",
+                       icon="video-display-symbolic", on_click=lambda: self.show("display")))
 
     def page_printers(self, box):
         code, out = sh(["lpstat", "-p"], 8)

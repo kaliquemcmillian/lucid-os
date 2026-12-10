@@ -1,0 +1,68 @@
+#!/usr/bin/python3
+"""Asks before a new Thunderbolt / USB4 device is allowed (when Lucid's rules say to ask), like Windows."""
+import json, os, subprocess, sys, time
+
+sys.path.insert(0, "/usr/lib/lucid")
+import lucidui as ui  # noqa: E402
+from lucidui import Adw, GLib, Gtk  # noqa: E402
+
+asked = set()
+
+
+def status():
+    try:
+        return json.loads(subprocess.run(["/usr/local/sbin/lucid-tb-authorize", "--status"], capture_output=True, text=True, timeout=10).stdout)
+    except Exception:
+        return {"has": False, "devices": []}
+
+
+class Prompt(Adw.Application):
+    def __init__(self, dev):
+        super().__init__(application_id="os.lucid.ThunderboltPrompt")
+        self.dev = dev
+
+    def do_activate(self):
+        ui.setup_style()
+        d = self.dev
+        win = Adw.ApplicationWindow(application=self, title="New Thunderbolt device")
+        win.set_default_size(420, 220)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(box, "set_margin_" + m)(18)
+        box.append(ui.label("Allow this Thunderbolt device?", "lucid-big"))
+        box.append(ui.label("%s%s" % (d["name"], (" · " + d["vendor"]) if d.get("vendor") else ""), "lucid-accent"))
+        box.append(ui.label("Only allow devices you know and trust. A device you allow can reach this computer's memory.", "lucid-sub"))
+        row = Gtk.Box(spacing=8, halign=Gtk.Align.END)
+
+        def act(cmd):
+            def go():
+                if cmd:
+                    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
+                win.close()
+            return go
+        row.append(ui.button("Block", cb=act(None)))
+        row.append(ui.button("Allow once", cb=act(["boltctl", "authorize", d["uuid"]])))
+        row.append(ui.button("Always allow", True, act(["boltctl", "enroll", "--policy", "auto", d["uuid"]])))
+        box.append(row)
+        win.set_content(box)
+        win.present()
+
+
+def main():
+    while True:
+        st = status()
+        if st.get("has"):
+            for d in st.get("devices", []):
+                if not d["authorized"] and d["uuid"] and d["uuid"] not in asked:
+                    asked.add(d["uuid"])
+                    subprocess.Popen([sys.executable, __file__, "--prompt", json.dumps(d)])
+            time.sleep(2)
+        else:
+            time.sleep(30)     # no Thunderbolt here; check rarely in case a dock adds it
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[1] == "--prompt":
+        Prompt(json.loads(sys.argv[2])).run([])
+    else:
+        main()
