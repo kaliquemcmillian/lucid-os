@@ -1,0 +1,20 @@
+#!/bin/bash
+# Lucid launch helper (Steam launch option: lucid-play %command%).
+# Runs the game exactly as Steam asked and notes how long it ran, so Lucid can tell
+# when a game won't start and switch it to a Proton that works.
+start=$(date +%s)
+"$@"
+rc=$?
+dur=$(( $(date +%s) - start ))
+tool=-
+for a in "$@"; do
+  case "$a" in
+    */compatibilitytools.d/*/proton) tool=$(basename "$(dirname "$a")") ;;
+    */common/*/proton) tool=$(basename "$(dirname "$a")" | tr ' ' '_') ;;
+  esac
+done
+if [ -n "${SteamAppId:-}" ] && [ "$SteamAppId" != 0 ]; then
+  d="${XDG_STATE_HOME:-$HOME/.local/state}/lucid/games"
+  mkdir -p "$d" && echo "$start $dur $rc $tool" >> "$d/$SteamAppId.log"
+fi
+exit $rc

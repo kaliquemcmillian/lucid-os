@@ -1,0 +1,74 @@
+#!/usr/bin/python3
+"""Lucid Games — runs in the background. Whenever Steam closes, gives new games the Proton players
+say works, and switches a game to the next Proton if it didn't start."""
+import glob, json, os, subprocess, sys, time
+
+sys.path.insert(0, "/usr/lib/lucid")
+import protonpick as pp  # noqa: E402
+import report  # noqa: E402
+import steamgames  # noqa: E402
+
+
+def notify(title, body, actions=()):
+    cmd = ["notify-send", "-a", "Lucid Games", "-i", "steam"]
+    for k, lab in actions:
+        cmd += ["-A", "%s=%s" % (k, lab)]
+    if actions:
+        cmd.append("-w")
+    try:
+        return subprocess.run(cmd + [title, body], capture_output=True, text=True, timeout=None if actions else 10).stdout.strip()
+    except Exception:
+        return ""
+
+
+def fingerprint():
+    """Changes when a game is installed or a game was played."""
+    parts = []
+    for r in steamgames.roots():
+        parts += [os.path.basename(p) for p in glob.glob(os.path.join(r, "steamapps", "appmanifest_*.acf"))]
+    for p in glob.glob(os.path.join(pp.LOGS, "*.log")):
+        parts.append("%s:%d" % (os.path.basename(p), os.path.getsize(p)))
+    return "|".join(sorted(parts))
+
+
+def run_plan():
+    for m in pp.plan():
+        if m.startswith("!"):
+            act = notify("Lucid couldn't get a game running", m[1:] + "\nSend a report so it can be fixed.",
+                         [("report", "Send report"), ("open", "Open Graphics Center")])
+            if act == "report":
+                s, b = report.build(m[1:].split(":")[0] + " won't start", note=m[1:] + " (Lucid Games tried each Proton in turn.)")
+                report.send(s, b)
+            elif act == "open":
+                subprocess.Popen(["lucid-egpu"], start_new_session=True)
+        else:
+            notify("Lucid Games", m)
+
+
+def main():
+    if "boot=casper" in open("/proc/cmdline").read():
+        return
+    time.sleep(60)
+    last = None
+    told = False
+    while True:
+        if steamgames.roots():
+            fp = fingerprint()
+            if fp != last:
+                if steamgames.running():
+                    if not told and last is not None:
+                        told = True
+                        notify("Lucid Games", "New game or a game didn't start: Lucid will set up the right Proton the next time Steam closes.")
+                else:
+                    try:
+                        run_plan()
+                        last = fingerprint()
+                        told = False
+                    except Exception as e:
+                        print("lucid-games:", e, file=sys.stderr)
+                        last = fp
+        time.sleep(30)
+
+
+if __name__ == "__main__":
+    main()

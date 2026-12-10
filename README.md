@@ -26,3 +26,6 @@ GitHub Actions builds and publishes each release: **Actions â†’ Build Lucid OS â
 - Anti-cheat games run on Linux only when the publisher allows it. Call of Duty (Ricochet), Valorant and a few others block Linux entirely; keep Windows installed alongside for those.
 - DaVinci Resolve is Blackmagic's software and is downloaded from Blackmagic, never redistributed here.
 - Lucid OS is an independent project, not affiliated with or endorsed by Canonical. Ubuntu is a trademark of Canonical Ltd. Source for every open-source package is available from the Ubuntu archive.
+
+## Credits
+- Game compatibility data: [ProtonDB](https://www.protondb.com) player reports (via bdefore/protondb-data), licensed under the Open Database License (ODbL). Lucid's Proton table (`overlay/usr/share/lucid/games/proton.json.gz`) is derived from it and shared under the same license.

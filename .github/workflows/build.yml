@@ -31,6 +31,27 @@ jobs:
           # Ubuntu 24.04's debootstrap doesn't know 26.04 yet; it uses the same recipe.
           [ -e /usr/share/debootstrap/scripts/resolute ] || sudo ln -s gutsy /usr/share/debootstrap/scripts/resolute
 
+      - name: Game reports (ProtonDB) for the Proton picker
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install --quiet ijson
+          latest=$(gh api repos/bdefore/protondb-data/contents/reports --jq '.[].name' | python3 -c '
+          import sys, re, datetime
+          best = None
+          for n in sys.stdin.read().split():
+              m = re.match(r"reports_([a-z]{3})(\d+)_(\d{4})\.tar\.gz$", n)
+              if m:
+                  d = datetime.datetime.strptime("%s %s %s" % (m.group(1), m.group(2), m.group(3)), "%b %d %Y")
+                  best = max(best or (d, n), (d, n))
+          print(best[1])')
+          echo "Using $latest"
+          curl -fsSL "https://raw.githubusercontent.com/bdefore/protondb-data/main/reports/$latest" -o /tmp/pdb.tgz
+          mkdir -p /tmp/pdb && tar -xzf /tmp/pdb.tgz -C /tmp/pdb
+          python3 tools/build-proton-table.py /tmp/pdb/*.json overlay/usr/share/lucid/games/proton.json.gz
+          rm -rf /tmp/pdb /tmp/pdb.tgz
+
       - name: Build stamp
         run: echo "LUCID_BUILD=$(date -u +%Y%m%d%H%M)" >> "$GITHUB_ENV"
 

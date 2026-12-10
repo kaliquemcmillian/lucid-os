@@ -1,5 +1,5 @@
 """Find installed Steam games and switch Lucid Sharper Games on or off for each (Steam launch options)."""
-import glob, os, subprocess
+import glob, os, re, subprocess
 
 try:
     import vdf
@@ -77,7 +77,22 @@ def launch_options():
     return {}
 
 
-def set_sharp(appid, on):
+def add_wrapper(cur, name):
+    """Put a Lucid helper in front of the game in a launch-options line, keeping what's there."""
+    if re.search(r"(^|\s)%s(\s|$)" % re.escape(name), cur):
+        return cur
+    if "%command%" in cur:
+        return cur.replace("%command%", name + " %command%", 1)
+    return (name + " %command% " + cur).strip()
+
+
+def remove_wrapper(cur, name):
+    out = re.sub(r"(^|\s)%s(?=\s)" % re.escape(name), r"\1", cur)
+    out = re.sub(r"\s+", " ", out).strip()
+    return "" if out == "%command%" else out
+
+
+def set_options(appid, options):
     """Steam must be closed: it rewrites this file when it exits."""
     if vdf is None:
         raise RuntimeError("Steam support isn't installed.")
@@ -86,17 +101,13 @@ def set_sharp(appid, on):
         raise RuntimeError("Open Steam and sign in once first.")
     lc = lcs[0]
     d = vdf.load(open(lc, encoding="utf-8"))
-    app = _apps(d).setdefault(str(appid), {})
-    cur = app.get("LaunchOptions", "").replace(SHARP, "%command%").strip()
-    if cur == "%command%":
-        cur = ""
-    if on:
-        if "%command%" in cur:
-            cur = cur.replace("%command%", SHARP, 1)       # keeps anything the person already had
-        else:
-            cur = (SHARP + " " + cur).strip()              # plain game arguments go after the game
-    app["LaunchOptions"] = cur
+    _apps(d).setdefault(str(appid), {})["LaunchOptions"] = options
     tmp = lc + ".lucid"
     with open(tmp, "w", encoding="utf-8") as f:
         vdf.dump(d, f, pretty=True)
     os.replace(tmp, lc)
+
+
+def set_sharp(appid, on):
+    cur = launch_options().get(str(appid), "")
+    set_options(appid, add_wrapper(cur, "lucid-sharp") if on else remove_wrapper(cur, "lucid-sharp"))

@@ -36,3 +36,9 @@ The SHA-256 of the joined ISO is in `Lucid-OS-amd64.iso.sha256`.
 - Lucid checks itself after startup and every 6 hours, and fixes what it safely can (a restore point is made first).
 - If it can't fix something, or a program keeps crashing, you get a notice with a **Send report** button: the report opens as an email to support@kaliquemcmillianproductions.com, ready to send. Nothing is sent without you pressing Send.
 - Lucid Doctor has a Send report button too, and Lucid's own apps offer a report if they ever hit an error.
+
+## Games: the right Proton, automatically
+- Every Steam game gets the Proton version players say works (from ProtonDB player reports), including the exact Proton-GE version when a game needs one. Proton-GE is downloaded for you.
+- If a game won't start, Lucid switches it to the next best Proton by itself and tells you to try again; once a game runs, Lucid keeps that choice.
+- Native Linux games are left alone. Pick a Proton yourself any time in Graphics Center → Games.
+- Player reports: ProtonDB (protondb.com), data licensed under ODbL.

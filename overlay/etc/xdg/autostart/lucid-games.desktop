@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Games
+Exec=/usr/local/bin/lucid-games
+NoDisplay=true
+OnlyShowIn=X-Cinnamon;

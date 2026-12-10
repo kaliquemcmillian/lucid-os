@@ -6,6 +6,7 @@ sys.path.insert(0, "/usr/lib/lucid")
 import lucidui as ui  # noqa: E402
 from lucidui import Adw, GLib, Gtk  # noqa: E402
 import steamgames  # noqa: E402
+import protonpick  # noqa: E402
 
 CONF = "/etc/lucid/egpu.conf"
 OFF = os.path.join(GLib.get_user_config_dir(), "lucid", "egpu-off")
@@ -79,9 +80,12 @@ class EGPU(Adw.Application):
                 h = ui.hardware()
             h["_igpu"] = igpu_status()
             try:
-                h["_games"] = steamgames.games()
+                h["_games"] = protonpick.summary()
             except Exception:
-                h["_games"] = []
+                try:
+                    h["_games"] = steamgames.games()
+                except Exception:
+                    h["_games"] = []
             return h
         ui.run_bg(probe, self.render)
 
@@ -192,33 +196,71 @@ class EGPU(Adw.Application):
             c.append(row)
         return c
 
-    # ---------- sharper games
+    # ---------- games: Proton + sharper games
     def sharp_card(self, games):
-        c = ui.card(ui.label("Sharper games (AMD FSR)", "lucid-big"))
-        c.append(ui.label("Runs a game at a lower resolution and sharpens it back to full screen, so it plays much smoother — "
-                          "great on built-in graphics. Turn it on for the games you want.", "lucid-sub"))
+        c = ui.card(ui.label("Games", "lucid-big"))
+        c.append(ui.label("Lucid gives every Steam game the Proton version players say works. If a game won't start, "
+                          "Lucid switches it to the next one by itself. Sharper turns on AMD FSR: the game runs at a lower "
+                          "resolution and is sharpened back to full screen, so it plays much smoother.", "lucid-sub"))
         q = sharp_quality()
         dd = Gtk.DropDown.new_from_strings([n for k, n in QUALITY])
         dd.set_selected([k for k, n in QUALITY].index(q) if q in [k for k, n in QUALITY] else 1)
         dd.connect("notify::selected", lambda w, *_: self.set_quality(QUALITY[w.get_selected()][0]))
         row = Gtk.Box(spacing=12); row.append(ui.label("Sharpness", "lucid-big")); row.append(Gtk.Box(hexpand=True)); row.append(dd)
         c.append(row)
-        if steamgames.running():
-            c.append(ui.label("Close Steam to change which games use it (Steam saves over this list while it's open).", "lucid-warn"))
-            c.append(ui.button("Close Steam", cb=lambda: (subprocess.Popen(["steam", "-shutdown"]), GLib.timeout_add_seconds(6, lambda: (self.refresh(), False)[1]))))
+        locked = steamgames.running()
+        if locked:
+            c.append(ui.label("Close Steam to change games (Steam saves over these settings while it's open).", "lucid-warn"))
+            c.append(ui.button("Close Steam", cb=lambda: (subprocess.Popen(["steam", "-shutdown"]), GLib.timeout_add_seconds(8, lambda: (self.refresh(), False)[1]))))
         if not games:
             c.append(ui.label("Install games in Steam and they'll show up here.", "lucid-sub"))
             return c
-        locked = steamgames.running()
-        for g in games:
-            r = Gtk.Box(spacing=12)
-            r.append(ui.label(g["name"], wrap=False))
-            r.append(Gtk.Box(hexpand=True))
+        grid = Gtk.Grid(column_spacing=14, row_spacing=10)
+        grid.attach(ui.label("Game", "lucid-sub"), 0, 0, 1, 1)
+        grid.attach(ui.label("Proton", "lucid-sub"), 1, 0, 1, 1)
+        grid.attach(ui.label("Sharper", "lucid-sub"), 2, 0, 1, 1)
+        for i, g in enumerate(games, 1):
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+            col.append(ui.label(g["name"], "lucid-big", wrap=False))
+            if g.get("why"):
+                col.append(ui.label(g["why"], "lucid-sub"))
+            grid.attach(col, 0, i, 1, 1)
+            if g.get("native"):
+                grid.attach(ui.label("Native Linux", "lucid-sub"), 1, i, 1, 1)
+            elif g.get("choices"):
+                labels = ["Automatic — " + g["tool_name"] if g.get("auto") else "Automatic"] + \
+                         [protonpick.nice(t) for t in g["choices"][1:]]
+                pick = Gtk.DropDown.new_from_strings(labels)
+                if not g.get("auto"):
+                    cur = g.get("tool")
+                    idx = g["choices"].index(cur) if cur in g["choices"] else 0
+                    if idx == 0 and cur:
+                        labels.append(protonpick.nice(cur))
+                        pick = Gtk.DropDown.new_from_strings(labels)
+                        idx = len(labels) - 1
+                    pick.set_selected(idx)
+                pick.set_sensitive(not locked)
+                pick.set_valign(Gtk.Align.CENTER)
+                pick.connect("notify::selected", lambda w, *_, g=g: self.set_proton(g, w.get_selected()))
+                grid.attach(pick, 1, i, 1, 1)
             sw = Gtk.Switch(active=g["sharp"], valign=Gtk.Align.CENTER, sensitive=not locked)
             sw.connect("state-set", lambda w, on, a=g["appid"]: (self.set_sharp(a, on), False)[1])
-            r.append(sw)
-            c.append(r)
+            grid.attach(sw, 2, i, 1, 1)
+        c.append(grid)
+        c.append(ui.label("Player reports from ProtonDB (protondb.com).", "lucid-sub"))
         return c
+
+    def set_proton(self, g, idx):
+        choices = g.get("choices", ["auto"])
+        tool = choices[idx] if idx < len(choices) else g.get("tool")
+        self.box.set_sensitive(False)
+
+        def done(r):
+            self.box.set_sensitive(True)
+            if isinstance(r, Exception):
+                self.toast(str(r))
+            self.refresh()
+        ui.run_bg(lambda: protonpick.set_choice(g["appid"], tool), done)
 
     def set_quality(self, k):
         os.makedirs(os.path.dirname(SHARP_CONF), exist_ok=True)
