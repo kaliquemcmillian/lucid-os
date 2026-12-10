@@ -1,6 +1,17 @@
 {
   "updates": [
     {
+      "id": 21,
+      "date": "Dec 10, 2026",
+      "title": "Mac-style window tiling",
+      "items": [
+        "Drag a window to the left or right edge for half the screen, or to a corner for a quarter.",
+        "Hold Alt while dragging a window to see every spot right away: halves, quarters, top, bottom and Fill.",
+        "Drag a tiled window away and it goes back to its own size.",
+        "Double-click a title bar to fill the screen."
+      ]
+    },
+    {
       "id": 20,
       "date": "Dec 10, 2026",
       "title": "What's New",
@@ -188,74 +199,211 @@
     {
       "group": "Getting around",
       "items": [
-        ["Menu and search", "Press Super, then type what you want.", ""],
-        ["Lucid hotkeys", "The same hotkeys as Windows. Full list in Help.", "help"],
-        ["Snap layouts", "Super+Z or drag a window to the top, then Snap Assist fills the rest.", ""],
-        ["Widgets", "Super+W, or pin them to the desktop.", "lucid-widgets"],
-        ["Windows that fit", "New windows open smaller and always stay on screen.", ""],
-        ["Lucid size and Screen size", "Make everything bigger or fit more on screen.", "lucid-settings --page personalize"]
+        [
+          "Menu and search",
+          "Press Super, then type what you want.",
+          ""
+        ],
+        [
+          "Lucid hotkeys",
+          "The same hotkeys as Windows. Full list in Help.",
+          "help"
+        ],
+        [
+          "Snap layouts",
+          "Super+Z or drag a window to the top, then Snap Assist fills the rest.",
+          ""
+        ],
+        [
+          "Mac-style tiling",
+          "Drag to an edge or corner, or hold Alt while dragging to pick any spot.",
+          ""
+        ],
+        [
+          "Widgets",
+          "Super+W, or pin them to the desktop.",
+          "lucid-widgets"
+        ],
+        [
+          "Windows that fit",
+          "New windows open smaller and always stay on screen.",
+          ""
+        ],
+        [
+          "Lucid size and Screen size",
+          "Make everything bigger or fit more on screen.",
+          "lucid-settings --page personalize"
+        ]
       ]
     },
     {
       "group": "Moving in",
       "items": [
-        ["Lucid Transfer", "Bring your files, Wi-Fi, wallpaper, games and programs from Windows or a Mac.", "lucid-settings --page transfer"]
+        [
+          "Lucid Transfer",
+          "Bring your files, Wi-Fi, wallpaper, games and programs from Windows or a Mac.",
+          "lucid-settings --page transfer"
+        ]
       ]
     },
     {
       "group": "Security and privacy",
       "items": [
-        ["PIN and face sign-in", "For the sign-in screen, lock screen and admin prompts.", "lucid-settings --page signin"],
-        ["Saved passwords, sealed", "Your computer's security chip keeps them safe and unlocks them with your PIN or face.", "lucid-settings --page signin"],
-        ["Firewall and lock screen", "In Privacy & security.", "lucid-settings --page privacy"],
-        ["Restore points", "Roll back if a change ever goes wrong. Made before every update.", "lucid-settings --page privacy"],
-        ["Thunderbolt protection", "New Thunderbolt devices ask first.", "lucid-settings --page thunderbolt"]
+        [
+          "PIN and face sign-in",
+          "For the sign-in screen, lock screen and admin prompts.",
+          "lucid-settings --page signin"
+        ],
+        [
+          "Saved passwords, sealed",
+          "Your computer's security chip keeps them safe and unlocks them with your PIN or face.",
+          "lucid-settings --page signin"
+        ],
+        [
+          "Firewall and lock screen",
+          "In Privacy & security.",
+          "lucid-settings --page privacy"
+        ],
+        [
+          "Restore points",
+          "Roll back if a change ever goes wrong. Made before every update.",
+          "lucid-settings --page privacy"
+        ],
+        [
+          "Thunderbolt protection",
+          "New Thunderbolt devices ask first.",
+          "lucid-settings --page thunderbolt"
+        ]
       ]
     },
     {
       "group": "Apps, Windows and Mac",
       "items": [
-        ["App Store", "Thousands of free apps in one click.", "gnome-software"],
-        ["Windows box", "A full Windows desktop in a Lucid window, or Windows programs in their own windows.", "lucid-windows"],
-        ["Windows programs", "Double-click an .exe. Lucid keeps trying fixes until it runs.", ""],
-        ["Mac box", "macOS in a Lucid window, on Intel Macs only.", ""]
+        [
+          "App Store",
+          "Thousands of free apps in one click.",
+          "gnome-software"
+        ],
+        [
+          "Windows box",
+          "A full Windows desktop in a Lucid window, or Windows programs in their own windows.",
+          "lucid-windows"
+        ],
+        [
+          "Windows programs",
+          "Double-click an .exe. Lucid keeps trying fixes until it runs.",
+          ""
+        ],
+        [
+          "Mac box",
+          "macOS in a Lucid window, on Intel Macs only.",
+          ""
+        ]
       ]
     },
     {
       "group": "Creating",
       "items": [
-        ["DaVinci Resolve", "One-click setup for your graphics card.", "lucid-resolve-setup"],
-        ["Video, photo and design", "Kdenlive, Shotcut, OBS Studio, GIMP, Krita, Inkscape, Blender, darktable and HandBrake are built in.", ""],
-        ["Music and audio", "Ardour, Audacity and low-latency audio, plus Windows plugins (VST) in Linux music apps.", ""],
-        ["Screen capture", "Print Screen for screenshots and recordings.", ""]
+        [
+          "DaVinci Resolve",
+          "One-click setup for your graphics card.",
+          "lucid-resolve-setup"
+        ],
+        [
+          "Video, photo and design",
+          "Kdenlive, Shotcut, OBS Studio, GIMP, Krita, Inkscape, Blender, darktable and HandBrake are built in.",
+          ""
+        ],
+        [
+          "Music and audio",
+          "Ardour, Audacity and low-latency audio, plus Windows plugins (VST) in Linux music apps.",
+          ""
+        ],
+        [
+          "Screen capture",
+          "Print Screen for screenshots and recordings.",
+          ""
+        ]
       ]
     },
     {
       "group": "Gaming",
       "items": [
-        ["Steam with automatic Proton", "Each game gets the version that works best.", "steam"],
-        ["Game Mode", "Steam's controller screen, as an app or at sign-in.", ""],
-        ["Graphics and Sharper games", "Power modes, built-in graphics memory and FSR.", "lucid-settings --page graphics"],
-        ["Game Ready Check", "Checks your computer for gaming.", "lucid-games"]
+        [
+          "Steam with automatic Proton",
+          "Each game gets the version that works best.",
+          "steam"
+        ],
+        [
+          "Game Mode",
+          "Steam's controller screen, as an app or at sign-in.",
+          ""
+        ],
+        [
+          "Graphics and Sharper games",
+          "Power modes, built-in graphics memory and FSR.",
+          "lucid-settings --page graphics"
+        ],
+        [
+          "Game Ready Check",
+          "Checks your computer for gaming.",
+          "lucid-games"
+        ]
       ]
     },
     {
       "group": "Help and care",
       "items": [
-        ["Lucid Update", "One-click updates with a restore point first.", "lucid-settings --page update"],
-        ["Lucid Doctor", "Finds and fixes problems.", "lucid-settings --page help"],
-        ["Lucid Assistant", "Your private AI helper, on your computer. Super+C.", "lucid-assistant"],
-        ["Lucid Task Manager", "Ctrl+Shift+Esc.", "lucid-task-manager"],
-        ["Report a problem", "Opens your email with the details filled in.", "lucid-report-problem"]
+        [
+          "Lucid Update",
+          "One-click updates with a restore point first.",
+          "lucid-settings --page update"
+        ],
+        [
+          "Lucid Doctor",
+          "Finds and fixes problems.",
+          "lucid-settings --page help"
+        ],
+        [
+          "Lucid Assistant",
+          "Your private AI helper, on your computer. Super+C.",
+          "lucid-assistant"
+        ],
+        [
+          "Lucid Task Manager",
+          "Ctrl+Shift+Esc.",
+          "lucid-task-manager"
+        ],
+        [
+          "Report a problem",
+          "Opens your email with the details filled in.",
+          "lucid-report-problem"
+        ]
       ]
     },
     {
       "group": "Your computer",
       "items": [
-        ["Set up for your computer", "Graphics, screens and sound are set up on their own.", ""],
-        ["Display Modes", "Super+P: Duplicate, Extend or one screen.", "lucid-display-modes"],
-        ["USB4 and Thunderbolt", "Fast drives and DisplayPort screens.", "lucid-settings --page thunderbolt"],
-        ["eGPU", "External graphics cards.", "lucid-settings --page graphics"]
+        [
+          "Set up for your computer",
+          "Graphics, screens and sound are set up on their own.",
+          ""
+        ],
+        [
+          "Display Modes",
+          "Super+P: Duplicate, Extend or one screen.",
+          "lucid-display-modes"
+        ],
+        [
+          "USB4 and Thunderbolt",
+          "Fast drives and DisplayPort screens.",
+          "lucid-settings --page thunderbolt"
+        ],
+        [
+          "eGPU",
+          "External graphics cards.",
+          "lucid-settings --page graphics"
+        ]
       ]
     }
   ]

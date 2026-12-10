@@ -3,6 +3,10 @@
 //  * Windows always stay fully on screen, also when the screen or Size changes.
 //  * Snap layouts like Windows 11: Super+Z, or drag a window to the top of the screen, shows the layouts.
 //    Pick a spot and the window snaps there; then Snap Assist offers your other windows for the empty spots.
+//  * Mac-style edge tiling: drag a window to the left or right edge for half the screen, to a corner for a quarter
+//    (Lucid's built-in edge tiling). Hold Alt (Mac's Option) while dragging to see every tile spot right away:
+//    halves, quarters, top and bottom, and Fill. Drag a tiled window away and it goes back to its own size.
+//    Double-click a title bar to fill the screen.
 const Main = imports.ui.main;
 const Meta = imports.gi.Meta;
 const GLib = imports.gi.GLib;
@@ -97,12 +101,102 @@ function zoneRect(a, z) {
     return [a.x + Math.round(z[0] * a.width), a.y + Math.round(z[1] * a.height), Math.round(z[2] * a.width), Math.round(z[3] * a.height)];
 }
 
+// Remember each window's own size before it's tiled, so dragging it away brings that size back (like a Mac).
+let ownSize = new Map();   // window id -> {own: [x,y,w,h], tiled: [x,y,w,h]}
+
+function wid(w) { return w.get_stable_sequence(); }
+
 function snapTo(w, r) {
     if (!w) return;
+    let cur = w.get_frame_rect(), prev = ownSize.get(wid(w));
+    let own = [cur.x, cur.y, cur.width, cur.height];
+    if (prev && (sameRect(cur, prev.tiled) || w.get_maximized())) own = prev.own;   // already tiled: keep its own size
+    ownSize.set(wid(w), {own: own, tiled: r});
     if (w.get_maximized()) w.unmaximize(Meta.MaximizeFlags.BOTH);
     if (w.is_fullscreen()) w.unmake_fullscreen();
     w.move_resize_frame(true, r[0], r[1], r[2], r[3]);
     w.activate(global.get_current_time());
+}
+
+function sameRect(a, r) {
+    return r && Math.abs(a.x - r[0]) < 8 && Math.abs(a.y - r[1]) < 8 && Math.abs(a.width - r[2]) < 8 && Math.abs(a.height - r[3]) < 8;
+}
+
+// ------------------------------------------------------------------ Mac-style tile spots (hold Alt while dragging)
+// 3 x 3: top-left quarter, top half, top-right quarter / left half, Fill, right half / bottom quarters and half.
+const SPOTS = [
+    [[0, 0, .5, .5], "Top left"], [[0, 0, 1, .5], "Top"], [[.5, 0, .5, .5], "Top right"],
+    [[0, 0, .5, 1], "Left"], [[0, 0, 1, 1], "Fill"], [[.5, 0, .5, 1], "Right"],
+    [[0, .5, .5, .5], "Bottom left"], [[0, .5, 1, .5], "Bottom"], [[.5, .5, .5, .5], "Bottom right"],
+];
+const SW = 96, SH = 64;
+let grid = null;
+
+class TileGrid {
+    constructor(win) {
+        this.win = win; this.hot = null;
+        this.mon = win.get_monitor();
+        this.wa = global.workspace_manager.get_active_workspace().get_work_area_for_monitor(this.mon);
+        this.acc = accent();
+        // where the window will go
+        this.preview = new St.Widget({style: "border-radius: 12px; border: 2px solid " + this.acc + "; background-color: rgba(255,255,255,0.06);", visible: false});
+        Main.layoutManager.addChrome(this.preview, {affectsStruts: false});
+        this.actor = new St.Widget({layout_manager: new Clutter.GridLayout(), reactive: false,
+            style: "background-color: rgba(18,16,34,0.94); border: 1px solid rgba(255,255,255,0.10); border-radius: 16px; padding: 12px;"});
+        let gl = this.actor.layout_manager;
+        gl.set_row_spacing(10); gl.set_column_spacing(10);
+        this.spots = [];
+        SPOTS.forEach((sp, i) => {
+            let box = new St.BoxLayout({vertical: true, style: "spacing: 4px;"});
+            let tile = new St.Widget({layout_manager: new Clutter.FixedLayout(), width: SW, height: SH,
+                style: "border-radius: 8px; background-color: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);"});
+            let z = sp[0];
+            let fillPart = new St.Widget({x: Math.round(z[0] * SW) + 3, y: Math.round(z[1] * SH) + 3,
+                                          width: Math.round(z[2] * SW) - 6, height: Math.round(z[3] * SH) - 6});
+            tile.add_child(fillPart);
+            let label = new St.Label({text: sp[1], style: "font-size: 8.5pt; color: rgba(236,234,246,0.75); text-align: center;"});
+            box.add_child(tile); box.add_child(label);
+            gl.attach(box, i % 3, Math.floor(i / 3), 1, 1);
+            this.spots.push([tile, fillPart, i]);
+            this.paint(fillPart, false);
+        });
+        Main.layoutManager.addChrome(this.actor, {affectsStruts: false});
+        let m = Main.layoutManager.monitors[this.mon];
+        let [, natW] = this.actor.get_preferred_width(-1), [, natH] = this.actor.get_preferred_height(-1);
+        this.actor.set_position(m.x + Math.round((m.width - natW) / 2), m.y + Math.round((m.height - natH) / 2));
+        this.actor.set_opacity(0);
+        this.actor.ease({opacity: 255, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+    }
+    paint(part, on) {
+        part.set_style("border-radius: 5px; background-color: " + (on ? this.acc : "rgba(255,255,255,0.22)") + ";");
+    }
+    track(x, y) {
+        let hit = null;
+        for (let sp of this.spots) {
+            let [bx, by] = sp[0].get_transformed_position(), [bw, bh] = sp[0].get_transformed_size();
+            if (x >= bx - 4 && x <= bx + bw + 4 && y >= by - 4 && y <= by + bh + 22) { hit = sp; break; }
+        }
+        if (hit === this.hot) return;
+        if (this.hot) this.paint(this.hot[1], false);
+        this.hot = hit;
+        if (hit) {
+            this.paint(hit[1], true);
+            let r = zoneRect(this.wa, SPOTS[hit[2]][0]);
+            this.preview.set_position(r[0] + 6, r[1] + 6);
+            this.preview.set_size(r[2] - 12, r[3] - 12);
+            this.preview.show();
+        } else {
+            this.preview.hide();
+        }
+    }
+    target() { return this.hot ? zoneRect(this.wa, SPOTS[this.hot[2]][0]) : null; }
+    close() {
+        if (this.closed) return;
+        this.closed = true;
+        Main.layoutManager.removeChrome(this.actor); this.actor.destroy();
+        Main.layoutManager.removeChrome(this.preview); this.preview.destroy();
+        if (grid === this) grid = null;
+    }
 }
 
 class Picker {
@@ -289,9 +383,25 @@ function onGrabBegin(...args) {
     if (op !== Meta.GrabOp.MOVING && op !== Meta.GrabOp.KEYBOARD_MOVING) return;
     if (!win || win.get_window_type() !== Meta.WindowType.NORMAL) return;
     stopPoll();
+    // Dragging a tiled window away: it goes back to its own size, staying under the pointer (like a Mac).
+    let saved = ownSize.get(wid(win));
+    if (saved && op === Meta.GrabOp.MOVING && sameRect(win.get_frame_rect(), saved.tiled)) {
+        let [px, py] = global.get_pointer(), r = win.get_frame_rect();
+        let ow = saved.own[2], oh = saved.own[3];
+        let rel = Math.min(Math.max((px - r.x) / Math.max(r.width, 1), 0.1), 0.9);
+        win.move_resize_frame(true, Math.round(px - ow * rel), r.y, ow, oh);
+        ownSize.delete(wid(win));
+    }
     dragPoll = Mainloop.timeout_add(40, () => {
-        let [x, y] = global.get_pointer();
+        let [x, y, mods] = global.get_pointer();
         let m = Main.layoutManager.monitors[win.get_monitor()] || Main.layoutManager.primaryMonitor;
+        let alt = (mods & Clutter.ModifierType.MOD1_MASK) !== 0;
+        // Hold Alt: every tile spot, right away
+        if (alt && !grid && !picker) grid = new TileGrid(win);
+        if (grid) {
+            if (!alt) grid.close();
+            else { grid.track(x, y); return true; }
+        }
         if (!picker && y <= m.y + 6) picker = new Picker(win, true);
         if (picker && picker.drag) {
             if (picker.near(x, y)) picker.track(x, y);
@@ -304,6 +414,12 @@ function onGrabBegin(...args) {
 function onGrabEnd(...args) {
     if (!dragPoll) return;
     stopPoll();
+    if (grid) {
+        let r = grid.target(), w = grid.win;
+        grid.close();
+        if (r) Mainloop.timeout_add(60, () => { snapTo(w, r); return false; });
+        return;
+    }
     if (picker && picker.drag) {
         let hot = picker.hot, w = picker.win, wa = picker.wa;
         picker.close();
@@ -344,4 +460,5 @@ function disable() {
     stopPoll();
     if (picker) picker.close();
     if (assist) assist.close();
+    if (grid) grid.close();
 }

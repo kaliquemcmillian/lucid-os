@@ -55,6 +55,10 @@ font-name='Inter 9'
 [org.cinnamon.desktop.wm.preferences]
 theme='${GTK}'
 titlebar-font='Inter Bold 9'
+action-double-click-titlebar='toggle-maximize'
+
+[org.cinnamon.muffin]
+edge-tiling=true
 
 [org.cinnamon.theme]
 name='Lucid'
