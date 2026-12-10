@@ -1,0 +1,182 @@
+#!/usr/bin/python3
+"""Update Lucid — installs the newest Lucid OS parts on an installed computer.
+
+  lucid-update check      prints JSON: current build, newest build, whether an update is ready
+  lucid-update apply      (admin) download, check, make a restore point, install, refresh
+"""
+import hashlib, json, os, shutil, subprocess, sys, tarfile, tempfile, time, urllib.request
+
+BASE = os.environ.get("LUCID_UPDATE_BASE", "https://github.com/kaliquemcmillian/lucid-os/releases/latest/download/")
+BUILD = "/etc/lucid/build"
+LIST = "/var/lib/lucid/overlay.list"
+LOG = "/var/log/lucid-update.log"
+# Old Lucid files are only ever removed from these places (never anything else on the computer).
+OWNED = ("/usr/local/bin/lucid-", "/usr/local/sbin/lucid-", "/usr/lib/lucid/", "/usr/share/lucid/",
+         "/usr/share/cinnamon/desklets/lucid-", "/usr/share/sounds/lucid-", "/usr/share/applications/lucid-",
+         "/etc/xdg/autostart/lucid-", "/etc/systemd/system/lucid-")
+# Files the person or the installer may have changed — never overwritten by an update.
+KEEP = ("/etc/netplan/", "/etc/lucid/egpu.conf", "/etc/lucid/igpu.conf", "/etc/lucid/power.conf")
+
+
+def say(msg, **kw):
+    print(json.dumps(dict({"msg": msg}, **kw)), flush=True)
+    try:
+        with open(LOG, "a") as f:
+            f.write("%s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), msg))
+    except OSError:
+        pass
+
+
+def fetch(url, timeout=30):
+    req = urllib.request.Request(url, headers={"User-Agent": "Lucid-Update"})
+    return urllib.request.urlopen(req, timeout=timeout)
+
+
+def current():
+    d = {"version": "1.0", "build": "0", "commit": ""}
+    try:
+        for line in open(BUILD):
+            if "=" in line:
+                k, v = line.strip().split("=", 1)
+                d[k] = v
+    except FileNotFoundError:
+        pass
+    return d
+
+
+def newest():
+    with fetch(BASE + "lucid-update.json") as r:
+        return json.loads(r.read().decode())
+
+
+def check():
+    cur = current()
+    try:
+        new = newest()
+    except Exception as e:
+        print(json.dumps({"ok": False, "error": "Couldn't reach the update server. Check your internet and try again.",
+                          "detail": str(e), "current": cur}))
+        return 1
+    ready = str(new.get("build", "0")) > str(cur.get("build", "0"))
+    print(json.dumps({"ok": True, "current": cur, "newest": {k: new.get(k) for k in ("build", "version")},
+                      "ready": ready, "notes": new.get("notes", "")}))
+    return 0
+
+
+def owned(path):
+    return path.startswith(OWNED)
+
+
+def apply():
+    if os.geteuid() != 0:
+        print("Needs admin rights.", file=sys.stderr)
+        return 1
+    if "boot=casper" in open("/proc/cmdline").read():
+        say("Updates are for installed computers, not the USB live session.", error=True)
+        return 1
+    cur = current()
+    say("Checking for the newest Lucid…", step=1)
+    try:
+        new = newest()
+    except Exception:
+        say("Couldn't reach the update server. Check your internet and try again.", error=True)
+        return 1
+    if str(new.get("build", "0")) <= str(cur.get("build", "0")):
+        say("Lucid is already up to date.", done=True)
+        return 0
+
+    work = tempfile.mkdtemp(prefix="lucid-update-")
+    try:
+        say("Downloading the update…", step=2)
+        tgz = os.path.join(work, "u.tar.gz")
+        h = hashlib.sha256()
+        with fetch(BASE + new.get("file", "lucid-update.tar.gz"), timeout=60) as r, open(tgz, "wb") as f:
+            while True:
+                b = r.read(1 << 20)
+                if not b:
+                    break
+                f.write(b)
+                h.update(b)
+        if h.hexdigest() != new.get("sha256"):
+            say("The download didn't come through right, so nothing was changed. Try again in a few minutes.", error=True)
+            return 1
+        with tarfile.open(tgz) as t:
+            t.extractall(work, filter="data")
+        src = os.path.join(work, "overlay")
+        if not os.path.isdir(src):
+            say("The update package looks wrong, so nothing was changed.", error=True)
+            return 1
+
+        say("Making a restore point first, so you can roll back…", step=3)
+        subprocess.run(["/usr/local/sbin/lucid-restore-point", "create", "Before Lucid update %s" % new["build"], "force"],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1800)
+
+        say("Installing apps Lucid needs…", step=4)
+        pk = os.path.join(work, "packages.txt")
+        if os.path.exists(pk):
+            want = []
+            for line in open(pk):
+                line = line.split("#", 1)[0].strip()
+                want += line.split()
+            have = set(subprocess.run(["dpkg-query", "-W", "-f", "${Package}\n"], capture_output=True, text=True).stdout.split())
+            missing = [p for p in want if p not in have and ":" not in p]
+            if missing:
+                env = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
+                subprocess.run(["apt-get", "-o", "DPkg::Lock::Timeout=300", "update", "-q"], env=env,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                # one at a time, so a package that's gone from Ubuntu doesn't block the rest
+                for p in missing:
+                    subprocess.run(["apt-get", "-o", "DPkg::Lock::Timeout=300", "install", "-y", "-q", p], env=env,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+        say("Installing the new Lucid parts…", step=5)
+        new_list = []
+        for root, dirs, files in os.walk(src):
+            for name in files + [d for d in dirs if os.path.islink(os.path.join(root, d))]:
+                s = os.path.join(root, name)
+                rel = "/" + os.path.relpath(s, src)
+                new_list.append(rel)
+                if rel.startswith(KEEP) and os.path.exists(rel):
+                    continue
+                os.makedirs(os.path.dirname(rel), exist_ok=True)
+                tmp = rel + ".lucid-new"
+                if os.path.islink(s):
+                    if os.path.lexists(tmp):
+                        os.unlink(tmp)
+                    os.symlink(os.readlink(s), tmp)
+                else:
+                    shutil.copy2(s, tmp)
+                if os.path.isdir(rel) and not os.path.islink(rel):
+                    shutil.rmtree(rel)
+                os.replace(tmp, rel)
+        # remove Lucid files that the new version no longer has
+        try:
+            old = [l.strip() for l in open(LIST) if l.strip()]
+        except FileNotFoundError:
+            old = []
+        gone = set(old) - set(new_list)
+        for p in gone:
+            if owned(p) and os.path.lexists(p) and not os.path.isdir(p):
+                os.unlink(p)
+        os.makedirs(os.path.dirname(LIST), exist_ok=True)
+        with open(LIST, "w") as f:
+            f.write("\n".join(sorted(new_list)) + "\n")
+
+        say("Finishing up…", step=6)
+        subprocess.run(["bash", "/usr/local/sbin/lucid-refresh"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for cmd in (["systemctl", "daemon-reload"], ["udevadm", "control", "--reload"],
+                    ["/usr/local/sbin/lucid-hardware-setup", "boot"], ["update-grub"]):
+            subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        shutil.copyfile(os.path.join(work, "build"), BUILD)
+        say("Lucid is up to date. Restart to finish.", done=True, restart=True, build=new["build"])
+        return 0
+    except Exception as e:
+        say("The update stopped: %s. Your computer is fine; you can roll back with a restore point if anything looks wrong." % e, error=True)
+        return 1
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "check"
+    sys.exit(apply() if cmd == "apply" else check())

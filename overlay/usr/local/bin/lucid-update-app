@@ -1,0 +1,140 @@
+#!/usr/bin/python3
+"""Update Lucid — one click to get the newest Lucid OS parts."""
+import json, subprocess, sys, time
+
+sys.path.insert(0, "/usr/lib/lucid")
+import lucidui as ui  # noqa: E402
+from lucidui import Adw, GLib, Gtk  # noqa: E402
+
+STEPS = 6
+
+
+def nice(build):
+    try:
+        return time.strftime("%B %-d, %Y", time.strptime(str(build)[:8], "%Y%m%d"))
+    except Exception:
+        return "an earlier version"
+
+
+class App(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="os.lucid.Update")
+
+    def do_activate(self):
+        if getattr(self, "win", None):
+            self.win.present()
+            return
+        ui.setup_style()
+        self.win, tv, hb = ui.window(self, "Update Lucid", 640, 520)
+        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(self.box, "set_margin_" + m)(28)
+        tv.set_content(self.box)
+        self.win.present()
+        self.check()
+
+    def clear(self):
+        while self.box.get_first_child():
+            self.box.remove(self.box.get_first_child())
+
+    def busy(self, text):
+        self.clear()
+        self.box.append(ui.label("Update Lucid", "lucid-title"))
+        sp = Gtk.Spinner(spinning=True, halign=Gtk.Align.START)
+        sp.set_size_request(28, 28)
+        row = Gtk.Box(spacing=12); row.append(sp); self.status = ui.label(text, "lucid-big"); row.append(self.status)
+        self.box.append(row)
+
+    def check(self):
+        self.busy("Checking for updates…")
+
+        def work():
+            r = subprocess.run(["/usr/local/sbin/lucid-update", "check"], capture_output=True, text=True, timeout=60)
+            return json.loads(r.stdout)
+        ui.run_bg(work, self.show)
+
+    def show(self, d):
+        self.clear()
+        self.box.append(ui.label("Update Lucid", "lucid-title"))
+        if isinstance(d, Exception) or not d.get("ok"):
+            self.box.append(ui.card(ui.label("Couldn't check right now", "lucid-big"),
+                                    ui.label(d.get("error") if isinstance(d, dict) else "Check your internet and try again.", "lucid-sub")))
+            self.box.append(ui.button("Try again", True, self.check))
+            return
+        cur = d["current"]
+        self.box.append(ui.label("You have Lucid %s from %s." % (cur.get("version", "1.0"), nice(cur.get("build"))), "lucid-sub"))
+        if not d.get("ready"):
+            self.box.append(ui.card(ui.label("●  Lucid is up to date", "lucid-big lucid-ok"),
+                                    ui.label("Apps and system updates come through the App Store.", "lucid-sub")))
+            row = Gtk.Box(spacing=10)
+            row.append(ui.button("Check again", cb=self.check))
+            row.append(ui.button("Open App Store updates", cb=lambda: subprocess.Popen(["gnome-software", "--mode=updates"])))
+            self.box.append(row)
+            return
+        new = d["newest"]
+        c = ui.card(ui.label("A new Lucid is ready", "lucid-big lucid-accent"),
+                    ui.label("From %s. A restore point is made first, so you can always roll back. "
+                             "It takes a few minutes; keep the computer plugged in." % nice(new.get("build")), "lucid-sub"))
+        notes = (d.get("notes") or "").strip()
+        if notes:
+            exp = Gtk.Expander(label="What's in Lucid")
+            sc = Gtk.ScrolledWindow(min_content_height=160, hscrollbar_policy=Gtk.PolicyType.NEVER)
+            sc.set_child(ui.label(notes, "lucid-sub"))
+            exp.set_child(sc)
+            c.append(exp)
+        self.box.append(c)
+        b = ui.button("Update now", True, self.apply)
+        b.set_halign(Gtk.Align.START)
+        self.box.append(b)
+
+    def apply(self):
+        self.busy("Starting…")
+        self.bar = Gtk.ProgressBar(fraction=0.02)
+        self.box.append(self.bar)
+        self.result = {}
+        try:
+            p = subprocess.Popen(["pkexec", "/usr/local/sbin/lucid-update", "apply"], stdout=subprocess.PIPE, text=True)
+        except OSError as e:
+            self.finish({"error": True, "msg": str(e)})
+            return
+        ch = GLib.IOChannel.unix_new(p.stdout.fileno())
+
+        def on_line(src, cond):
+            line = p.stdout.readline()
+            if not line:
+                p.wait()
+                if not self.result:
+                    self.result = {"error": True, "msg": "The update was cancelled." if p.returncode in (126, 127) else "The update stopped."}
+                self.finish(self.result)
+                return False
+            try:
+                m = json.loads(line)
+            except ValueError:
+                return True
+            self.status.set_text(m.get("msg", ""))
+            if m.get("step"):
+                self.bar.set_fraction(m["step"] / STEPS)
+            if m.get("done") or m.get("error"):
+                self.result = m
+            return True
+        GLib.io_add_watch(ch, GLib.PRIORITY_DEFAULT, GLib.IOCondition.IN | GLib.IOCondition.HUP, on_line)
+
+    def finish(self, m):
+        self.clear()
+        self.box.append(ui.label("Update Lucid", "lucid-title"))
+        if m.get("error"):
+            self.box.append(ui.card(ui.label("The update didn't finish", "lucid-big lucid-warn"), ui.label(m.get("msg", ""), "lucid-sub")))
+            self.box.append(ui.button("Try again", True, self.check))
+            return
+        # refresh the person's own style files with the new version
+        subprocess.Popen(["/usr/local/bin/lucid-look", "apply"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.box.append(ui.card(ui.label("●  " + m.get("msg", "Done."), "lucid-big lucid-ok")))
+        if m.get("restart"):
+            row = Gtk.Box(spacing=10)
+            row.append(ui.button("Restart now", True, lambda: subprocess.Popen(["systemctl", "reboot"])))
+            row.append(ui.button("Later", cb=lambda: self.win.close()))
+            self.box.append(row)
+
+
+if __name__ == "__main__":
+    App().run([sys.argv[0]])

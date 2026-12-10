@@ -27,3 +27,7 @@ The SHA-256 of the joined ISO is in `Lucid-OS-amd64.iso.sha256`.
 - Change the color inside any style (10 presets or any custom color); each style remembers its own color; Reset brings back the original.
 - 12 matching sound sets. Play the one that matches your style, any other set, your own sound files, or turn single sounds off.
 - Pick it all from the Welcome screen or the Your Look app in the menu. Changes apply right away.
+
+## Update Lucid
+- One click gets the newest Lucid features and fixes; a restore point is made first.
+- Lucid tells you when a new one is ready (checks after you log in, then once a day).

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Update Lucid
+Comment=Get the newest Lucid OS features and fixes in one click
+Exec=lucid-update-app
+Icon=lucid-update
+Terminal=false
+Categories=System;Settings;
+Keywords=update;upgrade;lucid;version;new;

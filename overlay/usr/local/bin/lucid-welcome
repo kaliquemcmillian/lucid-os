@@ -14,8 +14,8 @@ SUPPORT = "support@kaliquemcmillianproductions.com"
 FIRST_STEPS = [
     ("org.gnome.Software", "App Store", "Thousands of free apps, one click to install: Discord, Spotify, OBS, Zoom, games and more.",
      "Open App Store", ["gnome-software"]),
-    ("software-update-available", "Install updates", "Get the latest fixes and security updates. A restore point is made first, automatically.",
-     "Check for updates", ["gnome-software", "--mode=updates"]),
+    ("lucid-update", "Update Lucid", "Get new Lucid features and fixes in one click. A restore point is made first, automatically. "
+     "Lucid tells you when a new one is ready.", "Check for updates", ["lucid-update-app"]),
     ("lucid-egpu", "Graphics Center", "Lucid already set up your graphics. Pick a power mode, make games smoother with Sharper games, and manage an eGPU.",
      "Open Graphics Center", ["lucid-egpu"]),
     ("timeshift", "Restore points", "Turned on for you. If an update or change ever goes wrong, roll your system back.",

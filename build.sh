@@ -50,6 +50,11 @@ fi
 # 3. Lucid OS files + branding
 step "Lucid OS branding and tools"
 cp -a "$HERE/overlay/." "$CH/"
+# Build stamp: Update Lucid compares this with the newest release.
+BUILD="${LUCID_BUILD:-$(date -u +%Y%m%d%H%M)}"
+mkdir -p "$CH/etc/lucid" "$CH/var/lib/lucid"
+printf 'version=%s\nbuild=%s\ncommit=%s\n' "$VERSION" "$BUILD" "$(git -C "$HERE" rev-parse --short HEAD 2>/dev/null || echo unknown)" > "$CH/etc/lucid/build"
+( cd "$HERE/overlay" && find . -type f -o -type l | sed 's#^\.##' | sort ) > "$CH/var/lib/lucid/overlay.list"
 cp "$HERE/config/packages.txt" "$CH/tmp/packages.txt"
 cp "$HERE/scripts/chroot-branding.sh" "$CH/tmp/"
 chroot "$CH" env LUCID_VERSION="$VERSION" bash /tmp/chroot-branding.sh

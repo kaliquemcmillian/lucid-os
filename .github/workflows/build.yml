@@ -31,8 +31,28 @@ jobs:
           # Ubuntu 24.04's debootstrap doesn't know 26.04 yet; it uses the same recipe.
           [ -e /usr/share/debootstrap/scripts/resolute ] || sudo ln -s gutsy /usr/share/debootstrap/scripts/resolute
 
+      - name: Build stamp
+        run: echo "LUCID_BUILD=$(date -u +%Y%m%d%H%M)" >> "$GITHUB_ENV"
+
       - name: Build the ISO
-        run: sudo LUCID_VERSION="${{ inputs.version }}" WORK=/lucid OUT=/lucid/out ./build.sh
+        run: sudo LUCID_VERSION="${{ inputs.version }}" LUCID_BUILD="$LUCID_BUILD" WORK=/lucid OUT=/lucid/out ./build.sh
+
+      - name: Update package (for Update Lucid on installed computers)
+        run: |
+          mkdir -p /tmp/upd && cd /tmp/upd
+          cp -a "$GITHUB_WORKSPACE/overlay" overlay
+          cp "$GITHUB_WORKSPACE/config/packages.txt" packages.txt
+          printf 'version=%s\nbuild=%s\ncommit=%s\n' "${{ inputs.version }}" "$LUCID_BUILD" "${GITHUB_SHA::7}" > build
+          tar -czf lucid-update.tar.gz overlay packages.txt build
+          SUM=$(sha256sum lucid-update.tar.gz | awk '{print $1}')
+          python3 - "$LUCID_BUILD" "$SUM" "${{ inputs.version }}" > lucid-update.json <<'PY'
+          import json, sys, re
+          notes = open("${{ github.workspace }}/RELEASE.md").read()
+          print(json.dumps({"build": sys.argv[1], "sha256": sys.argv[2], "version": sys.argv[3],
+                            "file": "lucid-update.tar.gz", "notes": notes[-4000:]}, indent=2))
+          PY
+          sudo cp lucid-update.tar.gz lucid-update.json /lucid/out/
+          cat lucid-update.json | head -5
 
       - name: Split for download (GitHub allows 2 GB per file)
         run: |
@@ -52,4 +72,5 @@ jobs:
           gh release delete "v${{ inputs.version }}" --yes --cleanup-tag -R "$GITHUB_REPOSITORY" 2>/dev/null || true
           gh release create "v${{ inputs.version }}" -R "$GITHUB_REPOSITORY" \
             --title "Lucid OS ${{ inputs.version }}" --notes-file "$GITHUB_WORKSPACE/RELEASE.md" --latest \
-            Lucid-OS-amd64.manifest Lucid-OS-amd64.iso.sha256 Lucid-OS-amd64.iso.part*
+            Lucid-OS-amd64.manifest Lucid-OS-amd64.iso.sha256 Lucid-OS-amd64.iso.part* \
+            lucid-update.json lucid-update.tar.gz

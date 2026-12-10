@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid update check
+Exec=/usr/local/bin/lucid-update-notify
+NoDisplay=true
+OnlyShowIn=X-Cinnamon;
