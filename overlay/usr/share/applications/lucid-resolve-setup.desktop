@@ -3,6 +3,6 @@ Type=Application
 Name=DaVinci Resolve Setup
 Comment=Download and install DaVinci Resolve, set up for your graphics
 Exec=/usr/local/bin/lucid-resolve-setup
-Icon=lucid-os
+Icon=lucid-resolve
 Terminal=false
 Categories=AudioVideo;Video;

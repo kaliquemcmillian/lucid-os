@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Welcome
+Exec=/usr/local/bin/lucid-welcome --autostart
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=6

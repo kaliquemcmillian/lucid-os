@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Lucid OS
+Comment=First steps, your apps and help
+Exec=/usr/local/bin/lucid-welcome
+Icon=lucid-os
+Terminal=false
+Categories=System;
+Keywords=welcome;start;help;first steps;app store;

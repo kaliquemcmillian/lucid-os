@@ -133,7 +133,7 @@ color-scheme='prefer-dark'
 monospace-font-name='Fira Code 10'
 
 [org.cinnamon]
-favorite-apps=['${BROWSER}', 'nemo.desktop', 'org.kde.kdenlive.desktop', 'steam.desktop', 'lucid-resolve-setup.desktop', 'org.gnome.Terminal.desktop']
+favorite-apps=['${BROWSER}', 'org.gnome.Software.desktop', 'nemo.desktop', 'org.kde.kdenlive.desktop', 'steam.desktop', 'lucid-resolve-setup.desktop', 'org.gnome.Terminal.desktop']
 EOF
 glib-compile-schemas /usr/share/glib-2.0/schemas
 

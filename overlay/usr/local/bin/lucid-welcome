@@ -1,0 +1,220 @@
+#!/usr/bin/python3
+"""Lucid Welcome — opens after install so new users know where everything is."""
+import os, subprocess, sys
+
+sys.path.insert(0, "/usr/lib/lucid")
+import lucidui as ui  # noqa: E402
+from lucidui import Adw, GLib, Gtk  # noqa: E402
+
+APP = "welcome"
+DEFAULTS = {"show_at_startup": True}
+SUPPORT = "support@kaliquemcmillianproductions.com"
+
+FIRST_STEPS = [
+    ("org.gnome.Software", "App Store", "Thousands of free apps, one click to install: Discord, Spotify, OBS, Zoom, games and more.",
+     "Open App Store", ["gnome-software"]),
+    ("software-update-available", "Install updates", "Get the latest fixes and security updates. A restore point is made first, automatically.",
+     "Check for updates", ["gnome-software", "--mode=updates"]),
+    ("lucid-egpu", "Graphics and eGPU", "Lucid already set up your graphics. See what it found, and how your eGPU is used.",
+     "Open eGPU Center", ["lucid-egpu"]),
+    ("timeshift", "Restore points", "Turned on for you. If an update or change ever goes wrong, roll your system back.",
+     "Open restore points", ["timeshift-launcher"]),
+    ("lucid-display", "Screens", "Every screen is already at its fastest refresh rate. Press Super+P to switch between Duplicate, Extend and Omni.",
+     "Open Display Modes", ["lucid-display-modes"]),
+]
+APPS = [
+    ("steam", "Steam", "Your games library, ready to sign in.", "Open Steam", ["steam"]),
+    ("lucid-resolve", "DaVinci Resolve", "One click to set it up for your graphics card.", "Set up Resolve", ["lucid-resolve-setup"]),
+    ("lucid-windows", "Windows", "Run a full Windows desktop, or Windows programs in their own windows.", "Open Windows", ["lucid-windows"]),
+    ("lucid-assistant", "Lucid Assistant", "Your private AI helper. Ask it anything about your computer. Super+A", "Open Assistant", ["lucid-assistant"]),
+    ("lucid-doctor", "Lucid Doctor", "Finds and fixes problems in one click.", "Open Doctor", ["lucid-doctor-app"]),
+]
+SHORTCUTS = [
+    ("Super", "Open the menu"),
+    ("Super + A", "Lucid Assistant"),
+    ("Super + P", "Display Modes"),
+    ("Super + ← / →", "Snap a window to half the screen"),
+    ("Super + ↑", "Maximize a window"),
+    ("Ctrl + Alt + T", "Terminal"),
+    ("Double-click a .exe", "Run a Windows program"),
+]
+
+
+def live_session():
+    try:
+        return "boot=casper" in open("/proc/cmdline").read()
+    except OSError:
+        return False
+
+
+def gset(schema, key, value):
+    subprocess.run(["gsettings", "set", schema, key, value], capture_output=True)
+
+
+def gget(schema, key):
+    return subprocess.run(["gsettings", "get", schema, key], capture_output=True, text=True).stdout.strip().strip("'")
+
+
+def set_look(dark):
+    gtk = "Yaru-purple-dark" if dark else "Yaru-purple"
+    for schema in ("org.cinnamon.desktop.interface", "org.gnome.desktop.interface"):
+        gset(schema, "gtk-theme", gtk)
+        gset(schema, "icon-theme", gtk)
+    gset("org.cinnamon.desktop.wm.preferences", "theme", gtk)
+    gset("org.gnome.desktop.interface", "color-scheme", "prefer-dark" if dark else "default")
+
+
+def launch(cmd):
+    try:
+        subprocess.Popen(cmd, start_new_session=True)
+    except OSError:
+        pass
+
+
+class Welcome(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="os.lucid.Welcome")
+        self.settings = ui.load_settings(APP, DEFAULTS)
+
+    def do_activate(self):
+        ui.setup_style()
+        self.win, tv, hb = ui.window(self, "Welcome to Lucid OS", 900, 640)
+        body = Gtk.Box()
+        tv.set_content(body)
+
+        # sidebar
+        side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        side.set_size_request(210, -1)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(side, "set_margin_" + m)(16)
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, hexpand=True)
+        pages = [("welcome", "Welcome", self.page_welcome()), ("steps", "First Steps", self.page_cards(FIRST_STEPS, "First steps")),
+                 ("apps", "Your Apps", self.page_cards(APPS, "Ready to go")), ("help", "Help", self.page_help())]
+        self.navs = {}
+        for key, title, page in pages:
+            self.stack.add_named(page, key)
+            b = Gtk.ToggleButton(label=title)
+            b.add_css_class("flat")
+            b.set_halign(Gtk.Align.FILL)
+            b.connect("toggled", lambda w, k=key: w.get_active() and self.go(k))
+            side.append(b)
+            self.navs[key] = b
+        spacer = Gtk.Box(vexpand=True)
+        side.append(spacer)
+        chk = Gtk.CheckButton(label="Show this at startup", active=self.settings["show_at_startup"])
+        chk.connect("toggled", self.toggle_startup)
+        side.append(chk)
+        body.append(side)
+        body.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
+        body.append(self.stack)
+        self.navs["welcome"].set_active(True)
+        self.win.present()
+
+    def go(self, key):
+        for k, b in self.navs.items():
+            if k != key and b.get_active():
+                b.set_active(False)
+        self.stack.set_visible_child_name(key)
+
+    def scroller(self, child):
+        sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(child, "set_margin_" + m)(28)
+        sc.set_child(child)
+        return sc
+
+    def page_welcome(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18, valign=Gtk.Align.CENTER)
+        pic = Gtk.Picture.new_for_filename("/usr/share/lucid/lockup.png")
+        pic.set_can_shrink(True)
+        pic.set_size_request(-1, 110)
+        box.append(pic)
+        box.append(ui.label("Welcome to Lucid OS", "lucid-title", xalign=0.5))
+        box.append(ui.label("Lucid checked your computer and set itself up to fit it: graphics, screens, sound and restore points "
+                            "are ready. Start with the App Store to add the apps you use every day.", "lucid-sub", xalign=0.5))
+        row = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER)
+        row.append(ui.button("Open App Store", True, lambda: launch(["gnome-software"])))
+        row.append(ui.button("First steps", cb=lambda: self.navs["steps"].set_active(True)))
+        box.append(row)
+        h = ui.hardware()
+        gpu = next((g["name"] for g in h.get("gpus", []) if g.get("external")), None) or \
+            next((g["name"] for g in h.get("gpus", []) if not g.get("integrated")), None) or \
+            next((g["name"] for g in h.get("gpus", [])), "")
+        info = "  ·  ".join(x for x in [h.get("cpu", {}).get("name", ""), ("%s GB memory" % round(h["ram_gb"])) if h.get("ram_gb") else "", gpu] if x)
+        if info:
+            box.append(ui.label(info, "lucid-sub", xalign=0.5))
+        return self.scroller(box)
+
+    def look_card(self):
+        dark_now = gget("org.cinnamon.desktop.interface", "gtk-theme").endswith("-dark")
+        row = Gtk.Box(spacing=16)
+        img = Gtk.Image.new_from_icon_name("lucid-look")
+        img.set_pixel_size(48)
+        row.append(img)
+        col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
+        col.append(ui.label("Dark or light", "lucid-big"))
+        col.append(ui.label("Lucid starts in dark mode. Switch any time; your choice is remembered.", "lucid-sub"))
+        row.append(col)
+        seg = Gtk.Box(spacing=0, valign=Gtk.Align.CENTER)
+        seg.add_css_class("linked")
+        dark = Gtk.ToggleButton(label="Dark", active=dark_now)
+        light = Gtk.ToggleButton(label="Light", active=not dark_now)
+        light.set_group(dark)
+        dark.connect("toggled", lambda w: w.get_active() and set_look(True))
+        light.connect("toggled", lambda w: w.get_active() and set_look(False))
+        seg.append(dark); seg.append(light)
+        row.append(seg)
+        return ui.card(row)
+
+    def page_cards(self, items, title):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        box.append(ui.label(title, "lucid-title"))
+        if items is FIRST_STEPS:
+            box.append(self.look_card())
+        for icon, name, desc, btn, cmd in items:
+            row = Gtk.Box(spacing=16)
+            img = Gtk.Image.new_from_icon_name(icon)
+            img.set_pixel_size(48)
+            row.append(img)
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
+            col.append(ui.label(name, "lucid-big"))
+            col.append(ui.label(desc, "lucid-sub"))
+            row.append(col)
+            b = ui.button(btn, True, lambda c=cmd: launch(c))
+            b.set_valign(Gtk.Align.CENTER)
+            row.append(b)
+            box.append(ui.card(row))
+        return self.scroller(box)
+
+    def page_help(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        box.append(ui.label("Help", "lucid-title"))
+        grid = Gtk.Grid(column_spacing=24, row_spacing=10)
+        for i, (keys, what) in enumerate(SHORTCUTS):
+            grid.attach(ui.label(keys, "lucid-big lucid-accent"), 0, i, 1, 1)
+            grid.attach(ui.label(what, "lucid-sub"), 1, i, 1, 1)
+        box.append(ui.card(ui.label("Shortcuts", "lucid-big"), grid))
+        ask = ui.card(ui.label("Something not working?", "lucid-big"),
+                      ui.label("Lucid Doctor can usually fix it in one click. Or ask Lucid Assistant, it runs on your computer.", "lucid-sub"))
+        r = Gtk.Box(spacing=10)
+        r.append(ui.button("Open Lucid Doctor", True, lambda: launch(["lucid-doctor-app"])))
+        r.append(ui.button("Ask the Assistant", cb=lambda: launch(["lucid-assistant"])))
+        ask.append(r)
+        box.append(ask)
+        mail = ui.card(ui.label("Contact support", "lucid-big"), ui.label(SUPPORT, "lucid-sub"))
+        eb = ui.button("Email support", cb=lambda: launch(["xdg-open", "mailto:%s?subject=Lucid%%20OS%%20support" % SUPPORT]))
+        eb.set_halign(Gtk.Align.START)
+        mail.append(eb)
+        box.append(mail)
+        return self.scroller(box)
+
+    def toggle_startup(self, w):
+        self.settings["show_at_startup"] = w.get_active()
+        ui.save_settings(APP, self.settings)
+
+
+if __name__ == "__main__":
+    if "--autostart" in sys.argv:
+        if live_session() or not ui.load_settings(APP, DEFAULTS).get("show_at_startup", True):
+            sys.exit(0)
+    Welcome().run([sys.argv[0]])
