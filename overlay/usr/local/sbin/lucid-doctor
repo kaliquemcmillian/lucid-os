@@ -199,9 +199,22 @@ def fix_flatpak():
     sh("flatpak repair", 600)
 
 
+def clock_from_web():
+    """apt won't download when the clock is far off, so set it from GitHub's server time first."""
+    try:
+        import urllib.request, email.utils, time
+        r = urllib.request.urlopen(urllib.request.Request("https://github.com", method="HEAD"), timeout=20)
+        real = email.utils.mktime_tz(email.utils.parsedate_tz(r.headers["Date"]))
+        if abs(real - time.time()) > 120:
+            sh("date -u -s @%d && hwclock --systohc --utc" % real, 30)
+    except Exception:
+        pass
+
+
 def fix_clock():
     if not os.path.exists("/usr/lib/systemd/systemd-timesyncd") and not shutil.which("chronyd"):
-        sh("apt-get -o DPkg::Lock::Timeout=300 update -q", 600)
+        clock_from_web()
+        sh("apt-get -o DPkg::Lock::Timeout=300 -o Acquire::Check-Date=false update -q", 600)
         sh("DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300 install -y systemd-timesyncd", 900)
     sh("systemctl enable --now systemd-timesyncd", 60)
     sh("timedatectl set-ntp true", 30)

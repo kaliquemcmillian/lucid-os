@@ -8,6 +8,7 @@ import hashlib, json, os, shutil, subprocess, sys, tarfile, tempfile, time, urll
 
 BASE = os.environ.get("LUCID_UPDATE_BASE", "https://github.com/kaliquemcmillian/lucid-os/releases/latest/download/")
 BUILD = "/etc/lucid/build"
+FAILED = "/var/lib/lucid/update-failed"
 LIST = "/var/lib/lucid/overlay.list"
 LOG = "/var/log/lucid-update.log"
 # Old Lucid files are only ever removed from these places (never anything else on the computer).
@@ -49,6 +50,20 @@ def newest():
         return json.loads(r.read().decode())
 
 
+def fix_clock_now():
+    """If the clock is way off, apt refuses to download. Set it from GitHub's server time."""
+    try:
+        import urllib.request, email.utils, calendar
+        r = urllib.request.urlopen(urllib.request.Request("https://github.com", method="HEAD"), timeout=20)
+        t = email.utils.parsedate_tz(r.headers["Date"])
+        real = email.utils.mktime_tz(t)
+        if abs(real - time.time()) > 120:
+            subprocess.run(["date", "-u", "-s", "@%d" % real], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["hwclock", "--systohc", "--utc"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+
+
 def check():
     cur = current()
     try:
@@ -81,7 +96,7 @@ def apply():
     except Exception:
         say("Couldn't reach the update server. Check your internet and try again.", error=True)
         return 1
-    if str(new.get("build", "0")) <= str(cur.get("build", "0")):
+    if str(new.get("build", "0")) <= str(cur.get("build", "0")) and not os.path.exists(FAILED):
         say("Lucid is already up to date.", done=True)
         return 0
 
@@ -111,6 +126,7 @@ def apply():
         subprocess.run(["/usr/local/sbin/lucid-restore-point", "create", "Before Lucid update %s" % new["build"], "force"],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1800)
 
+        failed = []
         say("Installing apps Lucid needs…", step=4)
         pk = os.path.join(work, "packages.txt")
         if os.path.exists(pk):
@@ -122,12 +138,15 @@ def apply():
             missing = [p for p in want if p not in have and ":" not in p]
             if missing:
                 env = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
-                subprocess.run(["apt-get", "-o", "DPkg::Lock::Timeout=300", "update", "-q"], env=env,
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                fix_clock_now()
+                subprocess.run(["apt-get", "-o", "DPkg::Lock::Timeout=300", "-o", "Acquire::Check-Date=false",
+                                "update", "-q"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 # one at a time, so a package that's gone from Ubuntu doesn't block the rest
                 for p in missing:
-                    subprocess.run(["apt-get", "-o", "DPkg::Lock::Timeout=300", "install", "-y", "-q", p], env=env,
-                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    r = subprocess.run(["apt-get", "-o", "DPkg::Lock::Timeout=300", "install", "-y", "-q", p], env=env,
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    if r.returncode != 0:
+                        failed.append(p)
 
         say("Installing the new Lucid parts…", step=5)
         new_list = []
@@ -168,7 +187,15 @@ def apply():
                     ["/usr/local/sbin/lucid-hardware-setup", "boot"], ["update-grub"]):
             subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         shutil.copyfile(os.path.join(work, "build"), BUILD)
-        say("Lucid is up to date. Restart to finish.", done=True, restart=True, build=new["build"])
+        if failed:
+            with open(FAILED, "w") as f:
+                f.write("\n".join(failed) + "\n")
+            say("Lucid updated, but these didn't install: %s. Check your internet and run Update Lucid again." % ", ".join(failed),
+                done=True, restart=True, build=new["build"], failed=failed)
+        else:
+            if os.path.exists(FAILED):
+                os.remove(FAILED)
+            say("Lucid is up to date. Restart to finish.", done=True, restart=True, build=new["build"])
         return 0
     except Exception as e:
         say("The update stopped: %s. Your computer is fine; you can roll back with a restore point if anything looks wrong." % e, error=True)
