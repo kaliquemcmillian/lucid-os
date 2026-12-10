@@ -101,6 +101,19 @@ def chk_flatpak():
                     "detail": "Flathub isn't set up, so some apps won't show in Software."}
 
 
+def chk_clock():
+    if live_session():
+        return None
+    if not os.path.exists("/usr/lib/systemd/systemd-timesyncd") and not shutil.which("chronyd"):
+        return {"id": "clock", "scope": "system", "title": "The clock can't set itself",
+                "detail": "Network time is missing, so the clock can drift. Lucid can install it and turn it on."}
+    rc, out = sh("timedatectl show -p NTP --value", 10)
+    if out.strip() == "no":
+        return {"id": "clock", "scope": "system", "title": "Network time is off",
+                "detail": "Your clock isn't setting itself from the internet. Lucid can turn it on."}
+    return None
+
+
 def chk_audio():
     # Only meaningful inside a user session. Uses wpctl (PipeWire's own tool), with pactl as a fallback.
     if os.geteuid() == 0 or not os.environ.get("XDG_RUNTIME_DIR"):
@@ -124,7 +137,7 @@ def chk_audio():
     return None
 
 
-CHECKS = [chk_space, chk_packages, chk_services, chk_network, chk_gpu, chk_restore, chk_flatpak, chk_audio]
+CHECKS = [chk_space, chk_packages, chk_services, chk_network, chk_gpu, chk_restore, chk_flatpak, chk_clock, chk_audio]
 
 
 def check():
@@ -186,12 +199,20 @@ def fix_flatpak():
     sh("flatpak repair", 600)
 
 
+def fix_clock():
+    if not os.path.exists("/usr/lib/systemd/systemd-timesyncd") and not shutil.which("chronyd"):
+        sh("apt-get -o DPkg::Lock::Timeout=300 update -q", 600)
+        sh("DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300 install -y systemd-timesyncd", 900)
+    sh("systemctl enable --now systemd-timesyncd", 60)
+    sh("timedatectl set-ntp true", 30)
+
+
 def fix_audio():
     sh("systemctl --user restart pipewire pipewire-pulse wireplumber", 30)
 
 
 FIXES = {"space": fix_space, "packages": fix_packages, "services": fix_services, "network": fix_network,
-         "gpu": fix_gpu, "restore": fix_restore, "flatpak": fix_flatpak, "audio": fix_audio}
+         "gpu": fix_gpu, "restore": fix_restore, "flatpak": fix_flatpak, "clock": fix_clock, "audio": fix_audio}
 
 
 def fix(ids):

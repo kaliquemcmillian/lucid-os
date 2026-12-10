@@ -17,6 +17,7 @@ python3-vdf
 systemd-coredump
 xclip
 pulseaudio-utils
+systemd-timesyncd
 gamescope
 traceroute
 network-manager-gnome

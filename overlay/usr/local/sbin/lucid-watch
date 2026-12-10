@@ -6,7 +6,7 @@ import json, os, subprocess, time
 DOC = "/usr/local/sbin/lucid-doctor"
 OUT = "/var/lib/lucid/health.json"
 # fixed automatically, no questions asked (a restore point is made first)
-AUTO = {"packages", "services", "network", "restore", "flatpak"}
+AUTO = {"packages", "services", "network", "restore", "flatpak", "clock"}
 # crashes in these are noise, not problems
 IGNORE = ("lucid-watch", "python3", "bash", "sh", "timeshift")
 
