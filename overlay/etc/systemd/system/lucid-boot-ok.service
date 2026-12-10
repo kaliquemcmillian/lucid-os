@@ -1,0 +1,11 @@
+[Unit]
+Description=Tell the boot menu this start worked (so it starts Lucid by itself next time)
+After=graphical.target
+ConditionPathExists=/boot/grub/grubenv
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/grub-editenv /boot/grub/grubenv unset recordfail
+
+[Install]
+WantedBy=graphical.target
