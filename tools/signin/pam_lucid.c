@@ -97,13 +97,14 @@ PAM_EXTERN int pam_sm_authenticate(pam_handle_t *pamh, int flags, int argc, cons
     if (!place) return PAM_IGNORE;
     char methods[64];
     if (helper("methods", user, place, NULL, methods, sizeof methods) != 0) return PAM_IGNORE;
+    int face_turn = strstr(methods, "faceturn") != NULL;
     int has_face = strstr(methods, "face") != NULL, has_pin = strstr(methods, "pin\n") != NULL;
     int pin_wait = strstr(methods, "pinwait") != NULL;
     if (!has_face && !has_pin && !pin_wait) return PAM_IGNORE;
 
     char secret[MAXOUT];
     if (has_face) {
-        pam_info(pamh, "Looking for your face…");
+        pam_info(pamh, face_turn ? "Look at the camera, then turn your head a little…" : "Looking for your face…");
         if (helper("face", user, place, NULL, secret, sizeof secret) == 0)
             return use_secret(pamh, secret);
         wipe(secret, sizeof secret);

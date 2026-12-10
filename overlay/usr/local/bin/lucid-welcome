@@ -5,7 +5,7 @@ import os, subprocess, sys
 sys.path.insert(0, "/usr/lib/lucid")
 import lucidui as ui  # noqa: E402
 from lookpage import LookPage  # noqa: E402
-from lucidui import Adw, GLib, Gtk  # noqa: E402
+from lucidui import Adw, Gdk, GLib, Gtk  # noqa: E402
 
 APP = "welcome"
 DEFAULTS = {"show_at_startup": True}
@@ -139,6 +139,8 @@ class Welcome(Adw.Application):
         spec = importlib.util.spec_from_loader("lucid_si", importlib.machinery.SourceFileLoader("lucid_si", "/usr/local/bin/lucid-signin"))
         mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        prov = Gtk.CssProvider(); prov.load_from_data(ui.themed_css(mod.CSS))
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 2)
         si = mod.SignIn()
         si.win = self.win; si.box = box; si.busy = False; si.chip = None
         si.spin = Gtk.Spinner()

@@ -34,7 +34,7 @@
 #define MAXIN 512
 
 static char conf_pinhash[256];
-static int conf_pin, conf_face;
+static int conf_pin, conf_face, conf_face_ir;
 static char conf_places[128];
 
 static int valid_user(const char *u) {
@@ -75,6 +75,16 @@ static void load_conf(const char *user) {
     char fp[256];
     path_for(fp, sizeof fp, user, "face.npy");
     if (access(fp, R_OK) != 0) conf_face = 0;
+    conf_face_ir = 0;
+    path_for(fp, sizeof fp, user, "face.json");
+    FILE *j = fopen(fp, "r");
+    if (j) {
+        char buf[512];
+        size_t n = fread(buf, 1, sizeof buf - 1, j);
+        buf[n] = 0;
+        fclose(j);
+        conf_face_ir = strstr(buf, "\"ir\": true") != NULL;
+    }
 }
 
 static int place_on(const char *place) {
@@ -216,7 +226,9 @@ int main(int argc, char **argv) {
 
     if (!strcmp(cmd, "methods") && argc >= 4 && valid_place(argv[3])) {
         if (place_on(argv[3])) {
-            if (conf_face) puts("face");
+            /* the normal camera never approves admin prompts; it asks you to turn your head elsewhere */
+            if (conf_face && conf_face_ir) puts("face");
+            else if (conf_face && strcmp(argv[3], "admin") != 0) puts("faceturn");
             if (conf_pin) puts(locked_out(user) ? "pinwait" : "pin");
         }
         return 0;
@@ -245,8 +257,9 @@ int main(int argc, char **argv) {
     if (!strcmp(cmd, "face") && argc >= 4 && valid_place(argv[3])) {
         if (!conf_face || !place_on(argv[3])) return 2;
         char out[64];
-        char *a[] = {"/usr/bin/python3", "-I", FACE, "check", (char *)user, NULL};
-        if (run(a, NULL, out, sizeof out, 8) == 0) {
+        if (!conf_face_ir && !strcmp(argv[3], "admin")) return 2;
+        char *a[] = {"/usr/bin/python3", "-I", FACE, "check", (char *)user, argv[3], NULL};
+        if (run(a, NULL, out, sizeof out, 14) == 0) {
             print_secret(user);
             return 0;
         }

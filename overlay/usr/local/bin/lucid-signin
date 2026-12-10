@@ -157,7 +157,8 @@ class SignIn(Adw.Application):
         top.append(Gtk.Label(label="On" if st["face"] else "Not set up", css_classes=["lsi-ok" if st["face"] else "lsi-dim"]))
         c.append(top)
         if st["face"] and st.get("face_ir") is False:
-            c.append(Gtk.Label(label="Using the normal camera. A photo of you could fool it.", xalign=0, wrap=True, css_classes=["lsi-warn"]))
+            c.append(Gtk.Label(label="Using the normal camera, so Lucid asks you to turn your head and face never approves admin prompts. "
+                                     "For the strongest security, press Set up again to use the infrared camera.", xalign=0, wrap=True, css_classes=["lsi-warn"]))
         else:
             c.append(Gtk.Label(label="Uses your Windows Hello (infrared) camera. Just look at the screen.", xalign=0, wrap=True,
                                css_classes=["lsi-dim"]))
@@ -266,6 +267,8 @@ class SignIn(Adw.Application):
                 bar.set_fraction(d["progress"] / max(d.get("total", 6), 1))
             if d.get("dark"):
                 state["dark"] = True
+            if d.get("finding"):
+                bar.set_fraction(0)
             if d.get("error"):
                 msg.set_text(d["error"])
             elif d.get("msg"):
@@ -279,15 +282,15 @@ class SignIn(Adw.Application):
             scan.set_opacity(1.0)
             if rc == 0:
                 scan.set_text("✓")
-                msg.set_text("Your face is set up." if state.get("ir") else
-                             "Set up with the normal camera. A photo of you could fool it. You can remove it anytime.")
+                msg.set_text("Your face is set up with the infrared camera, the strongest way." if state.get("ir") else
+                             "Set up with the normal camera. Lucid will ask you to turn your head, and face won't approve admin prompts.")
                 dlg.set_response_label("close", "Done")
             elif rc in (126, 127):
                 msg.set_text("Not changed. Your password is needed to set up face sign-in.")
             elif state["dark"] and cam == "auto":
-                msg.set_text("The infrared light didn't turn on, so the camera saw only darkness. "
-                             "Linux can't switch on this laptop's infrared light yet. You can use the normal camera instead, "
-                             "but a photo of you could fool it.")
+                msg.set_text("Lucid couldn't turn on this camera's infrared light, so it can't use the strongest face sign-in. "
+                             "You can use the normal camera instead: Lucid will match more strictly, ask you to turn your head, "
+                             "and face won't approve admin prompts. Your PIN still works everywhere.")
                 color = self.color_camera()
                 if color:
                     state["color"] = color
