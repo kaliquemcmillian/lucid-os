@@ -1,0 +1,20 @@
+#!/bin/sh
+# Lucid: "System Settings" opens Lucid Settings. Pages Lucid has open there; the rest open the original screen.
+REAL=/usr/bin/cinnamon-settings.real
+case "$1" in
+  "") exec /usr/local/bin/lucid-settings ;;
+  sound)                      exec /usr/local/bin/lucid-settings --page sound ;;
+  network)                    exec /usr/local/bin/lucid-settings --page network ;;
+  power)                      exec /usr/local/bin/lucid-settings --page power ;;
+  mouse)                      exec /usr/local/bin/lucid-settings --page mouse ;;
+  themes|backgrounds)         exec /usr/local/bin/lucid-settings --page personalize ;;
+  startup)                    exec /usr/local/bin/lucid-settings --page startup ;;
+  default)                    exec /usr/local/bin/lucid-settings --page defaults ;;
+  calendar)                   exec /usr/local/bin/lucid-settings --page time ;;
+  info)                       exec /usr/local/bin/lucid-settings --page about ;;
+  notifications)              exec /usr/local/bin/lucid-settings --page notifications ;;
+  accessibility)              exec /usr/local/bin/lucid-settings --page accessibility ;;
+  screensaver|privacy)        exec /usr/local/bin/lucid-settings --page privacy ;;
+  bluetooth|blueberry)        exec /usr/local/bin/lucid-settings --page bluetooth ;;
+esac
+exec "$REAL" "$@"

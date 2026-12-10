@@ -132,7 +132,7 @@ class App(Adw.Application):
         if m.get("restart"):
             row = Gtk.Box(spacing=10)
             row.append(ui.button("Restart now", True, lambda: subprocess.Popen(["systemctl", "reboot"])))
-            row.append(ui.button("Later", cb=lambda: self.win.close()))
+            row.append(ui.button("Later", cb=lambda: getattr(self, "on_later", self.win.close)()))
             self.box.append(row)
 
 

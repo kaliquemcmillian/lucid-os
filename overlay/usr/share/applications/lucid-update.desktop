@@ -1,8 +1,9 @@
 [Desktop Entry]
+NoDisplay=true
+Exec=/usr/local/bin/lucid-settings --page update
 Type=Application
 Name=Update Lucid
 Comment=Get the newest Lucid OS features and fixes in one click
-Exec=lucid-update-app
 Icon=lucid-update
 Terminal=false
 Categories=System;Settings;

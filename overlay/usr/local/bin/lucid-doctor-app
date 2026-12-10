@@ -19,6 +19,12 @@ class Doctor(Adw.Application):
         self.win, tv, hb = ui.window(self, "Lucid Doctor", 700, 620)
         hb.pack_end(ui.button("Restore points", cb=lambda: subprocess.Popen(["timeshift-launcher"])))
         hb.pack_end(ui.button("Send report", cb=self.send_report))
+        box = self.build()
+        tv.set_content(box)
+        self.win.present()
+        self.scan()
+
+    def build(self):
         self.tried = set()
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         for m in ("top", "bottom", "start", "end"):
@@ -39,9 +45,7 @@ class Doctor(Adw.Application):
         self.again = ui.button("Check again", cb=self.scan)
         self.fixall = ui.button("Fix everything", True, self.fix_all)
         row.append(self.again); row.append(self.fixall); box.append(row)
-        tv.set_content(box)
-        self.win.present()
-        self.scan()
+        return box
 
     def busy(self, on, title=None, sub=None):
         self.spin.set_spinning(on); self.spin.set_visible(on)

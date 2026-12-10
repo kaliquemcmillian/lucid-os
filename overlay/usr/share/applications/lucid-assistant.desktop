@@ -7,5 +7,5 @@ Icon=lucid-assistant
 Terminal=false
 Categories=System;Utility;
 Keywords=AI;help;chat;fix;assistant;
-X-Lucid-Shortcut=Super+A
+X-Lucid-Shortcut=Super+C
 StartupWMClass=os.lucid.Assistant

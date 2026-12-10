@@ -461,6 +461,9 @@ def set_menu_label(label, retry=True):
         for k, v in (("menu-custom", True), ("menu-label", label)):
             if k in m:
                 m[k]["value"] = v
+        # Win+S opens search, like Windows (only if you haven't changed the menu key yourself)
+        if "overlay-key" in m and m["overlay-key"].get("value") in (None, "Super_L::Super_R"):
+            m["overlay-key"]["value"] = "Super_L::Super_R::<Super>s"
         with open(mf, "w") as f:
             json.dump(m, f, indent=4)
     except Exception:

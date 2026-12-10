@@ -146,7 +146,7 @@ class LucidHud extends Desklet.Desklet {
             let menus = am.getRunningInstancesForUuid("menu@cinnamon.org");
             if (menus && menus.length) { menus[0].menu.toggle(); return; }
         } catch (e) {}
-        Util.spawnCommandLine("cinnamon-settings");
+        Util.spawnCommandLine("lucid-settings");
     }
 
     build() {

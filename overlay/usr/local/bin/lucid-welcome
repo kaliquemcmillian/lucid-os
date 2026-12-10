@@ -15,9 +15,9 @@ FIRST_STEPS = [
     ("org.gnome.Software", "App Store", "Thousands of free apps, one click to install: Discord, Spotify, OBS, Zoom, games and more.",
      "Open App Store", ["gnome-software"]),
     ("lucid-update", "Update Lucid", "Get new Lucid features and fixes in one click. A restore point is made first, automatically. "
-     "Lucid tells you when a new one is ready.", "Check for updates", ["lucid-update-app"]),
-    ("lucid-egpu", "Graphics Center", "Lucid already set up your graphics. Pick a power mode, make games smoother with Sharper games, and manage an eGPU.",
-     "Open Graphics Center", ["lucid-egpu"]),
+     "Lucid tells you when a new one is ready.", "Check for updates", ["lucid-settings", "--page", "update"]),
+    ("lucid-egpu", "Graphics", "Lucid already set up your graphics. Pick a power mode, make games smoother with Sharper games, and manage an eGPU.",
+     "Open Graphics settings", ["lucid-settings", "--page", "graphics"]),
     ("timeshift", "Restore points", "Turned on for you. If an update or change ever goes wrong, roll your system back.",
      "Open restore points", ["timeshift-launcher"]),
     ("lucid-display", "Screens", "Every screen is already at its fastest refresh rate. Press Super+P to switch between Duplicate, Extend and Omni.",
@@ -27,25 +27,42 @@ APPS = [
     ("steam", "Steam", "Your games library, ready to sign in.", "Open Steam", ["steam"]),
     ("lucid-resolve", "DaVinci Resolve", "One click to set it up for your graphics card.", "Set up Resolve", ["lucid-resolve-setup"]),
     ("lucid-windows", "Windows", "Run a full Windows desktop, or Windows programs in their own windows.", "Open Windows", ["lucid-windows"]),
-    ("lucid-assistant", "Lucid Assistant", "Your private AI helper. Ask it anything about your computer. Super+A", "Open Assistant", ["lucid-assistant"]),
-    ("lucid-doctor", "Lucid Doctor", "Finds and fixes problems in one click.", "Open Doctor", ["lucid-doctor-app"]),
+    ("lucid-assistant", "Lucid Assistant", "Your private AI helper. Ask it anything about your computer. Super+C", "Open Assistant", ["lucid-assistant"]),
+    ("lucid-doctor", "Lucid Doctor", "Finds and fixes problems in one click.", "Open Doctor", ["lucid-settings", "--page", "help"]),
 ]
 SHORTCUTS = [
-    ("Super", "Open the menu"),
-    ("Super + A", "Lucid Assistant"),
-    ("Super + P", "Display Modes"),
-    ("Super + ← / →", "Snap a window to half the screen"),
-    ("Super + ↑", "Maximize a window"),
-    ("Ctrl + Alt + T", "Terminal"),
-    ("Ctrl + Shift + Esc", "Lucid Task Manager — what's running, end frozen apps, live graphs, startup apps"),
-    ("Ctrl + Alt + Delete", "Basic system monitor"),
-    ("Print Screen", "Lucid Screenshot — whole screen, one window or an area"),
-    ("Super + Alt + R", "Lucid Screen Recorder — start or stop recording"),
+    # Lucid hotkeys — the same as Windows
+    ("Super", "Open the menu (Start)"),
+    ("Super + S", "Search"),
+    ("Super + I", "Settings"),
+    ("Super + E", "Files"),
+    ("Super + D  or  Super + M", "Show the desktop"),
+    ("Super + L", "Lock the computer"),
+    ("Super + W", "Widgets"),
     ("Super + Z", "Lay out your open windows side by side"),
-    ("Super + W", "Widgets — clock & weather, calendar, battery, notes, to-do, music, system"),
-    ("Ctrl + Alt + X", "Force Quit — click a frozen window to close it"),
-    ("Double-click a .exe", "Run a Windows program"),
-    ("Game Mode (in the menu)", "Steam full screen for a controller and TV — Switch to Desktop comes back"),
+    ("Super + ← / →", "Snap a window to half the screen"),
+    ("Super + ↑ / ↓", "Maximize / restore a window"),
+    ("Super + Shift + ← / →", "Move a window to the other screen"),
+    ("Super + Tab", "See all your desktops (task view)"),
+    ("Super + Ctrl + ← / →", "Switch desktops"),
+    ("Super + 1 … 9", "Open the app pinned at that spot on the taskbar"),
+    ("Super + P", "Project / display modes"),
+    ("Super + R", "Run a command"),
+    ("Super + C", "Lucid Assistant (Copilot on Windows)"),
+    ("Super + U", "Accessibility settings"),
+    ("Super + X", "Quick links (Settings › System)"),
+    ("Super + +  /  Super + −", "Magnifier zoom in / out"),
+    ("Super + Ctrl + Enter", "Screen reader on or off"),
+    ("Print Screen", "Screen capture bar — screenshot or record"),
+    ("Super + Shift + S", "Snip an area (saved and copied)"),
+    ("Super + Alt + R", "Start / stop recording"),
+    ("Super + G", "Capture bar, ready to record (Game Bar)"),
+    ("Ctrl + Shift + Esc", "Lucid Task Manager"),
+    ("Ctrl + Alt + Delete", "System monitor"),
+    ("Alt + Tab", "Switch windows"),
+    ("Alt + F4", "Close a window"),
+    ("Ctrl + Alt + X", "Force quit — click a frozen window to close it"),
+    ("Ctrl + Alt + T", "Terminal"),
 ]
 
 
@@ -88,7 +105,7 @@ class Welcome(Adw.Application):
         for m in ("top", "bottom", "start", "end"):
             getattr(side, "set_margin_" + m)(16)
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, hexpand=True)
-        pages = [("welcome", "Welcome", self.page_welcome()), ("look", "Your Look", self.scroller(LookPage(lambda: self.win))), ("steps", "First Steps", self.page_cards(FIRST_STEPS, "First steps")),
+        pages = [("welcome", "Welcome", self.page_welcome()), ("look", "Your Look", self.scroller(LookPage(lambda: self.win))), ("signin", "PIN & face", self.page_signin()), ("steps", "First Steps", self.page_cards(FIRST_STEPS, "First steps")),
                  ("apps", "Your Apps", self.page_cards(APPS, "Ready to go")), ("help", "Help", self.page_help())]
         self.navs = {}
         for key, title, page in pages:
@@ -115,6 +132,20 @@ class Welcome(Adw.Application):
             if k != key and b.get_active():
                 b.set_active(False)
         self.stack.set_visible_child_name(key)
+
+    def page_signin(self):
+        """Set up your PIN and face, like Windows setup. Same page as Settings › Accounts › Sign-in options."""
+        import importlib.machinery, importlib.util
+        spec = importlib.util.spec_from_loader("lucid_si", importlib.machinery.SourceFileLoader("lucid_si", "/usr/local/bin/lucid-signin"))
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        si = mod.SignIn()
+        si.win = self.win; si.box = box; si.busy = False; si.chip = None
+        si.spin = Gtk.Spinner()
+        si.toasts = Adw.ToastOverlay()
+        si.refresh()
+        ui.run_bg(mod.has_chip, lambda r: (setattr(si, "chip", r is True), si.refresh()))
+        return self.scroller(box)
 
     def scroller(self, child):
         sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
@@ -174,7 +205,7 @@ class Welcome(Adw.Application):
         ask = ui.card(ui.label("Something not working?", "lucid-big"),
                       ui.label("Lucid Doctor can usually fix it in one click. Or ask Lucid Assistant, it runs on your computer.", "lucid-sub"))
         r = Gtk.Box(spacing=10)
-        r.append(ui.button("Open Lucid Doctor", True, lambda: launch(["lucid-doctor-app"])))
+        r.append(ui.button("Open Lucid Doctor", True, lambda: launch(["lucid-settings", "--page", "help"])))
         r.append(ui.button("Ask the Assistant", cb=lambda: launch(["lucid-assistant"])))
         ask.append(r)
         box.append(ask)

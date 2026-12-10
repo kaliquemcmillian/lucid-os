@@ -40,7 +40,7 @@ def run_plan():
                 s, b = report.build(m[1:].split(":")[0] + " won't start", note=m[1:] + " (Lucid Games tried each Proton in turn.)")
                 report.send(s, b)
             elif act == "open":
-                subprocess.Popen(["lucid-egpu"], start_new_session=True)
+                subprocess.Popen(["lucid-settings", "--page", "gaming"], start_new_session=True)
         else:
             notify("Lucid Games", m)
 

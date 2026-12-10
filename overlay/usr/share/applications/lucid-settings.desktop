@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+Comment=Everything about your computer, in one place (Super+I)
+Exec=/usr/local/bin/lucid-settings
+Icon=lucid-settings
+Terminal=false
+Categories=Settings;System;
+Keywords=settings;preferences;control panel;system;display;sound;network;wifi;bluetooth;pin;face;update;
+StartupWMClass=os.lucid.Settings

@@ -64,12 +64,48 @@ def _crash_hook(etype, value, tb):
         pass
 
 
+def accent():
+    """The color of the Lucid style you picked, so every part of Lucid matches."""
+    try:
+        look = json.load(open(os.path.join(GLib.get_user_config_dir(), "lucid", "look.json")))
+    except Exception:
+        look = {}
+    try:
+        styles = json.load(open("/usr/share/lucid/looks/styles.json"))
+        sid = look.get("style") or styles.get("default")
+        if look.get("accents", {}).get(sid):
+            return look["accents"][sid]
+        for st in styles.get("styles", []):
+            if st["id"] == sid:
+                return st["accent"]
+    except Exception:
+        pass
+    return "#8F7BFF"
+
+
+def _rgb(hx):
+    hx = hx.lstrip("#")
+    return tuple(int(hx[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def themed_css(css):
+    """Swap Lucid's base violet for the color of your style."""
+    if isinstance(css, bytes):
+        css = css.decode()
+    acc = accent()
+    r, g, b = _rgb(acc)
+    lr, lg, lb = (min(255, int(c + (255 - c) * 0.18)) for c in (r, g, b))
+    css = css.replace("#8F7BFF", acc).replace("#8f7bff", acc).replace("143,123,255", "%d,%d,%d" % (r, g, b))
+    css = css.replace("#A493FF", "#%02X%02X%02X" % (lr, lg, lb)).replace("#B3A6FF", "#%02X%02X%02X" % (lr, lg, lb))
+    return css.encode()
+
+
 def setup_style():
     import sys
     sys.excepthook = _crash_hook
     Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.FORCE_DARK)
     prov = Gtk.CssProvider()
-    prov.load_from_data(CSS)
+    prov.load_from_data(themed_css(CSS))
     Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov,
                                               Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
 

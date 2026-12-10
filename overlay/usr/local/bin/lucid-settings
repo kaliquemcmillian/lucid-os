@@ -1,0 +1,1015 @@
+#!/usr/bin/python3
+"""Lucid Settings — everything about your computer in one place, like Windows Settings.
+
+  lucid-settings                 open
+  lucid-settings --page NAME     open on a page (system, display, sound, notifications, power, storage,
+                                 graphics, about, bluetooth, mouse, keyboard, printers, network, personalize,
+                                 apps, startup, defaults, accounts, signin, time, gaming, accessibility,
+                                 privacy, update, help)
+"""
+import glob, json, os, pwd, re, shutil, subprocess, sys, time
+
+sys.path.insert(0, "/usr/lib/lucid")
+import lucidui as ui  # noqa: E402
+from lucidui import Adw, Gdk, GLib, Gtk  # noqa: E402
+from gi.repository import Gio  # noqa: E402
+import report  # noqa: E402
+
+CS = "/usr/bin/cinnamon-settings.real" if os.path.exists("/usr/bin/cinnamon-settings.real") else "/usr/bin/cinnamon-settings"
+USER = pwd.getpwuid(os.getuid())
+
+CSS = b"""
+.set-side { background-color: #0C0A19; }
+.set-profile { padding: 14px 12px; border-radius: 12px; }
+.set-avatar { background-color: #8F7BFF; color: #0F0D1F; border-radius: 99px; min-width: 52px; min-height: 52px; font-size: 18pt; font-weight: 800; }
+.set-name { font-size: 11.5pt; font-weight: 700; }
+.set-nav row { border-radius: 8px; padding: 7px 10px; margin: 1px 6px; }
+.set-nav row:selected { background-color: rgba(143,123,255,0.20); }
+.set-nav row:selected label { font-weight: 700; }
+.set-page-title { font-size: 20pt; font-weight: 700; }
+.set-group { font-size: 10pt; font-weight: 700; color: #A9A4C7; margin-top: 8px; }
+.set-row { background-color: #17142E; border: 1px solid rgba(143,123,255,0.10); border-radius: 10px; padding: 10px 14px; }
+.set-row:hover { border-color: rgba(143,123,255,0.30); }
+.set-row-title { font-size: 10.5pt; }
+.set-row-sub { font-size: 8.5pt; color: #A9A4C7; }
+.set-tile { background-color: #17142E; border: 1px solid rgba(143,123,255,0.10); border-radius: 12px; padding: 14px; }
+.set-tile:hover { border-color: rgba(143,123,255,0.35); background-color: #1C1838; }
+.set-bar trough { min-height: 10px; border-radius: 99px; background-color: rgba(143,123,255,0.14); }
+.set-bar progress { min-height: 10px; border-radius: 99px; background-color: #8F7BFF; }
+switch { background-color: rgba(255,255,255,0.14); border-radius: 99px; min-width: 44px; min-height: 24px; }
+switch:checked { background-color: #8F7BFF; }
+switch slider { background-color: #ECEAF6; border-radius: 99px; min-width: 20px; min-height: 20px; margin: 2px; }
+"""
+
+
+def sh(cmd, timeout=20):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        return r.returncode, r.stdout
+    except Exception as e:  # noqa: BLE001
+        return 1, str(e)
+
+
+def launch(cmd):
+    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def gs(schema, key):
+    try:
+        src = Gio.SettingsSchemaSource.get_default()
+        if not src.lookup(schema, True):
+            return None
+        s = Gio.Settings.new(schema)
+        if key not in s.list_keys():
+            return None
+        return s
+    except Exception:
+        return None
+
+
+def fmt_size(n):
+    for u in ("B", "KB", "MB", "GB", "TB"):
+        if n < 1024 or u == "TB":
+            return ("%.0f %s" if u in ("B", "KB", "MB") else "%.1f %s") % (n, u)
+        n /= 1024
+
+
+# ----------------------------------------------------------------- building blocks
+def row(title, sub=None, right=None, icon=None, on_click=None):
+    box = Gtk.Box(spacing=12)
+    box.add_css_class("set-row")
+    if icon:
+        box.append(Gtk.Image(icon_name=icon, pixel_size=20))
+    col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
+    col.append(Gtk.Label(label=title, xalign=0, wrap=True, css_classes=["set-row-title"]))
+    if sub:
+        col.append(Gtk.Label(label=sub, xalign=0, wrap=True, css_classes=["set-row-sub"]))
+    box.append(col)
+    if right is not None:
+        right.set_valign(Gtk.Align.CENTER)
+        box.append(right)
+    if on_click:
+        box.append(Gtk.Image(icon_name="go-next-symbolic", pixel_size=14))
+        g = Gtk.GestureClick()
+        g.connect("released", lambda *_: on_click())
+        box.add_controller(g)
+        box.set_cursor(Gdk.Cursor.new_from_name("pointer"))
+    return box
+
+
+def switch_row(title, sub, schema, key, invert=False):
+    s = gs(schema, key)
+    sw = Gtk.Switch()
+    if s is None:
+        sw.set_sensitive(False)
+    else:
+        sw.set_active((not s.get_boolean(key)) if invert else s.get_boolean(key))
+        sw.connect("notify::active", lambda w, _p: s.set_boolean(key, (not w.get_active()) if invert else w.get_active()))
+    return row(title, sub, sw)
+
+
+def combo(options, current, on_change):
+    """options: [(value, label)]"""
+    dd = Gtk.DropDown.new_from_strings([l for _, l in options])
+    vals = [v for v, _ in options]
+    if current in vals:
+        dd.set_selected(vals.index(current))
+    dd.connect("notify::selected", lambda w, _p: on_change(vals[w.get_selected()]) if w.get_selected() < len(vals) else None)
+    return dd
+
+
+def group(title):
+    return Gtk.Label(label=title, xalign=0, css_classes=["set-group"])
+
+
+def btn(label, primary=False, cb=None):
+    return ui.button(label, primary, cb)
+
+
+# ----------------------------------------------------------------- the window
+PAGES = [
+    # key, title, icon, keywords
+    ("system", "System", "computer-symbolic", "display screen sound volume notifications power battery storage graphics gpu about"),
+    ("bluetooth", "Bluetooth & devices", "bluetooth-active-symbolic", "bluetooth mouse touchpad keyboard printer devices"),
+    ("network", "Network & internet", "network-wireless-symbolic", "wifi wi-fi ethernet internet airplane vpn"),
+    ("personalize", "Personalization", "applications-graphics-symbolic", "look style color wallpaper background sounds size theme windows fit"),
+    ("apps", "Apps", "view-app-grid-symbolic", "installed uninstall startup default browser"),
+    ("accounts", "Accounts", "avatar-default-symbolic", "pin face password sign-in signin login users"),
+    ("time", "Time & language", "preferences-system-time-symbolic", "date time zone clock language region"),
+    ("gaming", "Gaming", "input-gaming-symbolic", "game mode steam proton sharper fsr"),
+    ("accessibility", "Accessibility", "preferences-desktop-accessibility-symbolic", "text size cursor magnifier screen reader"),
+    ("privacy", "Privacy & security", "security-high-symbolic", "lock screen restore points firewall"),
+    ("update", "Lucid Update", "software-update-available-symbolic", "update upgrade"),
+    ("help", "Help", "help-about-symbolic", "doctor report problem shortcuts assistant"),
+]
+SUB = {"display": "system", "sound": "system", "notifications": "system", "power": "system", "storage": "system",
+       "graphics": "system", "about": "system", "mouse": "bluetooth", "keyboard": "bluetooth", "printers": "bluetooth",
+       "startup": "apps", "defaults": "apps", "signin": "accounts", "hotkeys": "help", "captures": "gaming"}
+
+
+class Settings(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="os.lucid.Settings", flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+        self.win = None
+
+    def do_command_line(self, cl):
+        args = cl.get_arguments()[1:]
+        page = args[args.index("--page") + 1] if "--page" in args and args.index("--page") + 1 < len(args) else None
+        self.ensure()
+        if page:
+            self.open(page)
+        self.win.present()
+        return 0
+
+    def do_activate(self):
+        self.ensure()
+        self.win.present()
+
+    def ensure(self):
+        if self.win:
+            return
+        ui.setup_style()
+        prov = Gtk.CssProvider(); prov.load_from_data(ui.themed_css(CSS))
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 2)
+        self.win = Adw.ApplicationWindow(application=self, title="Settings")
+        self.win.set_default_size(1000, 680)
+        self.split = Adw.NavigationSplitView(min_sidebar_width=250, max_sidebar_width=290)
+        self.win.set_content(self.split)
+
+        # sidebar
+        side = Adw.ToolbarView()
+        sh_ = Adw.HeaderBar(show_title=False)
+        side.add_top_bar(sh_)
+        sb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        sb.add_css_class("set-side")
+        prof = Gtk.Box(spacing=12); prof.add_css_class("set-profile")
+        name = (USER.pw_gecos.split(",")[0] or USER.pw_name)
+        face = os.path.expanduser("~/.face")
+        if os.path.exists(face):
+            av = Gtk.Picture.new_for_filename(face); av.set_size_request(52, 52); av.set_content_fit(Gtk.ContentFit.COVER)
+            av.add_css_class("set-avatar")
+        else:
+            av = Gtk.Label(label=name[:1].upper(), css_classes=["set-avatar"])
+        pc = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        pc.append(Gtk.Label(label=name, xalign=0, css_classes=["set-name"]))
+        pc.append(Gtk.Label(label="Local account", xalign=0, css_classes=["set-row-sub"]))
+        prof.append(av); prof.append(pc)
+        g = Gtk.GestureClick(); g.connect("released", lambda *_: self.open("accounts")); prof.add_controller(g)
+        sb.append(prof)
+        self.search = Gtk.SearchEntry(placeholder_text="Find a setting")
+        self.search.set_margin_start(8); self.search.set_margin_end(8)
+        self.search.connect("search-changed", self.on_search)
+        sb.append(self.search)
+        self.nav = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
+        self.nav.add_css_class("set-nav"); self.nav.add_css_class("navigation-sidebar")
+        self.rows = {}
+        for key, title, icon, kw in PAGES:
+            r = Gtk.ListBoxRow()
+            b = Gtk.Box(spacing=12)
+            b.append(Gtk.Image(icon_name=icon, pixel_size=18))
+            b.append(Gtk.Label(label=title, xalign=0))
+            r.set_child(b); r.key = key; r.kw = (title + " " + kw).lower()
+            self.nav.append(r); self.rows[key] = r
+        self.nav.connect("row-selected", lambda lb, r: r and not getattr(self, "_syncing", False) and self.show(r.key))
+        sc = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        sc.set_child(self.nav)
+        sb.append(sc)
+        side.set_content(sb)
+        self.split.set_sidebar(Adw.NavigationPage(title="Settings", child=side))
+
+        # content
+        self.content = Adw.ToolbarView()
+        self.chead = Adw.HeaderBar()
+        self.spin = Gtk.Spinner()
+        self.chead.pack_end(self.spin)
+        self.content.add_top_bar(self.chead)
+        self.toasts = Adw.ToastOverlay()
+        self.content.set_content(self.toasts)
+        self.cpage = Adw.NavigationPage(title="System", child=self.content)
+        self.split.set_content(self.cpage)
+        self.live = []
+        self.nav.select_row(self.rows["system"])
+
+    def toast(self, t):
+        self.toasts.add_toast(Adw.Toast(title=t, timeout=3))
+
+    def on_search(self, e):
+        q = e.get_text().strip().lower()
+        first = None
+        for key, r in self.rows.items():
+            vis = not q or all(w in r.kw for w in q.split())
+            r.set_visible(vis)
+            if vis and first is None:
+                first = r
+        if q and first is not None:
+            self.nav.select_row(first)
+
+    def open(self, page):
+        top = SUB.get(page, page)
+        if top in self.rows:
+            self.nav.select_row(self.rows[top])
+            if page != top:
+                self.show(page)
+
+    def stop_live(self):
+        for t in self.live:
+            try:
+                GLib.source_remove(t)
+            except Exception:
+                pass
+        self.live = []
+
+    def show(self, key):
+        self.stop_live()
+        top_key = SUB.get(key, key)
+        r = self.rows.get(top_key)
+        if r is not None and self.nav.get_selected_row() is not r:
+            self._syncing = True
+            self.nav.select_row(r)
+            self._syncing = False
+        title = dict((k, t) for k, t, _, _ in PAGES).get(key) or key.capitalize()
+        names = {"display": "Display", "sound": "Sound", "notifications": "Notifications", "power": "Power & battery",
+                 "storage": "Storage", "graphics": "Graphics", "about": "About", "mouse": "Mouse & touchpad",
+                 "keyboard": "Keyboard", "printers": "Printers", "startup": "Startup apps", "defaults": "Default apps",
+                 "signin": "Sign-in options", "hotkeys": "Lucid hotkeys", "captures": "Captures"}
+        title = names.get(key, title)
+        sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+        clamp = Adw.Clamp(maximum_size=860)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(box, "set_margin_" + m)(18)
+        crumbs = Gtk.Box(spacing=6)
+        top = SUB.get(key)
+        if top:
+            back = Gtk.Button(label=dict((k, t) for k, t, _, _ in PAGES)[top], css_classes=["flat"])
+            back.connect("clicked", lambda *_: self.show(top))
+            crumbs.append(back)
+            crumbs.append(Gtk.Label(label="›", css_classes=["set-page-title"]))
+        crumbs.append(Gtk.Label(label=title, xalign=0, css_classes=["set-page-title"]))
+        box.append(crumbs)
+        clamp.set_child(box); sc.set_child(clamp)
+        self.toasts.set_child(sc)
+        self.cpage.set_title(title)
+        try:
+            getattr(self, "page_" + key)(box)
+        except Exception as e:  # noqa: BLE001
+            import traceback; traceback.print_exc()
+            box.append(row("This page hit a problem", str(e), btn("Report a problem", cb=lambda: self.report("Settings: " + key, str(e)))))
+        self.split.set_show_content(True)
+
+    def every(self, sec, fn):
+        self.live.append(GLib.timeout_add_seconds(sec, lambda: (fn(), True)[1]))
+
+    def report(self, what, details=""):
+        s, body = report.build("Lucid Settings", note=what, details=details)
+        how = report.send(s, body)
+        self.toast("Your email app is open with the report" if how == "app" else "Gmail is open with the report")
+
+    def embed(self, cls, box):
+        """Show one of Lucid's own pages (Graphics, Sign-in, Update, Doctor) right here in Settings."""
+        css = None
+        for fn in vars(cls).values():
+            g = getattr(fn, "__globals__", None)
+            if g is not None:
+                css = g.get("CSS"); break
+        if css and cls.__module__ not in getattr(self, "_css_loaded", set()):
+            prov = Gtk.CssProvider(); prov.load_from_data(ui.themed_css(css))
+            Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 2)
+            self._css_loaded = getattr(self, "_css_loaded", set()) | {cls.__module__}
+        o = cls()
+        o.win = self.win
+        o.toasts = self.toasts
+        o.spin = self.spin
+        o.box = box
+        return o
+
+    # ================================================================== SYSTEM
+    def page_system(self, box):
+        for key, t, sub, icon in (("display", "Display", "Resolution, refresh rate, size, night light", "video-display-symbolic"),
+                                  ("sound", "Sound", "Speakers, microphone, volume", "audio-volume-high-symbolic"),
+                                  ("notifications", "Notifications", "Do not disturb", "preferences-system-notifications-symbolic"),
+                                  ("power", "Power & battery", "Power mode, screen and sleep", "battery-good-symbolic"),
+                                  ("storage", "Storage", "Space used and free", "drive-harddisk-symbolic"),
+                                  ("graphics", "Graphics", "Built-in graphics, power, sharper games, eGPU", "lucid-egpu"),
+                                  ("about", "About", "This computer and Lucid", "help-about-symbolic")):
+            box.append(row(t, sub, icon=icon, on_click=lambda k=key: self.show(k)))
+
+    # ---- display
+    def outputs(self):
+        code, q = sh(["xrandr", "--query"])
+        outs, cur = [], None
+        for line in q.splitlines():
+            m = re.match(r"^(\S+) connected( primary)?", line)
+            if m:
+                cur = {"name": m.group(1), "modes": [], "mode": None, "rate": None}
+                outs.append(cur); continue
+            if re.match(r"^\S", line):
+                cur = None; continue
+            m = re.match(r"^\s+(\d+x\d+)\S*\s+(.*)$", line)
+            if cur and m:
+                rates = re.findall(r"(\d+\.\d+)(\*?)", m.group(2))
+                cur["modes"].append((m.group(1), [r for r, _ in rates]))
+                for r, star in rates:
+                    if star:
+                        cur["mode"], cur["rate"] = m.group(1), r
+        return outs
+
+    def page_display(self, box):
+        for o in self.outputs():
+            box.append(group(o["name"]))
+            modes = [m for m, _ in o["modes"]]
+            box.append(row("Resolution", "How sharp and how much fits", combo([(m, m.replace("x", " × ")) for m in modes], o["mode"],
+                           lambda v, o=o: self.set_mode(o, v, None))))
+            rates = next((r for m, r in o["modes"] if m == o["mode"]), [])
+            box.append(row("Refresh rate", "Higher is smoother", combo([(r, "%.0f Hz" % float(r)) for r in rates], o["rate"],
+                           lambda v, o=o: self.set_mode(o, o["mode"], v))))
+        box.append(group("Size"))
+        _, out = sh(["/usr/local/bin/lucid-screen-size", "status"])
+        try:
+            cur = json.loads(out)["size"]
+        except Exception:
+            cur = 100
+        adj = Gtk.Adjustment(value=cur, lower=70, upper=125, step_increment=5)
+        sc = Gtk.Scale(adjustment=adj, draw_value=True, hexpand=True, digits=0)
+        sc.set_size_request(260, -1)
+        sc.set_format_value_func(lambda s, v: "%d%%" % v)
+        for v in (70, 100, 125):
+            sc.add_mark(v, Gtk.PositionType.BOTTOM, {70: "Smaller", 100: "Normal", 125: "Bigger"}[v])
+        state = {"t": None}
+
+        def changed(s):
+            v = int(round(s.get_value() / 5) * 5)
+            if state["t"]:
+                GLib.source_remove(state["t"])
+            state["t"] = GLib.timeout_add(600, lambda: (self.try_size(v, cur, sc), False)[1])
+        sc.connect("value-changed", changed)
+        box.append(row("Make everything smaller or bigger", "Smaller fits more windows side by side", sc))
+        box.append(group("Brightness & color"))
+        box.append(switch_row("Night light", "Warmer colors in the evening, easier on your eyes",
+                              "org.cinnamon.settings-daemon.plugins.color", "night-light-enabled"))
+        box.append(row("More display options", "Arrange screens, rotate, mirror", icon="preferences-desktop-display-symbolic",
+                       on_click=lambda: launch([CS, "display"])))
+
+    def set_mode(self, o, mode, rate):
+        prev = (o["mode"], o["rate"])
+        cmd = ["xrandr", "--output", o["name"], "--mode", mode] + (["--rate", rate] if rate else [])
+        sh(cmd)
+        self.keep_dialog("Keep these display settings?",
+                         lambda: self.show("display"),
+                         lambda: (sh(["xrandr", "--output", o["name"], "--mode", prev[0], "--rate", prev[1]]), self.show("display")))
+
+    def try_size(self, v, cur, sc):
+        if v == cur:
+            return
+        code, _ = sh(["/usr/local/bin/lucid-screen-size", str(v), "--try"])
+        if code != 0:
+            self.toast("That size didn't work on this screen"); return
+        self.keep_dialog("Keep this size?", lambda: (sh(["/usr/local/bin/lucid-screen-size", str(v)]), self.show("display")),
+                         lambda: (sh(["/usr/local/bin/lucid-screen-size", str(cur)]), self.show("display")))
+
+    def keep_dialog(self, heading, keep, back):
+        left = [15]
+        d = Adw.AlertDialog(heading=heading, body="Going back in 15 seconds.")
+        d.add_response("back", "Go back"); d.add_response("keep", "Keep")
+        d.set_response_appearance("keep", Adw.ResponseAppearance.SUGGESTED)
+        d.set_close_response("back")
+        st = {"done": False}
+
+        def tick():
+            left[0] -= 1
+            if st["done"]:
+                return False
+            if left[0] <= 0:
+                d.close(); return False
+            d.set_body("Going back in %d seconds." % left[0]); return True
+        t = GLib.timeout_add(1000, tick)
+
+        def resp(_d, r):
+            if st["done"]:
+                return
+            st["done"] = True
+            (keep if r == "keep" else back)()
+        d.connect("response", resp)
+        d.present(self.win)
+
+    # ---- sound
+    def wp_nodes(self):
+        code, out = sh(["wpctl", "status"])
+        sec, res = None, {"sinks": [], "sources": []}
+        audio = False
+        for line in out.splitlines():
+            if line.startswith("Audio"):
+                audio = True; continue
+            if line.startswith("Video") or line.startswith("Settings"):
+                audio = False
+            if not audio:
+                continue
+            if "Sinks:" in line:
+                sec = "sinks"; continue
+            if "Sources:" in line:
+                sec = "sources"; continue
+            if re.search(r"(Filters|Streams|Devices):", line):
+                sec = None; continue
+            m = re.match(r"^[\s│├└─]*(\*)?\s*(\d+)\.\s+(.+?)(?:\s+\[vol:\s*([\d.]+)(\s+MUTED)?\])?\s*$", line)
+            if sec and m:
+                res[sec].append({"id": m.group(2), "name": m.group(3), "default": bool(m.group(1)),
+                                 "vol": float(m.group(4)) if m.group(4) else None, "muted": bool(m.group(5))})
+        return res
+
+    def page_sound(self, box):
+        n = self.wp_nodes()
+        for kind, title, target in (("sinks", "Output", "@DEFAULT_AUDIO_SINK@"), ("sources", "Input", "@DEFAULT_AUDIO_SOURCE@")):
+            box.append(group(title))
+            devs = n[kind]
+            if not devs:
+                box.append(row("No %s devices found" % title.lower()))
+                continue
+            cur = next((d["id"] for d in devs if d["default"]), devs[0]["id"])
+            box.append(row("Choose where sound plays" if kind == "sinks" else "Choose a microphone", None,
+                           combo([(d["id"], d["name"]) for d in devs], cur, lambda v, t=title: (sh(["wpctl", "set-default", v]), self.show("sound")))))
+            d0 = next((d for d in devs if d["default"]), devs[0])
+            adj = Gtk.Adjustment(value=round((d0["vol"] or 0) * 100), lower=0, upper=100, step_increment=1)
+            s = Gtk.Scale(adjustment=adj, draw_value=True, digits=0, hexpand=True)
+            s.set_size_request(260, -1)
+            s.connect("value-changed", lambda w, tg=target: sh(["wpctl", "set-volume", tg, "%.2f" % (w.get_value() / 100)]))
+            box.append(row("Volume", None, s))
+            m = Gtk.Switch(active=d0["muted"])
+            m.connect("notify::active", lambda w, _p, tg=target: sh(["wpctl", "set-mute", tg, "1" if w.get_active() else "0"]))
+            box.append(row("Mute", None, m))
+        box.append(group("More"))
+        box.append(row("System sounds", "Sounds for your Lucid style", icon="audio-x-generic-symbolic", on_click=lambda: self.show("personalize")))
+        box.append(row("Advanced sound", "Every device and app", icon="audio-card-symbolic", on_click=lambda: launch(["pavucontrol"]) if shutil.which("pavucontrol") else launch([CS, "sound"])))
+
+    # ---- notifications
+    def page_notifications(self, box):
+        box.append(switch_row("Do not disturb", "Hide pop-up notifications", "org.cinnamon.desktop.notifications",
+                              "display-notifications", invert=True))
+        box.append(switch_row("Notification sounds", None, "org.cinnamon.desktop.notifications", "notification-sound-enabled")
+                   if gs("org.cinnamon.desktop.notifications", "notification-sound-enabled") else row("Notification sounds", "Set in Personalization › Sounds"))
+
+    # ---- power
+    def page_power(self, box):
+        bat = next((p for p in glob.glob("/sys/class/power_supply/*") if open(p + "/type").read().strip() == "Battery"), None)
+        if bat:
+            pct = int(open(bat + "/capacity").read().strip())
+            st = open(bat + "/status").read().strip()
+            pb = Gtk.ProgressBar(fraction=pct / 100); pb.add_css_class("set-bar"); pb.set_size_request(200, -1)
+            box.append(row("Battery %d%%" % pct, {"Charging": "Charging", "Full": "Full", "Discharging": "On battery"}.get(st, st), pb))
+        code, out = sh(["/usr/local/sbin/lucid-igpu", "status"])
+        try:
+            ig = json.loads(out)
+        except Exception:
+            ig = {}
+        if ig.get("power_available"):
+            opts = [("auto", "Automatic (recommended)"), ("performance", "Best performance"), ("balanced", "Balanced"), ("power-saver", "Battery saver")]
+            box.append(row("Power mode", "Automatic: full speed plugged in, balanced on battery",
+                           combo(opts, ig.get("power_mode", "auto"), lambda v: ui.run_bg(lambda: ui.root_run(["/usr/local/sbin/lucid-igpu", "power", v]),
+                                                                                      lambda r: self.toast("Power mode changed")))))
+        p = "org.cinnamon.settings-daemon.plugins.power"
+        times = [(0, "Never"), (60, "1 minute"), (300, "5 minutes"), (600, "10 minutes"), (900, "15 minutes"), (1800, "30 minutes"), (3600, "1 hour")]
+        for key, t in (("sleep-display-ac", "Turn off the screen (plugged in)"), ("sleep-display-battery", "Turn off the screen (on battery)"),
+                       ("sleep-inactive-ac-timeout", "Sleep after (plugged in)"), ("sleep-inactive-battery-timeout", "Sleep after (on battery)")):
+            s = gs(p, key)
+            if s is None or ("battery" in key and not bat):
+                continue
+            box.append(row(t, None, combo(times, s.get_int(key), lambda v, s=s, k=key: s.set_int(k, v))))
+
+    # ---- storage
+    def page_storage(self, box):
+        for path, title in (("/", "This computer"), (os.path.expanduser("~"), "Your files")):
+            try:
+                st = os.statvfs(path)
+                total, free = st.f_blocks * st.f_frsize, st.f_bavail * st.f_frsize
+            except OSError:
+                continue
+            if path != "/":
+                code, out = sh(["du", "-sb", path], 60)
+                used = int(out.split()[0]) if code == 0 and out.split() else 0
+                box.append(row(title, "%s used" % fmt_size(used), icon="folder-symbolic"))
+                continue
+            pb = Gtk.ProgressBar(fraction=(total - free) / total); pb.add_css_class("set-bar"); pb.set_size_request(240, -1)
+            box.append(row(title, "%s free of %s" % (fmt_size(free), fmt_size(total)), pb, icon="drive-harddisk-symbolic"))
+        box.append(row("Free up space", "Lucid Doctor cleans old files safely", icon="edit-clear-all-symbolic", on_click=lambda: self.show("help")))
+        box.append(row("Drives and USB sticks", None, icon="drive-removable-media-symbolic", on_click=lambda: launch(["gnome-disks"])))
+
+    # ---- graphics (the Graphics Center, built in)
+    def page_graphics(self, box):
+        import importlib.machinery, importlib.util
+        spec = importlib.util.spec_from_loader("lucid_egpu", importlib.machinery.SourceFileLoader("lucid_egpu", "/usr/local/bin/lucid-egpu"))
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        box.append(inner)
+        self.graphics = self.embed(mod.EGPU, inner)
+        self.graphics.refresh()
+
+    # ---- about
+    def page_about(self, box):
+        hw = ui.hardware()
+        b = {}
+        try:
+            b = dict(l.strip().split("=", 1) for l in open("/etc/lucid/build") if "=" in l)
+        except Exception:
+            pass
+        m = hw.get("machine", {})
+        items = [("Device", ("%s %s" % (m.get("vendor", ""), m.get("model", ""))).strip() or os.uname().nodename),
+                 ("Processor", hw.get("cpu", {}).get("name", "")), ("Memory", "%s GB" % hw.get("ram_gb", "?"))]
+        for g in hw.get("gpus", []):
+            items.append(("Graphics", g.get("name", "")))
+        items += [("Lucid", "Lucid OS %s (build %s)" % (b.get("version", "1.0"), b.get("build", "?"))), ("Computer name", os.uname().nodename)]
+        for t, v in items:
+            box.append(row(t, v))
+        box.append(btn("Copy", cb=lambda: (report.copy("\n".join("%s: %s" % x for x in items)), self.toast("Copied"))))
+
+    # ================================================================== BLUETOOTH & DEVICES
+    def page_bluetooth(self, box):
+        code, out = sh(["bluetoothctl", "show"], 8)
+        has = code == 0 and "Controller" in out
+        powered = "Powered: yes" in out
+        sw = Gtk.Switch(active=powered, sensitive=has)
+        sw.connect("notify::active", lambda w, _p: (sh(["bluetoothctl", "power", "on" if w.get_active() else "off"], 8),
+                                                     GLib.timeout_add(800, lambda: (self.show("bluetooth"), False)[1])))
+        box.append(row("Bluetooth", "On" if powered else ("Off" if has else "No Bluetooth on this computer"), sw, icon="bluetooth-active-symbolic"))
+        if has and powered:
+            code, devs = sh(["bluetoothctl", "devices", "Paired"], 8)
+            for line in devs.splitlines():
+                p = line.split(" ", 2)
+                if len(p) == 3:
+                    _, info = sh(["bluetoothctl", "info", p[1]], 8)
+                    conn = "Connected: yes" in info
+                    b = btn("Disconnect" if conn else "Connect",
+                            cb=lambda mac=p[1], c=conn: ui.run_bg(lambda: sh(["bluetoothctl", "disconnect" if c else "connect", mac], 20),
+                                                                  lambda r: self.show("bluetooth")))
+                    box.append(row(p[2], "Connected" if conn else "Paired", b, icon="bluetooth-symbolic"))
+            box.append(btn("Add a device", True, lambda: launch(["blueman-manager"])))
+        box.append(group("Devices"))
+        box.append(row("Mouse & touchpad", "Speed, scrolling, tap to click", icon="input-mouse-symbolic", on_click=lambda: self.show("mouse")))
+        box.append(row("Keyboard", "Typing and shortcuts", icon="input-keyboard-symbolic", on_click=lambda: self.show("keyboard")))
+        box.append(row("Printers", None, icon="printer-symbolic", on_click=lambda: self.show("printers")))
+
+    def page_mouse(self, box):
+        m, t = "org.cinnamon.desktop.peripherals.mouse", "org.cinnamon.desktop.peripherals.touchpad"
+        for schema, title in ((m, "Mouse"), (t, "Touchpad")):
+            s = gs(schema, "speed")
+            if s is None:
+                continue
+            box.append(group(title))
+            adj = Gtk.Adjustment(value=s.get_double("speed"), lower=-1, upper=1, step_increment=0.1)
+            sc = Gtk.Scale(adjustment=adj, draw_value=False, hexpand=True); sc.set_size_request(240, -1)
+            sc.connect("value-changed", lambda w, s=s: s.set_double("speed", w.get_value()))
+            box.append(row("Pointer speed", None, sc))
+            box.append(switch_row("Natural scrolling", "Content moves the way your fingers move", schema, "natural-scroll"))
+            if schema == t:
+                box.append(switch_row("Tap to click", None, t, "tap-to-click"))
+                box.append(switch_row("Turn off the touchpad while typing", None, t, "disable-while-typing"))
+        box.append(switch_row("Left-handed mouse", "Swap the left and right buttons", m, "left-handed"))
+
+    def page_keyboard(self, box):
+        k = "org.cinnamon.desktop.peripherals.keyboard"
+        s = gs(k, "delay")
+        if s:
+            adj = Gtk.Adjustment(value=s.get_uint("delay"), lower=150, upper=1000, step_increment=50)
+            sc = Gtk.Scale(adjustment=adj, draw_value=False, hexpand=True); sc.set_size_request(240, -1)
+            sc.connect("value-changed", lambda w: s.set_uint("delay", int(w.get_value())))
+            box.append(row("Repeat delay", "How long to hold a key before it repeats", sc))
+        box.append(row("Keyboard layouts", "Languages you type in", icon="input-keyboard-symbolic", on_click=lambda: launch([CS, "keyboard", "-t", "layouts"])))
+        box.append(row("Keyboard shortcuts", "Change any shortcut", icon="preferences-desktop-keyboard-shortcuts-symbolic",
+                       on_click=lambda: launch([CS, "keyboard", "-t", "shortcuts"])))
+
+    def page_printers(self, box):
+        code, out = sh(["lpstat", "-p"], 8)
+        printers = [l.split()[1] for l in out.splitlines() if l.startswith("printer")]
+        for p in printers:
+            box.append(row(p, "Ready", icon="printer-symbolic"))
+        if not printers:
+            box.append(row("No printers yet", "Most printers on your Wi-Fi show up by themselves"))
+        box.append(btn("Add a printer", True, lambda: launch(["system-config-printer"])))
+
+    # ================================================================== NETWORK
+    def page_network(self, box):
+        code, radio = sh(["nmcli", "radio", "wifi"], 8)
+        on = radio.strip() == "enabled"
+        sw = Gtk.Switch(active=on)
+        sw.connect("notify::active", lambda w, _p: (sh(["nmcli", "radio", "wifi", "on" if w.get_active() else "off"], 8),
+                                                     GLib.timeout_add(1500, lambda: (self.show("network"), False)[1])))
+        box.append(row("Wi-Fi", "On" if on else "Off", sw, icon="network-wireless-symbolic"))
+        code, all_ = sh(["nmcli", "radio", "all"], 8)
+        air = Gtk.Switch(active="disabled" in all_.splitlines()[-1] if all_.strip() else False)
+        air.connect("notify::active", lambda w, _p: (sh(["nmcli", "radio", "all", "off" if w.get_active() else "on"], 8),
+                                                      GLib.timeout_add(1500, lambda: (self.show("network"), False)[1])))
+        box.append(row("Airplane mode", "Turns off Wi-Fi and Bluetooth", air, icon="airplane-mode-symbolic"))
+        code, dev = sh(["nmcli", "-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device"], 8)
+        for line in dev.splitlines():
+            p = line.split(":")
+            if len(p) >= 4 and p[1] == "ethernet":
+                box.append(row("Ethernet", ("Connected" if p[2] == "connected" else "Not connected"), icon="network-wired-symbolic"))
+        if on:
+            box.append(group("Networks"))
+            spin = Gtk.Spinner(spinning=True, halign=Gtk.Align.START); box.append(spin)
+            lst = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6); box.append(lst)
+
+            def scan():
+                return sh(["nmcli", "-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "device", "wifi", "list", "--rescan", "auto"], 25)[1]
+
+            def show(out):
+                spin.set_visible(False)
+                seen = set()
+                if isinstance(out, Exception):
+                    out = ""
+                for line in out.splitlines():
+                    p = re.split(r"(?<!\\):", line)
+                    if len(p) < 4 or not p[1] or p[1] in seen:
+                        continue
+                    seen.add(p[1])
+                    ssid = p[1].replace("\\:", ":")
+                    cur = p[0] == "*"
+                    sec = p[3] not in ("", "--")
+                    b = btn("Disconnect" if cur else "Connect", not cur,
+                            cb=lambda s=ssid, c=cur, sc_=sec: self.wifi(s, c, sc_))
+                    lst.append(row(ssid, ("Connected · " if cur else "") + ("Secured" if sec else "Open") + " · signal %s%%" % p[2], b,
+                                   icon="network-wireless-signal-%s-symbolic" % ("excellent" if int(p[2] or 0) > 75 else "good" if int(p[2] or 0) > 50 else "ok" if int(p[2] or 0) > 25 else "weak")))
+            ui.run_bg(scan, show)
+        box.append(group("More"))
+        box.append(row("VPN and advanced settings", None, icon="network-vpn-symbolic", on_click=lambda: launch(["nm-connection-editor"])))
+
+    def wifi(self, ssid, connected, secured):
+        if connected:
+            ui.run_bg(lambda: sh(["nmcli", "connection", "down", "id", ssid], 20), lambda r: self.show("network")); return
+        code, saved = sh(["nmcli", "-t", "-f", "NAME", "connection", "show"], 8)
+        if ssid in saved.splitlines() or not secured:
+            self.spin.start()
+            ui.run_bg(lambda: sh(["nmcli", "device", "wifi", "connect", ssid], 40),
+                      lambda r: (self.spin.stop(), self.toast("Connected to " + ssid if not isinstance(r, Exception) and r[0] == 0 else "Couldn't connect"), self.show("network")))
+            return
+        d = Adw.AlertDialog(heading="Connect to %s" % ssid, body="Type the Wi-Fi password.")
+        e = Gtk.PasswordEntry(show_peek_icon=True); d.set_extra_child(e)
+        d.add_response("cancel", "Cancel"); d.add_response("ok", "Connect")
+        d.set_response_appearance("ok", Adw.ResponseAppearance.SUGGESTED)
+
+        def resp(_d, r):
+            if r != "ok":
+                return
+            pw = e.get_text()
+            self.spin.start()
+            ui.run_bg(lambda: sh(["nmcli", "device", "wifi", "connect", ssid, "password", pw], 40),
+                      lambda r: (self.spin.stop(), self.toast("Connected to " + ssid if not isinstance(r, Exception) and r[0] == 0 else "Wrong password or out of range"),
+                                 self.show("network")))
+        d.connect("response", resp)
+        d.present(self.win)
+
+    # ================================================================== PERSONALIZATION
+    def page_personalize(self, box):
+        import lookpage
+        box.append(lookpage.LookPage(lambda: self.win))
+        box.append(group("Background"))
+        box.append(row("Choose a picture", "Your own photo as the background", icon="preferences-desktop-wallpaper-symbolic", on_click=self.pick_wallpaper))
+        box.append(group("Windows"))
+        try:
+            look = json.load(open(os.path.join(GLib.get_user_config_dir(), "lucid", "look.json")))
+        except Exception:
+            look = {}
+        sw = Gtk.Switch(active=look.get("window_fit", True))
+        sw.connect("notify::active", lambda w, _p: sh(["/usr/local/bin/lucid-look", "window-fit", "on" if w.get_active() else "off"]))
+        box.append(row("New windows fit the screen", "They open at a size that fits and always stay fully visible. Super+Z lays them out.", sw))
+
+    def pick_wallpaper(self):
+        d = Gtk.FileDialog(title="Choose a picture")
+        f = Gtk.FileFilter(); f.set_name("Pictures"); f.add_mime_type("image/*")
+        st = Gio.ListStore.new(Gtk.FileFilter); st.append(f); d.set_filters(st)
+
+        def done(dlg, res):
+            try:
+                fl = dlg.open_finish(res)
+            except GLib.Error:
+                return
+            s = Gio.Settings.new("org.cinnamon.desktop.background")
+            s.set_string("picture-uri", fl.get_uri())
+            self.toast("Background changed")
+        d.open(self.win, None, done)
+
+    # ================================================================== APPS
+    def page_apps(self, box):
+        box.append(row("Startup apps", "Apps that open when you sign in", icon="system-run-symbolic", on_click=lambda: self.show("startup")))
+        box.append(row("Default apps", "Which app opens web links, email, music, videos and pictures", icon="preferences-other-symbolic",
+                       on_click=lambda: self.show("defaults")))
+        box.append(row("Get more apps", None, icon="org.gnome.Software", on_click=lambda: launch(["gnome-software"])))
+        box.append(group("Installed apps"))
+        q = Gtk.SearchEntry(placeholder_text="Search apps")
+        box.append(q)
+        lst = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        box.append(lst)
+        apps = sorted([a for a in Gio.AppInfo.get_all() if a.should_show()], key=lambda a: a.get_display_name().lower())
+
+        def fill(*_):
+            while lst.get_first_child():
+                lst.remove(lst.get_first_child())
+            t = q.get_text().lower()
+            for a in apps:
+                if t and t not in a.get_display_name().lower():
+                    continue
+                rb = Gtk.Box(spacing=6)
+                o = btn("Open", cb=lambda a=a: a.launch([], None)); rb.append(o)
+                u = btn("Uninstall", cb=lambda a=a: self.uninstall(a)); rb.append(u)
+                r = row(a.get_display_name(), a.get_description() or "", rb)
+                ic = a.get_icon()
+                if ic:
+                    img = Gtk.Image.new_from_gicon(ic); img.set_pixel_size(24); r.prepend(img)
+                lst.append(r)
+        q.connect("search-changed", fill)
+        fill()
+
+    def uninstall(self, a):
+        fn = a.get_filename() or ""
+        name = a.get_display_name()
+        fp = None
+        m = re.search(r"/flatpak/exports/share/applications/(.+)\.desktop$", fn)
+        if m:
+            fp = m.group(1)
+        if fn.startswith("/usr/local/") or "/lucid-" in fn:
+            self.toast("%s is part of Lucid and can't be removed" % name); return
+        d = Adw.AlertDialog(heading="Uninstall %s?" % name, body="It will be removed from this computer. Your own files stay.")
+        d.add_response("cancel", "Cancel"); d.add_response("ok", "Uninstall")
+        d.set_response_appearance("ok", Adw.ResponseAppearance.DESTRUCTIVE)
+
+        def resp(_d, r):
+            if r != "ok":
+                return
+            self.spin.start()
+            if fp:
+                work = lambda: sh(["flatpak", "uninstall", "-y", "--noninteractive", fp], 600)
+            else:
+                code, owner = sh(["dpkg", "-S", fn])
+                pkg = owner.split(":")[0].strip() if code == 0 else ""
+                if not pkg:
+                    self.spin.stop(); self.toast("Couldn't tell how %s was installed" % name); return
+                work = lambda: ui.root_run(["apt-get", "remove", "-y", pkg], 900)
+            ui.run_bg(work, lambda r: (self.spin.stop(), self.toast("%s removed" % name if not isinstance(r, Exception) and r[0] == 0 else "%s wasn't removed" % name),
+                                       self.show("apps")))
+        d.connect("response", resp)
+        d.present(self.win)
+
+    def page_startup(self, box):
+        import importlib.machinery, importlib.util
+        spec = importlib.util.spec_from_loader("lucid_tm", importlib.machinery.SourceFileLoader("lucid_tm", "/usr/local/bin/lucid-task-manager"))
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        tm = self.embed(mod.TaskManager, box)
+        tm.toast = self.toast
+        w = tm.build_startup()
+        w.set_vexpand(False)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(w, "set_margin_" + m)(0)
+        sc = w.get_last_child()
+        if isinstance(sc, Gtk.ScrolledWindow):
+            sc.set_propagate_natural_height(True)
+        box.append(w)
+
+    def page_defaults(self, box):
+        kinds = [("x-scheme-handler/http", "Web browser", "WebBrowser"), ("x-scheme-handler/mailto", "Email", "Email"),
+                 ("audio/mpeg", "Music", "Audio"), ("video/mp4", "Videos", "Video"), ("image/jpeg", "Pictures", "Graphics"),
+                 ("application/pdf", "PDFs", None), ("inode/directory", "Files", None)]
+        for mime, title, cat in kinds:
+            apps = Gio.AppInfo.get_all_for_type(mime)
+            if not apps:
+                continue
+            cur = Gio.AppInfo.get_default_for_type(mime, False)
+            ids = [(a.get_id(), a.get_display_name()) for a in apps]
+
+            def set_default(v, mime=mime, apps=apps):
+                a = next(x for x in apps if x.get_id() == v)
+                a.set_as_default_for_type(mime)
+                if mime == "x-scheme-handler/http":
+                    for m in ("x-scheme-handler/https", "text/html"):
+                        a.set_as_default_for_type(m)
+                self.toast("Saved")
+            box.append(row(title, None, combo(ids, cur.get_id() if cur else None, set_default)))
+
+    # ================================================================== ACCOUNTS
+    def page_accounts(self, box):
+        name = USER.pw_gecos.split(",")[0] or USER.pw_name
+        box.append(row(name, "Local account · " + USER.pw_name, icon="avatar-default-symbolic"))
+        box.append(row("Sign-in options", "Password, PIN and face", icon="lucid-signin", on_click=lambda: self.show("signin")))
+        box.append(row("Change your picture", None, icon="camera-photo-symbolic", on_click=self.pick_face))
+        box.append(row("Change your password", None, icon="dialog-password-symbolic", on_click=lambda: launch([CS, "user"])))
+        box.append(row("Other people on this computer", None, icon="system-users-symbolic", on_click=lambda: launch([CS, "users"])))
+
+    def pick_face(self):
+        d = Gtk.FileDialog(title="Choose a picture")
+
+        def done(dlg, res):
+            try:
+                fl = dlg.open_finish(res)
+            except GLib.Error:
+                return
+            try:
+                shutil.copyfile(fl.get_path(), os.path.expanduser("~/.face"))
+                self.toast("Picture changed")
+            except Exception as e:  # noqa: BLE001
+                self.toast(str(e))
+        d.open(self.win, None, done)
+
+    def page_signin(self, box):
+        import importlib.machinery, importlib.util
+        spec = importlib.util.spec_from_loader("lucid_si", importlib.machinery.SourceFileLoader("lucid_si", "/usr/local/bin/lucid-signin"))
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        box.append(inner)
+        si = self.embed(mod.SignIn, inner)
+        si.busy = False
+        si.chip = None
+        si.refresh()
+        ui.run_bg(mod.has_chip, lambda r: (setattr(si, "chip", r is True), si.refresh()))
+
+    # ================================================================== TIME & LANGUAGE
+    def page_time(self, box):
+        code, out = sh(["timedatectl", "show"])
+        v = dict(l.split("=", 1) for l in out.splitlines() if "=" in l)
+        ntp = v.get("NTP") == "yes"
+        sw = Gtk.Switch(active=ntp)
+        sw.connect("notify::active", lambda w, _p: ui.run_bg(lambda: sh(["timedatectl", "set-ntp", "true" if w.get_active() else "false"], 60),
+                                                              lambda r: self.toast("Saved")))
+        box.append(row("Set the time automatically", "From the internet", sw))
+        code, zones = sh(["timedatectl", "list-timezones"])
+        zl = zones.split()
+        if zl:
+            cur = v.get("Timezone", "")
+            box.append(row("Time zone", None, combo([(z, z.replace("_", " ")) for z in zl], cur,
+                       lambda z: ui.run_bg(lambda: sh(["timedatectl", "set-timezone", z], 60), lambda r: self.toast("Time zone changed")))))
+        box.append(switch_row("24-hour clock", None, "org.cinnamon.desktop.interface", "clock-use-24h"))
+        box.append(row("Language & region", "Language, formats and input", icon="preferences-desktop-locale-symbolic",
+                       on_click=lambda: launch([CS, "language"])))
+
+    # ================================================================== GAMING
+    def page_gaming(self, box):
+        import importlib.machinery, importlib.util
+        spec = importlib.util.spec_from_loader("lucid_egpu", importlib.machinery.SourceFileLoader("lucid_egpu", "/usr/local/bin/lucid-egpu"))
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        box.append(inner)
+        g = self.embed(mod.EGPU, inner)
+
+        def fill():
+            while inner.get_first_child():
+                inner.remove(inner.get_first_child())
+            sp = Gtk.Spinner(spinning=True, halign=Gtk.Align.START); inner.append(sp)
+
+            def probe():
+                try:
+                    return mod.protonpick.summary()
+                except Exception:
+                    try:
+                        return mod.steamgames.games()
+                    except Exception:
+                        return []
+
+            def show(games):
+                while inner.get_first_child():
+                    inner.remove(inner.get_first_child())
+                inner.append(g.gamemode_card())
+                inner.append(g.sharp_card(games if isinstance(games, list) else []))
+            ui.run_bg(probe, show)
+        g.refresh = fill
+        box.append(row("Captures", "Screenshots and recordings (Print Screen, Super+G)", icon="camera-photo-symbolic", on_click=lambda: self.show("captures")))
+        fill()
+
+    def page_captures(self, box):
+        p = os.path.join(GLib.get_user_config_dir(), "lucid", "capture.json")
+        try:
+            c = json.load(open(p))
+        except Exception:
+            c = {}
+        c = dict({"mode": "shot", "target": "area", "computer_sound": True, "mic": False}, **c)
+
+        def save(k, v):
+            c[k] = v
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            json.dump(c, open(p, "w"), indent=2)
+        box.append(row("Print Screen opens the capture bar", "Screenshot or record · whole screen, a window or an area you drag"))
+        box.append(row("What to capture first", None, combo([("screen", "Whole screen"), ("window", "A window"), ("area", "An area")], c["target"],
+                                                           lambda v: save("target", v))))
+        for k, t in (("computer_sound", "Record computer sound"), ("mic", "Record my microphone")):
+            sw = Gtk.Switch(active=c[k]); sw.connect("notify::active", lambda w, _p, k=k: save(k, w.get_active()))
+            box.append(row(t, None, sw))
+        box.append(row("Screenshots folder", "Pictures › Screenshots", icon="folder-pictures-symbolic",
+                       on_click=lambda: launch(["xdg-open", os.path.join(GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES) or os.path.expanduser("~"), "Screenshots")])))
+        box.append(row("Recordings folder", "Videos › Lucid Recordings", icon="folder-videos-symbolic",
+                       on_click=lambda: launch(["xdg-open", os.path.join(GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_VIDEOS) or os.path.expanduser("~"), "Lucid Recordings")])))
+
+    # ================================================================== ACCESSIBILITY
+    def page_accessibility(self, box):
+        s = gs("org.cinnamon.desktop.interface", "text-scaling-factor")
+        if s:
+            adj = Gtk.Adjustment(value=s.get_double("text-scaling-factor") * 100, lower=80, upper=150, step_increment=5)
+            sc = Gtk.Scale(adjustment=adj, draw_value=True, digits=0, hexpand=True); sc.set_size_request(240, -1)
+            sc.set_format_value_func(lambda w, v: "%d%%" % v)
+            sc.connect("value-changed", lambda w: s.set_double("text-scaling-factor", round(w.get_value() / 5) * 5 / 100))
+            box.append(row("Text size", "Only the text, everything else stays", sc))
+        c = gs("org.cinnamon.desktop.interface", "cursor-size")
+        if c:
+            box.append(row("Mouse pointer size", None, combo([(24, "Normal"), (32, "Large"), (48, "Larger"), (64, "Largest")], c.get_int("cursor-size"),
+                                                           lambda v: c.set_int("cursor-size", v))))
+        box.append(switch_row("Magnifier", "Zoom in on part of the screen", "org.cinnamon.desktop.a11y.applications", "screen-magnifier-enabled"))
+        box.append(switch_row("Screen reader", "Reads the screen out loud", "org.cinnamon.desktop.a11y.applications", "screen-reader-enabled"))
+        box.append(switch_row("Sticky keys", "Press shortcuts one key at a time", "org.cinnamon.desktop.a11y.keyboard", "stickykeys-enable"))
+
+    # ================================================================== PRIVACY & SECURITY
+    def page_privacy(self, box):
+        ss = gs("org.cinnamon.desktop.screensaver", "lock-enabled")
+        if ss:
+            box.append(switch_row("Lock the screen when it turns off", None, "org.cinnamon.desktop.screensaver", "lock-enabled"))
+        idle = gs("org.cinnamon.desktop.session", "idle-delay")
+        if idle:
+            box.append(row("Lock after I'm away for", None, combo([(0, "Never"), (60, "1 minute"), (300, "5 minutes"), (600, "10 minutes"),
+                                                                  (900, "15 minutes"), (1800, "30 minutes")], idle.get_uint("idle-delay"),
+                                                                 lambda v: idle.set_uint("idle-delay", v))))
+        box.append(row("Sign-in options", "Password, PIN and face", icon="lucid-signin", on_click=lambda: self.show("signin")))
+        if shutil.which("ufw"):
+            code, out = sh(["systemctl", "is-active", "ufw"])
+            on = out.strip() == "active"
+            sw = Gtk.Switch(active=on)
+            sw.connect("notify::active", lambda w, _p: ui.run_bg(lambda: ui.root_run(["ufw", "enable" if w.get_active() else "disable"]),
+                                                                  lambda r: self.toast("Firewall " + ("on" if w.get_active() else "off"))))
+            box.append(row("Firewall", "Blocks connections you didn't ask for", sw, icon="security-high-symbolic"))
+        box.append(row("Restore points", "Go back to an earlier day if something breaks", icon="document-revert-symbolic",
+                       on_click=lambda: launch(["timeshift-launcher"])))
+
+    # ================================================================== UPDATE
+    def page_update(self, box):
+        import importlib.machinery, importlib.util
+        spec = importlib.util.spec_from_loader("lucid_up", importlib.machinery.SourceFileLoader("lucid_up", "/usr/local/bin/lucid-update-app"))
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        box.append(inner)
+        up = self.embed(mod.App, inner)
+        up.check()
+
+    # ================================================================== HELP
+    def page_help(self, box):
+        import importlib.machinery, importlib.util
+        spec = importlib.util.spec_from_loader("lucid_doc", importlib.machinery.SourceFileLoader("lucid_doc", "/usr/local/bin/lucid-doctor-app"))
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        doc = mod.Doctor()
+        doc.win = self.win
+        w = doc.build()
+        for m in ("top", "bottom", "start", "end"):
+            getattr(w, "set_margin_" + m)(0)
+        w.set_size_request(-1, 420)
+        box.append(w)
+        doc.scan()
+        box.append(group("More help"))
+        box.append(row("Report a problem", "Your email app opens with the report filled in", icon="dialog-warning-symbolic",
+                       on_click=lambda: launch(["/usr/local/bin/lucid-report-problem", "Lucid"])))
+        box.append(row("Lucid Assistant", "Ask anything about your computer (Super+C)", icon="lucid-assistant", on_click=lambda: launch(["/usr/local/bin/lucid-assistant"])))
+        box.append(row("Lucid hotkeys", "The same as Windows", icon="preferences-desktop-keyboard-shortcuts-symbolic", on_click=lambda: self.show("hotkeys")))
+
+    def page_hotkeys(self, box):
+        import importlib.machinery, importlib.util
+        spec = importlib.util.spec_from_loader("lucid_wel", importlib.machinery.SourceFileLoader("lucid_wel", "/usr/local/bin/lucid-welcome"))
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        box.append(Gtk.Label(label="Lucid uses the same hotkeys as Windows. Super is the Windows key.", xalign=0, css_classes=["set-row-sub"]))
+        for k, w in mod.SHORTCUTS:
+            box.append(row(w, None, Gtk.Label(label=k, css_classes=["lucid-accent", "set-row-title"])))
+        box.append(row("Change a hotkey", None, icon="preferences-desktop-keyboard-shortcuts-symbolic",
+                       on_click=lambda: launch([CS, "keyboard", "-t", "shortcuts"])))
+
+
+if __name__ == "__main__":
+    sys.exit(Settings().run(sys.argv))

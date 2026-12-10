@@ -44,7 +44,7 @@ class LookPage(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         self.win = window_getter
         prov = Gtk.CssProvider()
-        prov.load_from_data(CSS)
+        prov.load_from_data(__import__('lucidui').themed_css(CSS))
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 2)
         self.st = status()
         self.cards, self.swatches = {}, []

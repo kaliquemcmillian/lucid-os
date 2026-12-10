@@ -1,8 +1,9 @@
 [Desktop Entry]
+NoDisplay=true
+Exec=/usr/local/bin/lucid-settings --page graphics
 Type=Application
 Name=Graphics Center
 Comment=Built-in graphics, power modes, sharper games and eGPUs
-Exec=/usr/local/bin/lucid-egpu
 Icon=lucid-egpu
 Terminal=false
 Categories=System;Settings;HardwareSettings;

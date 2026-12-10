@@ -1,9 +1,10 @@
 [Desktop Entry]
+NoDisplay=true
+Exec=/usr/local/bin/lucid-settings --page personalize
 Type=Application
 Name=Your Look
 GenericName=Styles, colors and sounds
 Comment=Pick one of 12 Lucid styles, change its color, and choose your sounds
-Exec=lucid-your-look
 Icon=lucid-look
 Terminal=false
 Categories=Settings;DesktopSettings;GTK;

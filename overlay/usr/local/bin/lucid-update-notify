@@ -12,7 +12,7 @@ while true; do
       echo "$b" > "$SEEN"
       act=$(notify-send -a "Update Lucid" -i lucid-update -A update="Update now" -w \
             "A new Lucid is ready" "New features and fixes. One click to install; a restore point is made first." 2>/dev/null)
-      [ "$act" = update ] && lucid-update-app &
+      [ "$act" = update ] && lucid-settings --page update &
     fi
   fi
   sleep 86400

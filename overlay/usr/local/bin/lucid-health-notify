@@ -53,7 +53,7 @@ def handle(h, seen):
                                   note="Lucid found this during its automatic check and couldn't fix it on its own.")
         report.send(subj, body)
     elif act == "doctor":
-        subprocess.Popen(["lucid-doctor-app"], start_new_session=True)
+        subprocess.Popen(["lucid-settings", "--page", "help"], start_new_session=True)
 
 
 def main():

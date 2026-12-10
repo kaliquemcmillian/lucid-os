@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#16212C"/>
-      <stop offset="1" stop-color="#0A0F14"/>
+      <stop offset="0" stop-color="#1C1838"/>
+      <stop offset="1" stop-color="#0D0B1C"/>
     </linearGradient>
     <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#1E9E93"/>
-      <stop offset="1" stop-color="#4FE3D4"/>
+      <stop offset="0" stop-color="#7A64F0"/>
+      <stop offset="1" stop-color="#B3A6FF"/>
     </linearGradient>
   </defs>
   <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bg)"/>
-  <rect x="8.75" y="8.75" width="110.5" height="110.5" rx="27.25" fill="none" stroke="#2EC4B6" stroke-opacity="0.28" stroke-width="1.5"/>
+  <rect x="8.75" y="8.75" width="110.5" height="110.5" rx="27.25" fill="none" stroke="#8F7BFF" stroke-opacity="0.28" stroke-width="1.5"/>
   <!-- L frame: the graph's axis -->
-  <path d="M34 32 V92 H96" fill="none" stroke="#E6EEF5" stroke-opacity="0.9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34 32 V92 H96" fill="none" stroke="#ECEAF6" stroke-opacity="0.9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
   <!-- live pulse -->
   <path d="M44 78 L56 78 L63 58 L72 86 L80 46 L87 70 L96 70" fill="none" stroke="url(#line)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="96" cy="70" r="5" fill="#4FE3D4"/>
+  <circle cx="96" cy="70" r="5" fill="#B3A6FF"/>
 </svg>

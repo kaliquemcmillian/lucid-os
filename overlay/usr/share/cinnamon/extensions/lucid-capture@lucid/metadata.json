@@ -1,0 +1,8 @@
+{
+  "uuid": "lucid-capture@lucid",
+  "name": "Lucid Screen Capture",
+  "description": "Built into Lucid: Print Screen opens the capture bar (screenshot or record; whole screen, window or area). Super+Shift+S snips an area. Super+Alt+R starts and stops recording. Super+G opens the bar ready to record.",
+  "cinnamon-version": ["6.0", "6.2", "6.4", "6.6", "7.0"],
+  "url": "https://github.com/kaliquemcmillian/lucid-os",
+  "max-instances": 1
+}

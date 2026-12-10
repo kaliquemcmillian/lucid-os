@@ -1,19 +1,24 @@
 # Lucid OS defaults (you can change any of these; your changes win)
+# Lucid hotkeys work like Windows. The full list is in Settings › Help › Lucid hotkeys.
 [org/cinnamon/desktop/keybindings]
-custom-list=['lucid-display', 'lucid-assistant', 'lucid-taskmgr', 'lucid-forcequit', 'lucid-taskmanager', 'lucid-screenshot', 'lucid-record']
+custom-list=['lucid-display', 'lucid-assistant', 'lucid-taskmgr', 'lucid-forcequit', 'lucid-taskmanager', 'lucid-settings', 'lucid-a11y', 'lucid-explorer-menu']
+magnifier-zoom-in=['<Alt><Super>equal', '<Super>equal', '<Super>plus', '<Super>KP_Add']
+magnifier-zoom-out=['<Alt><Super>minus', '<Super>minus', '<Super>KP_Subtract']
 
+# Win+P — project / display modes
 [org/cinnamon/desktop/keybindings/custom-keybindings/lucid-display]
 name='Display Modes'
 command='/usr/local/bin/lucid-display-modes'
 binding=['<Super>p']
 
+# Win+C — Copilot → Lucid Assistant
 [org/cinnamon/desktop/keybindings/custom-keybindings/lucid-assistant]
 name='Lucid Assistant'
 command='/usr/local/bin/lucid-assistant'
-binding=['<Super>a']
+binding=['<Super>c']
 
 [org/cinnamon/desktop/keybindings/custom-keybindings/lucid-taskmgr]
-name='Task Manager'
+name='System Monitor'
 command='gnome-system-monitor -p'
 binding=['<Control><Alt>Delete']
 
@@ -22,29 +27,62 @@ name='Force Quit a Window'
 command='/usr/local/bin/lucid-force-quit'
 binding=['<Control><Alt>x']
 
-# Ctrl+Alt+Delete opens Task Manager (log out is still in the menu)
-[org/cinnamon/desktop/keybindings/media-keys]
-logout=@as []
-screenshot=@as []
-
-[org/cinnamon/desktop/keybindings/wm]
-switch-monitor=['XF86Display']
-
-[org/cinnamon/muffin]
-edge-tiling=true
-placement-mode='center'
-
+# Ctrl+Shift+Esc — Task Manager
 [org/cinnamon/desktop/keybindings/custom-keybindings/lucid-taskmanager]
 name='Lucid Task Manager'
 command='/usr/local/bin/lucid-task-manager'
 binding=['<Control><Shift>Escape']
 
-[org/cinnamon/desktop/keybindings/custom-keybindings/lucid-screenshot]
-name='Lucid Screenshot'
-command='/usr/local/bin/lucid-screen-recorder --screenshot'
-binding=['Print']
+# Win+I — Settings
+[org/cinnamon/desktop/keybindings/custom-keybindings/lucid-settings]
+name='Settings'
+command='/usr/local/bin/lucid-settings'
+binding=['<Super>i']
 
-[org/cinnamon/desktop/keybindings/custom-keybindings/lucid-record]
-name='Lucid Screen Recorder: start or stop'
-command='/usr/local/bin/lucid-screen-recorder --toggle'
-binding=['<Super><Alt>r']
+# Win+U — Accessibility settings
+[org/cinnamon/desktop/keybindings/custom-keybindings/lucid-a11y]
+name='Accessibility settings'
+command='/usr/local/bin/lucid-settings --page accessibility'
+binding=['<Super>u']
+
+# Win+X — quick link menu → Settings › System
+[org/cinnamon/desktop/keybindings/custom-keybindings/lucid-explorer-menu]
+name='Quick links'
+command='/usr/local/bin/lucid-settings --page system'
+binding=['<Super>x']
+
+# Win+L lock · Win+E files · Ctrl+Shift+Esc etc. Screenshots and recording belong to Lucid Screen Capture
+# (Print Screen, Win+Shift+S, Win+Alt+R, Win+G), so Cinnamon's own screenshot keys are off.
+[org/cinnamon/desktop/keybindings/media-keys]
+logout=@as []
+screenshot=@as []
+area-screenshot=@as []
+window-screenshot=@as []
+screenshot-clip=@as []
+area-screenshot-clip=@as []
+window-screenshot-clip=@as []
+screensaver=['<Control><Alt>l', 'XF86ScreenSaver', '<Super>l']
+home=['<Super>e', 'XF86Explorer']
+screenreader=['<Alt><Super>s', '<Control><Super>Return']
+
+# Win+D / Win+M desktop · Win+Tab task view · Win+Ctrl+←/→ switch desktops · Win+R run · Win+arrows snap
+[org/cinnamon/desktop/keybindings/wm]
+switch-monitor=['XF86Display']
+show-desktop=['<Super>d', '<Super>m']
+switch-to-workspace-up=['<Control><Alt>Up', '<Super>Tab']
+switch-to-workspace-left=['<Control><Alt>Left', '<Control><Super>Left']
+switch-to-workspace-right=['<Control><Alt>Right', '<Control><Super>Right']
+panel-run-dialog=['<Alt>F2', '<Super>r']
+toggle-recording=@as []
+push-tile-left=['<Super>Left']
+push-tile-right=['<Super>Right']
+push-tile-up=['<Super>Up']
+push-tile-down=['<Super>Down']
+move-to-monitor-left=['<Super><Shift>Left']
+move-to-monitor-right=['<Super><Shift>Right']
+close=['<Alt>F4']
+switch-windows=['<Alt>Tab']
+
+[org/cinnamon/muffin]
+edge-tiling=true
+placement-mode='center'
