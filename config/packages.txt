@@ -8,6 +8,8 @@ laptop-detect
 os-prober
 locales
 sudo
+systemd-resolved
+libnss-resolve
 network-manager
 network-manager-gnome
 network-manager-openvpn-gnome
