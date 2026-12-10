@@ -1,6 +1,6 @@
 # Lucid OS defaults (you can change any of these; your changes win)
 [org/cinnamon/desktop/keybindings]
-custom-list=['lucid-display', 'lucid-assistant', 'lucid-taskmgr', 'lucid-forcequit', 'lucid-taskmanager']
+custom-list=['lucid-display', 'lucid-assistant', 'lucid-taskmgr', 'lucid-forcequit', 'lucid-taskmanager', 'lucid-screenshot', 'lucid-record']
 
 [org/cinnamon/desktop/keybindings/custom-keybindings/lucid-display]
 name='Display Modes'
@@ -25,6 +25,7 @@ binding=['<Control><Alt>x']
 # Ctrl+Alt+Delete opens Task Manager (log out is still in the menu)
 [org/cinnamon/desktop/keybindings/media-keys]
 logout=@as []
+screenshot=@as []
 
 [org/cinnamon/desktop/keybindings/wm]
 switch-monitor=['XF86Display']
@@ -37,3 +38,13 @@ placement-mode='center'
 name='Lucid Task Manager'
 command='/usr/local/bin/lucid-task-manager'
 binding=['<Control><Shift>Escape']
+
+[org/cinnamon/desktop/keybindings/custom-keybindings/lucid-screenshot]
+name='Lucid Screenshot'
+command='/usr/local/bin/lucid-screen-recorder --screenshot'
+binding=['Print']
+
+[org/cinnamon/desktop/keybindings/custom-keybindings/lucid-record]
+name='Lucid Screen Recorder: start or stop'
+command='/usr/local/bin/lucid-screen-recorder --toggle'
+binding=['<Super><Alt>r']

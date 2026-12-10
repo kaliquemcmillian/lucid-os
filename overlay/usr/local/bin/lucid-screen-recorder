@@ -1,0 +1,542 @@
+#!/usr/bin/python3
+"""Lucid Screen Recorder + Lucid Screenshot — one app.
+
+  lucid-screen-recorder               open (last used tab)
+  lucid-screen-recorder --screenshot  open on Screenshot
+  lucid-screen-recorder --record      open on Record
+  lucid-screen-recorder --toggle      start or stop recording (Super+Alt+R)
+"""
+import datetime, os, re, shutil, subprocess, sys, time
+
+sys.path.insert(0, "/usr/lib/lucid")
+import lucidui as ui  # noqa: E402
+from lucidui import Adw, Gdk, GLib, Gtk  # noqa: E402
+from gi.repository import Gio  # noqa: E402
+import report  # noqa: E402
+
+APP = "screen-recorder"
+DEFAULTS = {"tab": "shot", "shot_target": "screen", "rec_target": "screen", "computer_sound": True, "mic": False}
+TARGETS = [("screen", "Whole screen", "video-display-symbolic"),
+           ("window", "One window", "window-symbolic"),
+           ("area", "An area you drag", "edit-select-all-symbolic")]
+
+# Its own colors: ink black with a recording red.
+CSS = b"""
+window.lsr, window.lsr .background { background-color: #110D10; }
+window.lsr headerbar { background-color: #110D10; border-bottom: 1px solid rgba(255,77,94,0.18); }
+.lsr-brand { font-weight: 700; color: #F3ECEE; }
+.lsr-card { background-color: #1A1418; border: 1px solid rgba(255,77,94,0.14); border-radius: 16px; padding: 16px; }
+.lsr-h { font-size: 11.5pt; font-weight: 700; }
+.lsr-dim { color: #A8979D; font-size: 9pt; }
+button.lsr-target { background: #221A1F; color: #F3ECEE; border-radius: 14px; padding: 14px 10px; border: 1px solid transparent; }
+button.lsr-target:hover { background: #2B2127; }
+button.lsr-target.on { border-color: #FF4D5E; background: #2E1C22; }
+button.lsr-go { background: #FF4D5E; color: #110D10; font-weight: 800; font-size: 11.5pt; border-radius: 14px; padding: 10px 26px; }
+button.lsr-go:hover { background: #FF6B79; }
+button.lsr-stop { background: #F3ECEE; color: #110D10; font-weight: 800; font-size: 11.5pt; border-radius: 14px; padding: 10px 26px; }
+.lsr-count { font-size: 54pt; font-weight: 800; color: #FF4D5E; }
+.lsr-time { font-size: 24pt; font-weight: 700; font-feature-settings: "tnum"; }
+.lsr-dot { color: #FF4D5E; font-size: 18pt; }
+switch:checked { background-color: #FF4D5E; }
+switch { background-color: #3A2E34; }
+"""
+
+
+def which(x):
+    return shutil.which(x) is not None
+
+
+def stamp():
+    return datetime.datetime.now().strftime("%Y-%m-%d %H-%M-%S")
+
+
+def user_dir(kind, sub):
+    d = GLib.get_user_special_dir(kind) or os.path.expanduser("~")
+    d = os.path.join(d, sub)
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def screen_geom():
+    out = subprocess.run(["xdotool", "getdisplaygeometry"], capture_output=True, text=True).stdout.split()
+    return (0, 0, int(out[0]), int(out[1])) if len(out) == 2 else None
+
+
+def pick_window():
+    r = subprocess.run(["xdotool", "selectwindow"], capture_output=True, text=True)
+    wid = r.stdout.strip()
+    if not wid.isdigit():
+        return None, None
+    g = subprocess.run(["xdotool", "getwindowgeometry", "--shell", wid], capture_output=True, text=True).stdout
+    v = dict(l.split("=", 1) for l in g.splitlines() if "=" in l)
+    try:
+        return wid, (int(v["X"]), int(v["Y"]), int(v["WIDTH"]), int(v["HEIGHT"]))
+    except (KeyError, ValueError):
+        return wid, None
+
+
+def pick_area():
+    r = subprocess.run(["slop", "-f", "%x %y %w %h", "-b", "2", "-c", "1,0.30,0.37,1"], capture_output=True, text=True)
+    p = r.stdout.split()
+    if r.returncode != 0 or len(p) != 4:
+        return None
+    x, y, w, h = map(int, p)
+    return (x, y, w, h) if w > 4 and h > 4 else None
+
+
+_vaapi = None
+
+
+def vaapi_ok():
+    """Use the AMD graphics chip to record (light on the processor) when it can."""
+    global _vaapi
+    if _vaapi is None:
+        dev = "/dev/dri/renderD128"
+        _vaapi = os.path.exists(dev) and subprocess.run(
+            ["ffmpeg", "-v", "error", "-vaapi_device", dev, "-f", "lavfi", "-i", "testsrc=s=256x144:d=0.2",
+             "-vf", "format=nv12,hwupload", "-c:v", "h264_vaapi", "-f", "null", "-"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20).returncode == 0
+    return _vaapi
+
+
+def default_sink_monitor():
+    r = subprocess.run(["pactl", "get-default-sink"], capture_output=True, text=True)
+    s = r.stdout.strip()
+    return (s + ".monitor") if s else "@DEFAULT_MONITOR@"
+
+
+class Recorder(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="os.lucid.ScreenRecorder", flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+        self.win = None
+        self.proc = None
+        self.rec_file = None
+        self.rec_start = 0
+        self.timer = None
+
+    # ----- start-up / command line -----
+    def do_command_line(self, cl):
+        args = cl.get_arguments()[1:]
+        self.ensure_window()
+        if "--toggle" in args:
+            if self.proc:
+                self.stop_recording()
+            else:
+                self.stack.set_visible_child_name("rec")
+                self.start_recording()
+            return 0
+        if "--screenshot" in args:
+            self.stack.set_visible_child_name("shot")
+        elif "--record" in args:
+            self.stack.set_visible_child_name("rec")
+        self.win.present()
+        return 0
+
+    def do_activate(self):
+        self.ensure_window()
+        self.win.present()
+
+    def ensure_window(self):
+        if self.win:
+            return
+        ui.setup_style()
+        prov = Gtk.CssProvider(); prov.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 2)
+        self.s = ui.load_settings(APP, DEFAULTS)
+        self.win, tv, hb = ui.window(self, "Lucid Screen Recorder", 760, 600)
+        self.win.add_css_class("lsr")
+        self.win.connect("close-request", self.on_close)
+        brand = Gtk.Box(spacing=8)
+        brand.append(Gtk.Image(icon_name="lucid-screen-recorder", pixel_size=22))
+        nm = Gtk.Label(label="Lucid Screen Recorder"); nm.add_css_class("lsr-brand")
+        brand.append(nm)
+        hb.pack_start(brand)
+        hb.pack_end(self.build_menu())
+        self.stack = Adw.ViewStack()
+        self.toasts = Adw.ToastOverlay(); self.toasts.set_child(self.stack)
+        self.outer = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
+        self.outer.add_named(self.toasts, "main")
+        self.outer.add_named(self.build_count(), "count")
+        self.outer.add_named(self.build_live(), "live")
+        sw = Adw.ViewSwitcher(stack=self.stack, policy=Adw.ViewSwitcherPolicy.WIDE)
+        hb.set_title_widget(sw)
+        tv.set_content(self.outer)
+        self.stack.add_titled_with_icon(self.build_page("shot"), "shot", "Screenshot", "camera-photo-symbolic")
+        self.stack.add_titled_with_icon(self.build_page("rec"), "rec", "Record", "media-record-symbolic")
+        self.stack.set_visible_child_name(self.s.get("tab", "shot"))
+        self.stack.connect("notify::visible-child-name", self.on_tab)
+        self.missing = [x for x in ("ffmpeg", "maim", "slop", "xdotool") if not which(x)]
+
+    # ----- settings / menu -----
+    def save(self):
+        ui.save_settings(APP, self.s)
+
+    def on_tab(self, *_):
+        self.s["tab"] = self.stack.get_visible_child_name(); self.save()
+
+    def on_close(self, *_):
+        if self.proc:
+            self.stop_recording()
+        return False
+
+    def build_menu(self):
+        menu = Gio.Menu()
+        menu.append("Open screenshots folder", "app.open-shots")
+        menu.append("Open recordings folder", "app.open-recs")
+        menu.append("Reset to defaults", "app.reset")
+        menu.append("Report a problem", "app.report")
+        for name, cb in (("open-shots", lambda *_: self.open_dir(self.shots_dir())),
+                         ("open-recs", lambda *_: self.open_dir(self.recs_dir())),
+                         ("reset", self.on_reset), ("report", self.on_report)):
+            a = Gio.SimpleAction.new(name, None); a.connect("activate", cb); self.add_action(a)
+        return Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu)
+
+    def on_reset(self, *_):
+        ui.reset_settings(APP)
+        self.s = dict(DEFAULTS)
+        self.refresh_targets()
+        self.snd_computer.set_active(self.s["computer_sound"]); self.snd_mic.set_active(self.s["mic"])
+        self.toast("Back to the default settings")
+
+    def on_report(self, *_):
+        dlg = Adw.AlertDialog(heading="Report a problem",
+                              body="Tell us what happened. Your email app opens with the report filled in, ready to send to Lucid support.")
+        tv = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, top_margin=8, bottom_margin=8, left_margin=8, right_margin=8)
+        tv.set_size_request(360, 110)
+        dlg.set_extra_child(tv)
+        dlg.add_response("cancel", "Cancel"); dlg.add_response("send", "Open email")
+        dlg.set_response_appearance("send", Adw.ResponseAppearance.SUGGESTED)
+
+        def resp(_d, r):
+            if r != "send":
+                return
+            b = tv.get_buffer()
+            what = b.get_text(b.get_start_iter(), b.get_end_iter(), False).strip()
+            det = "Recording with: %s\nSettings: %s" % ("AMD graphics chip" if _vaapi else "processor" if _vaapi is False else "not tried yet",
+                                                       {k: self.s[k] for k in DEFAULTS})
+            log = os.path.join(GLib.get_user_state_dir(), "lucid", "screen-recorder.log")
+            try:
+                det += "\nLast recording log:\n" + open(log).read()[-700:]
+            except OSError:
+                pass
+            s, body = report.build("Lucid Screen Recorder", note=("What happened: " + what) if what else "", details=det)
+            how = report.send(s, body)
+            self.toast("Your email app is open with the report" if how == "app" else "Gmail is open with the report")
+        dlg.connect("response", resp)
+        dlg.present(self.win)
+
+    def toast(self, text, button=None, cb=None):
+        t = Adw.Toast(title=text, timeout=4)
+        if button:
+            t.set_button_label(button); t.connect("button-clicked", lambda *_: cb())
+        self.toasts.add_toast(t)
+
+    def shots_dir(self):
+        return user_dir(GLib.UserDirectory.DIRECTORY_PICTURES, "Screenshots")
+
+    def recs_dir(self):
+        return user_dir(GLib.UserDirectory.DIRECTORY_VIDEOS, "Lucid Recordings")
+
+    def open_dir(self, d):
+        subprocess.Popen(["xdg-open", d], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+    # ----- pages -----
+    def build_page(self, kind):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(box, "set_margin_" + m)(20)
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10); card.add_css_class("lsr-card")
+        h = Gtk.Label(label="What to capture" if kind == "shot" else "What to record", xalign=0); h.add_css_class("lsr-h")
+        card.append(h)
+        row = Gtk.Box(spacing=10, homogeneous=True)
+        btns = {}
+        for key, label, icon in TARGETS:
+            b = Gtk.Button(); b.add_css_class("lsr-target")
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            col.append(Gtk.Image(icon_name=icon, pixel_size=30))
+            col.append(Gtk.Label(label=label, wrap=True, justify=Gtk.Justification.CENTER))
+            b.set_child(col)
+            b.connect("clicked", self.on_target, kind, key)
+            row.append(b); btns[key] = b
+        card.append(row)
+        hint = Gtk.Label(xalign=0, wrap=True); hint.add_css_class("lsr-dim")
+        card.append(hint)
+        box.append(card)
+        if kind == "shot":
+            self.shot_btns, self.shot_hint = btns, hint
+            box.append(Gtk.Label(label="Saved in Pictures › Screenshots and copied, ready to paste.", xalign=0, wrap=True,
+                                 css_classes=["lsr-dim"]))
+            go = Gtk.Button(label="Take screenshot", halign=Gtk.Align.CENTER); go.add_css_class("lsr-go")
+            go.connect("clicked", lambda *_: self.take_screenshot())
+        else:
+            self.rec_btns, self.rec_hint = btns, hint
+            snd = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); snd.add_css_class("lsr-card")
+            sh = Gtk.Label(label="Sound", xalign=0); sh.add_css_class("lsr-h"); snd.append(sh)
+            self.snd_computer = self.sound_row(snd, "Computer sound", "Games, videos and music playing", "computer_sound")
+            self.snd_mic = self.sound_row(snd, "Microphone", "Your voice", "mic")
+            self.snd_note = Gtk.Label(xalign=0, css_classes=["lsr-dim"]); snd.append(self.snd_note)
+            box.append(snd)
+            box.append(Gtk.Label(label="Saved in Videos › Lucid Recordings as MP4. Stop with Super+Alt+R or the Stop button.",
+                                 xalign=0, wrap=True, css_classes=["lsr-dim"]))
+            go = Gtk.Button(label="Start recording", halign=Gtk.Align.CENTER); go.add_css_class("lsr-go")
+            go.connect("clicked", lambda *_: self.start_recording())
+            self.update_sound_note()
+        box.append(Gtk.Box(vexpand=True))
+        box.append(go)
+        self.refresh_targets()
+        return box
+
+    def sound_row(self, parent, title, sub, key):
+        r = Gtk.Box(spacing=10)
+        v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+        v.append(Gtk.Label(label=title, xalign=0))
+        v.append(Gtk.Label(label=sub, xalign=0, css_classes=["lsr-dim"]))
+        sw = Gtk.Switch(active=self.s.get(key, False), valign=Gtk.Align.CENTER)
+        sw.connect("notify::active", self.on_sound, key)
+        r.append(v); r.append(sw); parent.append(r)
+        return sw
+
+    def on_sound(self, sw, _p, key):
+        self.s[key] = sw.get_active(); self.save(); self.update_sound_note()
+
+    def update_sound_note(self):
+        if hasattr(self, "snd_note"):
+            c, m = self.s.get("computer_sound"), self.s.get("mic")
+            self.snd_note.set_text("Recording: " + ("computer sound and your mic" if c and m else "computer sound" if c
+                                                    else "your mic" if m else "no sound (silent video)"))
+
+    def on_target(self, _b, kind, key):
+        self.s["shot_target" if kind == "shot" else "rec_target"] = key; self.save()
+        self.refresh_targets()
+
+    def refresh_targets(self):
+        hints = {"screen": "Captures everything on your screen.",
+                 "window": "After you press the button, click the window you want.",
+                 "area": "After you press the button, drag a box around what you want."}
+        for kind in ("shot", "rec"):
+            btns = getattr(self, kind + "_btns", None)
+            if not btns:
+                continue
+            cur = self.s["shot_target" if kind == "shot" else "rec_target"]
+            for k, b in btns.items():
+                (b.add_css_class if k == cur else b.remove_css_class)("on")
+            getattr(self, kind + "_hint").set_text(hints[cur])
+
+    def build_count(self):
+        b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, valign=Gtk.Align.CENTER)
+        self.count_lbl = Gtk.Label(label="3"); self.count_lbl.add_css_class("lsr-count")
+        b.append(self.count_lbl)
+        b.append(Gtk.Label(label="Recording starts…", css_classes=["lsr-dim"]))
+        return b
+
+    def build_live(self):
+        b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.CENTER)
+        top = Gtk.Box(spacing=10, halign=Gtk.Align.CENTER)
+        self.dot = Gtk.Label(label="●"); self.dot.add_css_class("lsr-dot")
+        self.time_lbl = Gtk.Label(label="00:00"); self.time_lbl.add_css_class("lsr-time")
+        top.append(self.dot); top.append(self.time_lbl)
+        b.append(top)
+        self.live_note = Gtk.Label(label="", css_classes=["lsr-dim"], wrap=True, justify=Gtk.Justification.CENTER)
+        b.append(self.live_note)
+        self.stop_btn = Gtk.Button(label="Stop", halign=Gtk.Align.CENTER); self.stop_btn.add_css_class("lsr-stop")
+        self.stop_btn.connect("clicked", lambda *_: self.stop_recording())
+        b.append(self.stop_btn)
+        self.save_spin = Gtk.Spinner(halign=Gtk.Align.CENTER); b.append(self.save_spin)
+        return b
+
+    def check_tools(self):
+        if self.missing:
+            self.toast("Missing parts: %s. Run Update Lucid." % ", ".join(self.missing))
+            return False
+        return True
+
+    # ----- getting out of the way, choosing what to capture -----
+    def hide_then(self, fn):
+        self.win.minimize()
+        GLib.timeout_add(450, lambda: (fn(), False)[1])
+
+    def choose(self, target, done):
+        """Ask for the window or area (if needed) without freezing the app, then call done(geom, wid)."""
+        def work():
+            if target == "window":
+                return pick_window()
+            if target == "area":
+                return None, pick_area()
+            return None, screen_geom()
+
+        def back(r):
+            if isinstance(r, Exception) or r[1] is None:
+                self.win.present()
+                self.toast("Nothing picked")
+                return
+            done(r[1], r[0])
+        ui.run_bg(work, back)
+
+    # ----- screenshot -----
+    def take_screenshot(self):
+        if not self.check_tools():
+            return
+        target = self.s["shot_target"]
+        path = os.path.join(self.shots_dir(), "Lucid Screenshot %s.png" % stamp())
+
+        def grab(geom, wid):
+            def work():
+                if target == "window" and wid:
+                    cmd = ["maim", "-u", "-i", wid, path]
+                elif target == "area":
+                    x, y, w, h = geom
+                    cmd = ["maim", "-u", "-g", "%dx%d+%d+%d" % (w, h, x, y), path]
+                else:
+                    cmd = ["maim", "-u", path]
+                r = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+                if r.returncode == 0 and which("xclip"):
+                    with open(path, "rb") as f:
+                        subprocess.Popen(["xclip", "-selection", "clipboard", "-t", "image/png"],
+                                         stdin=subprocess.PIPE, start_new_session=True).communicate(f.read())
+                return r.returncode == 0
+
+            def back(ok):
+                self.win.present()
+                if ok is True:
+                    self.toast("Screenshot saved and copied", "Open", lambda: self.open_file(path))
+                    self.notify("Screenshot saved", os.path.basename(path), path)
+                else:
+                    self.toast("The screenshot didn't work")
+            ui.run_bg(work, back)
+        self.hide_then(lambda: self.choose(target, grab))
+
+    def open_file(self, p):
+        subprocess.Popen(["xdg-open", p], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+    def notify(self, title, body, path):
+        n = Gio.Notification.new(title)
+        n.set_body(body)
+        n.set_icon(Gio.ThemedIcon.new("lucid-screen-recorder"))
+        self.send_notification(None, n)
+
+    # ----- recording -----
+    def start_recording(self):
+        if self.proc or not self.check_tools():
+            return
+        target = self.s["rec_target"]
+
+        def got(geom, wid):
+            x, y, w, h = geom
+            w -= w % 2; h -= h % 2
+            self.geom = (x, y, w, h)
+            self.win.present()
+            self.outer.set_visible_child_name("count")
+            self.count = 3
+            self.count_lbl.set_text("3")
+            GLib.timeout_add(1000, self.count_tick)
+        self.hide_then(lambda: self.choose(target, got))
+
+    def count_tick(self):
+        self.count -= 1
+        if self.count > 0:
+            self.count_lbl.set_text(str(self.count))
+            return True
+        self.win.minimize()
+        GLib.timeout_add(350, lambda: (self.launch(), False)[1])
+        return False
+
+    def launch(self):
+        x, y, w, h = self.geom
+        disp = os.environ.get("DISPLAY", ":0")
+        self.rec_file = os.path.join(self.recs_dir(), "Lucid Recording %s.mp4" % stamp())
+        cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "warning",
+               "-thread_queue_size", "1024", "-f", "x11grab", "-framerate", "60", "-draw_mouse", "1",
+               "-video_size", "%dx%d" % (w, h), "-i", "%s+%d,%d" % (disp, x, y)]
+        audio = []
+        if self.s.get("computer_sound"):
+            audio.append(default_sink_monitor())
+        if self.s.get("mic"):
+            audio.append("default")
+        for a in audio:
+            cmd += ["-thread_queue_size", "1024", "-f", "pulse", "-i", a]
+        if len(audio) == 2:
+            cmd += ["-filter_complex", "[1:a][2:a]amix=inputs=2:duration=longest:normalize=0[a]", "-map", "0:v", "-map", "[a]"]
+        elif len(audio) == 1:
+            cmd += ["-map", "0:v", "-map", "1:a"]
+        if vaapi_ok():
+            cmd = cmd[:3] + ["-vaapi_device", "/dev/dri/renderD128"] + cmd[3:]
+            cmd += ["-vf", "format=nv12,hwupload", "-c:v", "h264_vaapi", "-qp", "20"]
+        else:
+            cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p"]
+        if audio:
+            cmd += ["-c:a", "aac", "-b:a", "192k"]
+        cmd += ["-movflags", "+faststart", self.rec_file]
+        logd = os.path.join(GLib.get_user_state_dir(), "lucid"); os.makedirs(logd, exist_ok=True)
+        self.log = open(os.path.join(logd, "screen-recorder.log"), "w")
+        self.log.write(" ".join(cmd) + "\n"); self.log.flush()
+        try:
+            self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=self.log, stderr=self.log)
+        except Exception as e:  # noqa: BLE001
+            self.proc = None
+            self.outer.set_visible_child_name("main"); self.win.present()
+            self.toast("Recording couldn't start: %s" % e)
+            return
+        self.rec_start = time.monotonic()
+        self.outer.set_visible_child_name("live")
+        self.stop_btn.set_sensitive(True)
+        self.live_note.set_text("Recording %s. Press Super+Alt+R or Stop when you're done." %
+                                {"screen": "your whole screen", "window": "the window", "area": "the area"}[self.s["rec_target"]])
+        self.blink = True
+        self.timer = GLib.timeout_add(500, self.live_tick)
+
+    def live_tick(self):
+        if not self.proc:
+            return False
+        if self.proc.poll() is not None:        # ffmpeg stopped by itself
+            self.proc = None
+            self.finish(False)
+            return False
+        sec = int(time.monotonic() - self.rec_start)
+        txt = "%02d:%02d" % (sec // 60, sec % 60) if sec < 3600 else "%d:%02d:%02d" % (sec // 3600, sec // 60 % 60, sec % 60)
+        self.time_lbl.set_text(txt)
+        self.win.set_title("● %s  Lucid Screen Recorder" % txt)
+        self.blink = not self.blink
+        self.dot.set_opacity(1.0 if self.blink else 0.25)
+        return True
+
+    def stop_recording(self):
+        if not self.proc:
+            return
+        p, self.proc = self.proc, None
+        self.stop_btn.set_sensitive(False)
+        self.save_spin.start()
+        self.live_note.set_text("Saving your recording…")
+
+        def work():
+            try:
+                p.stdin.write(b"q"); p.stdin.flush()
+            except Exception:
+                pass
+            try:
+                p.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                p.terminate(); p.wait(timeout=5)
+            return p.returncode
+        ui.run_bg(work, lambda rc: self.finish(rc == 0 or (os.path.exists(self.rec_file) and os.path.getsize(self.rec_file) > 0)))
+
+    def finish(self, ok):
+        if self.timer:
+            GLib.source_remove(self.timer); self.timer = None
+        self.save_spin.stop()
+        self.win.set_title("Lucid Screen Recorder")
+        self.outer.set_visible_child_name("main")
+        self.win.present()
+        try:
+            self.log.close()
+        except Exception:
+            pass
+        if ok and self.rec_file and os.path.exists(self.rec_file):
+            f = self.rec_file
+            self.toast("Recording saved", "Open", lambda: self.open_file(f))
+            self.notify("Recording saved", os.path.basename(f), f)
+        else:
+            self.toast("The recording stopped with a problem. Report a problem in the menu sends the details.")
+
+
+if __name__ == "__main__":
+    sys.exit(Recorder().run(sys.argv))

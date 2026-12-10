@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Screenshot
+Comment=Screenshots of your whole screen, one window or an area
+Exec=/usr/local/bin/lucid-screen-recorder --screenshot
+Icon=lucid-screen-recorder
+Terminal=false
+Categories=AudioVideo;Utility;
+Keywords=screenshot;capture;snip;print;picture;
+StartupWMClass=os.lucid.ScreenRecorder
