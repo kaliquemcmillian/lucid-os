@@ -139,7 +139,7 @@ PAGES = [
     ("gaming", "Gaming", "input-gaming-symbolic", "game mode steam proton sharper fsr"),
     ("accessibility", "Accessibility", "preferences-desktop-accessibility-symbolic", "text size cursor magnifier screen reader"),
     ("privacy", "Privacy & security", "security-high-symbolic", "lock screen restore points firewall"),
-    ("update", "Lucid Update", "software-update-available-symbolic", "update upgrade"),
+    ("update", "Lucid Update", "software-update-available-symbolic", "update upgrade whats new what's new changes changelog"),
     ("help", "Help", "help-about-symbolic", "doctor report problem shortcuts assistant"),
 ]
 SUB = {"display": "system", "sound": "system", "notifications": "system", "power": "system", "storage": "system",
@@ -1025,6 +1025,8 @@ class Settings(Adw.Application):
         box.append(inner)
         up = self.embed(mod.App, inner)
         up.check()
+        box.append(row("What's New", "What changed in each update, and everything Lucid has", icon="lucid-update",
+                       on_click=lambda: launch(["lucid-welcome", "--page", "whatsnew"])))
 
     # ================================================================== HELP
     def page_help(self, box):

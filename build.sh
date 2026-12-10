@@ -51,6 +51,8 @@ fi
 step "Lucid OS branding and tools"
 cp -a "$HERE/overlay/." "$CH/"
 # Build stamp: Update Lucid compares this with the newest release.
+# What's New must be valid, or Welcome can't show it.
+python3 -c "import json,sys;d=json.load(open('$HERE/overlay/usr/share/lucid/whats-new.json'));ids=[u['id'] for u in d['updates']];sys.exit(0 if ids==sorted(ids,reverse=True) and len(set(ids))==len(ids) else 1)" || { echo "whats-new.json is broken"; exit 1; }
 BUILD="${LUCID_BUILD:-$(date -u +%Y%m%d%H%M)}"
 mkdir -p "$CH/etc/lucid" "$CH/var/lib/lucid"
 printf 'version=%s\nbuild=%s\ncommit=%s\n' "$VERSION" "$BUILD" "$(git -C "$HERE" rev-parse --short HEAD 2>/dev/null || echo unknown)" > "$CH/etc/lucid/build"

@@ -6,4 +6,4 @@ Exec=/usr/local/bin/lucid-settings --page update
 Icon=lucid-update
 Terminal=false
 Categories=Settings;System;
-Keywords=update;updates;upgrade;check for updates;lucid;version;new;windows update;
+Keywords=update;updates;upgrade;check for updates;lucid;version;new;windows update;what's new;whats new;changes;

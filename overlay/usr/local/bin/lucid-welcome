@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """Lucid Welcome — opens after install so new users know where everything is."""
-import os, subprocess, sys
+import json, os, shlex, subprocess, sys
 
 sys.path.insert(0, "/usr/lib/lucid")
 import lucidui as ui  # noqa: E402
@@ -8,7 +8,19 @@ from lookpage import LookPage  # noqa: E402
 from lucidui import Adw, Gdk, GLib, Gtk  # noqa: E402
 
 APP = "welcome"
-DEFAULTS = {"show_at_startup": True}
+DEFAULTS = {"show_at_startup": True, "seen_update": 0}
+WHATS_NEW = "/usr/share/lucid/whats-new.json"
+
+
+def whats_new():
+    try:
+        return json.load(open(WHATS_NEW))
+    except Exception:
+        return {"updates": [], "features": []}
+
+
+def newest_update():
+    return max([u.get("id", 0) for u in whats_new().get("updates", [])] or [0])
 SUPPORT = "support@kaliquemcmillianproductions.com"
 
 FIRST_STEPS = [
@@ -89,9 +101,11 @@ def launch(cmd):
 
 
 class Welcome(Adw.Application):
-    def __init__(self):
+    def __init__(self, page=None):
         super().__init__(application_id="os.lucid.Welcome")
         self.settings = ui.load_settings(APP, DEFAULTS)
+        self.start_page = page
+        self.seen_before = self.settings.get("seen_update", 0)
 
     def do_activate(self):
         ui.setup_style()
@@ -105,7 +119,7 @@ class Welcome(Adw.Application):
         for m in ("top", "bottom", "start", "end"):
             getattr(side, "set_margin_" + m)(16)
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, hexpand=True)
-        pages = [("welcome", "Welcome", self.page_welcome()), ("transfer", "Lucid Transfer", self.page_transfer()), ("look", "Your Look", self.scroller(LookPage(lambda: self.win, ("look", "sounds")))), ("sizes", "Sizes", self.scroller(LookPage(lambda: self.win, ("sizes",)))), ("signin", "PIN & face", self.page_signin()), ("steps", "First Steps", self.page_cards(FIRST_STEPS, "First steps")),
+        pages = [("welcome", "Welcome", self.page_welcome()), ("whatsnew", "What's New", self.page_whatsnew()), ("transfer", "Lucid Transfer", self.page_transfer()), ("look", "Your Look", self.scroller(LookPage(lambda: self.win, ("look", "sounds")))), ("sizes", "Sizes", self.scroller(LookPage(lambda: self.win, ("sizes",)))), ("signin", "PIN & face", self.page_signin()), ("steps", "First Steps", self.page_cards(FIRST_STEPS, "First steps")),
                  ("apps", "Your Apps", self.page_cards(APPS, "Ready to go")), ("help", "Help", self.page_help())]
         self.navs = {}
         for key, title, page in pages:
@@ -124,8 +138,11 @@ class Welcome(Adw.Application):
         body.append(side)
         body.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
         body.append(self.stack)
-        self.navs["welcome"].set_active(True)
+        self.navs[self.start_page if self.start_page in self.navs else "welcome"].set_active(True)
         self.win.present()
+        # What's New counts as seen once Welcome has shown it.
+        self.settings["seen_update"] = newest_update()
+        ui.save_settings(APP, self.settings)
 
     def go(self, key):
         for k, b in self.navs.items():
@@ -193,6 +210,65 @@ class Welcome(Adw.Application):
             box.append(ui.label(info, "lucid-sub", xalign=0.5))
         return self.scroller(box)
 
+    def page_whatsnew(self):
+        data = whats_new()
+        ups = sorted(data.get("updates", []), key=lambda u: -u.get("id", 0))
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        box.append(ui.label("What's New", "lucid-title"))
+        if ups:
+            box.append(ui.label("Lucid has had %d updates since %s." % (len(ups), ups[-1].get("date", "")), "lucid-sub"))
+        # New since you last looked (on a fresh install: the latest update), then always the two updates before it.
+        new = ([u for u in ups if u.get("id", 0) > self.seen_before] if self.seen_before else []) or ups[:1]
+        shown = ups[:len(new) + 2]
+
+        def card_for(u, tag):
+            items = [ui.label(u.get("title", ""), "lucid-big"), ui.label("Update %s  ·  %s  ·  %s" % (u.get("id", ""), u.get("date", ""), tag), "lucid-sub lucid-accent")]
+            for it in u.get("items", []):
+                items.append(ui.label("•  " + it, "lucid-sub"))
+            return ui.card(*items)
+        box.append(ui.label("New in this update", "lucid-big"))
+        for u in shown[:len(new)]:
+            box.append(card_for(u, "New"))
+        if shown[len(new):]:
+            box.append(ui.label("The two updates before", "lucid-big"))
+            for u in shown[len(new):]:
+                box.append(card_for(u, "Earlier"))
+        older = ups[len(shown):]
+        if older:
+            box.append(ui.label("Full update log", "lucid-big"))
+            for u in older:
+                ex = Gtk.Expander(label="Update %s  ·  %s  ·  %s" % (u.get("id", ""), u.get("title", ""), u.get("date", "")))
+                inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+                inner.set_margin_start(18)
+                inner.set_margin_top(6)
+                for it in u.get("items", []):
+                    inner.append(ui.label("•  " + it, "lucid-sub"))
+                ex.set_child(inner)
+                box.append(ex)
+        feats = data.get("features", [])
+        if feats:
+            box.append(ui.label("Everything Lucid has", "lucid-title"))
+            for g in feats:
+                rows = [ui.label(g.get("group", ""), "lucid-big")]
+                for name, text, cmd in g.get("items", []):
+                    row = Gtk.Box(spacing=12)
+                    col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+                    col.append(ui.label(name, "lucid-accent"))
+                    col.append(ui.label(text, "lucid-sub"))
+                    row.append(col)
+                    if cmd == "help":
+                        b = ui.button("Open", cb=lambda: self.navs["help"].set_active(True))
+                    elif cmd:
+                        b = ui.button("Open", cb=lambda c=cmd: launch(shlex.split(c)))
+                    else:
+                        b = None
+                    if b:
+                        b.set_valign(Gtk.Align.CENTER)
+                        row.append(b)
+                    rows.append(row)
+                box.append(ui.card(*rows))
+        return self.scroller(box)
+
     def page_cards(self, items, title):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         box.append(ui.label(title, "lucid-title"))
@@ -239,7 +315,13 @@ class Welcome(Adw.Application):
 
 
 if __name__ == "__main__":
+    page = sys.argv[sys.argv.index("--page") + 1] if "--page" in sys.argv and sys.argv.index("--page") + 1 < len(sys.argv) else None
     if "--autostart" in sys.argv:
-        if live_session() or not ui.load_settings(APP, DEFAULTS).get("show_at_startup", True):
+        if live_session():
             sys.exit(0)
-    Welcome().run([sys.argv[0]])
+        st = ui.load_settings(APP, DEFAULTS)
+        if os.path.exists(ui.settings_path(APP)) and newest_update() > st.get("seen_update", 0):
+            page = "whatsnew"          # just updated: show what changed, even if Welcome is off at startup
+        elif not st.get("show_at_startup", True):
+            sys.exit(0)
+    Welcome(page).run([sys.argv[0]])
