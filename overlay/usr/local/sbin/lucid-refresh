@@ -115,6 +115,7 @@ systemctl enable switcheroo-control.service || true
 systemctl enable lucid-hardware.service || true
 systemctl enable lucid-power.service || true
 systemctl enable lucid-watch.timer || true
+systemctl enable lucid-10bit-guard.service || true
 systemctl enable systemd-timesyncd.service || true
 systemctl enable lucid-boot-ok.service || true
 systemctl enable systemd-resolved.service

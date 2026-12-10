@@ -385,11 +385,206 @@ class Settings(Adw.Application):
         sc.connect("value-changed", changed)
         box.append(row("Make everything smaller or bigger", "Smaller fits more windows side by side", sc))
         box.append(row("Lucid size", "Text, title bars, the panel and buttons", icon="preferences-desktop-font-symbolic", on_click=lambda: self.show("personalize")))
+        box.append(group("Smooth motion"))
+        # Always the fastest refresh rate (Lucid picks it at sign-in), or leave each screen as you set it
+        dcfg = os.path.expanduser("~/.config/lucid/display.json")
+        try:
+            dset = json.load(open(dcfg))
+        except Exception:
+            dset = {"auto_refresh": True, "set": {}, "user_choice": []}
+        fast = Gtk.Switch(active=dset.get("auto_refresh", True), valign=Gtk.Align.CENTER)
+
+        def fast_changed(w, _p):
+            dset["auto_refresh"] = w.get_active()
+            if w.get_active():
+                dset["user_choice"] = []
+            os.makedirs(os.path.dirname(dcfg), exist_ok=True)
+            json.dump(dset, open(dcfg, "w"), indent=2)
+            if w.get_active():
+                ui.run_bg(lambda: sh(["/usr/local/bin/lucid-display-auto", "--now"], 30), lambda r: self.show("display"))
+            self.toast("Saved")
+        fast.connect("notify::active", fast_changed)
+        box.append(row("Always use the fastest refresh rate", "Lucid picks each screen's fastest speed when you sign in", fast))
+        # FreeSync (variable refresh): only screens that support it
+        _, prop = sh(["xrandr", "--prop"])
+        vrr_ok = bool(re.search(r"vrr_capable:\s*1", prop))
+        _, fs_state = sh(["/usr/local/sbin/lucid-display-admin", "adaptive-sync", "status"])
+        fs = Gtk.Switch(active=fs_state.strip() == "on" and vrr_ok, valign=Gtk.Align.CENTER, sensitive=vrr_ok)
+        busy = {"on": False}
+
+        def fs_changed(w, _p):
+            if busy["on"]:
+                return
+            want = "on" if w.get_active() else "off"
+
+            def done(r):
+                code = r[0] if isinstance(r, tuple) else 1
+                if code == 0:
+                    self.toast("Adaptive-Sync is %s after you sign out and back in" % want)
+                else:
+                    busy["on"] = True; w.set_active(not w.get_active()); busy["on"] = False
+                    self.toast("Adaptive-Sync wasn't changed")
+            ui.run_bg(lambda: ui.root_run(["/usr/local/sbin/lucid-display-admin", "adaptive-sync", want]), done)
+        fs.connect("notify::active", fs_changed)
+        box.append(row("Adaptive-Sync (FreeSync)", ("The free VESA standard: stops tearing and stutter in games by matching the screen to the game. "
+                                                     "Applies after you sign out and back in."
+                                                     if vrr_ok else "Your screen doesn't support Adaptive-Sync"), fs))
+        # HDR: only in Game Mode (Lucid's desktop can't send HDR to the screen)
+        box.append(row("HDR in Game Mode", "On an HDR screen with AMD graphics, pick \"Game Mode (HDR)\" on the sign-in screen. "
+                       "The desktop and browsers stay in normal color.", None))
         box.append(group("Brightness & color"))
         box.append(switch_row("Night light", "Warmer colors in the evening, easier on your eyes",
                               "org.cinnamon.settings-daemon.plugins.color", "night-light-enabled"))
+        self.color_profiles(box)
+        # 10-bit color
+        _, c10 = sh(["/usr/local/sbin/lucid-display-admin", "color10", "status"])
+        ten = Gtk.Switch(active=c10.strip() == "on", valign=Gtk.Align.CENTER)
+        tbusy = {"on": False}
+
+        def ten_changed(w, _p):
+            if tbusy["on"]:
+                return
+            want = "on" if w.get_active() else "off"
+
+            def done(r):
+                if isinstance(r, tuple) and r[0] == 0:
+                    self.toast("10-bit color is %s after you sign out and back in" % want)
+                else:
+                    tbusy["on"] = True; w.set_active(not w.get_active()); tbusy["on"] = False
+                    self.toast("10-bit color wasn't changed")
+            ui.run_bg(lambda: ui.root_run(["/usr/local/sbin/lucid-display-admin", "color10", want]), done)
+        ten.connect("notify::active", ten_changed)
+        box.append(row("10-bit color", "Over a billion colors for smoother gradients when editing. Some apps (like Steam and some browsers) "
+                       "can show wrong colors in this mode. Applies after you sign out and back in.", ten))
+        self.monitor_controls(box)
         box.append(row("More display options", "Arrange screens, rotate, mirror", icon="preferences-desktop-display-symbolic",
                        on_click=lambda: launch([CS, "display"])))
+
+    # ------------------------------------------------------------- color profiles (colord)
+    def color_devices(self):
+        """[(device_id, model, current_profile_title, [(profile_id, title)])] for each screen."""
+        code, out = sh(["colormgr", "get-devices-by-kind", "display"], 15)
+        devs, cur = [], None
+        for line in out.splitlines():
+            k, _, v = line.partition(":")
+            k, v = k.strip(), v.strip()
+            if k == "Object Path":
+                cur = {"path": v, "model": "", "id": "", "profiles": []}
+                devs.append(cur)
+            elif cur is not None and k == "Model":
+                cur["model"] = v
+            elif cur is not None and k == "Device ID":
+                cur["id"] = v
+            elif cur is not None and k.startswith("Profile "):
+                cur["profiles"].append(v)
+        code, out = sh(["colormgr", "get-profiles"], 15)
+        profs, p = [], None
+        for line in out.splitlines():
+            k, _, v = line.partition(":")
+            k, v = k.strip(), v.strip()
+            if k == "Object Path":
+                p = {"path": v, "title": "", "kind": ""}
+                profs.append(p)
+            elif p is not None and k == "Title":
+                p["title"] = v
+            elif p is not None and k == "Kind":
+                p["kind"] = v
+        return devs, [x for x in profs if x["kind"] in ("display-device", "colorspace-conversion", "")]
+
+    def color_profiles(self, box):
+        devs, profs = self.color_devices()
+        if not devs:
+            box.append(row("Color profile", "Color profiles aren't available right now", None))
+            return
+        for d in devs:
+            cur = d["profiles"][0] if d["profiles"] else ""
+            opts = [("", "None (screen's own colors)")] + [(p["path"], p["title"] or os.path.basename(p["path"])) for p in profs]
+
+            def pick(v, d=d):
+                if v:
+                    sh(["colormgr", "device-add-profile", d["path"], v], 15)
+                    sh(["colormgr", "device-make-profile-default", d["path"], v], 15)
+                else:
+                    for pp in d["profiles"]:
+                        sh(["colormgr", "device-remove-profile", d["path"], pp], 15)
+                self.toast("Color profile changed")
+            box.append(row("Color profile" + (" · " + d["model"] if d["model"] and len(devs) > 1 else ""),
+                           "For accurate color when editing photos and video", combo(opts, cur, pick)))
+        add = btn("Add a profile file…", cb=self.add_color_profile)
+        box.append(row("Got a profile from your screen's maker or a calibrator?", "Add its .icc or .icm file", add))
+
+    def add_color_profile(self):
+        d = Gtk.FileDialog(title="Choose a color profile")
+        f = Gtk.FileFilter(); f.set_name("Color profiles"); f.add_pattern("*.icc"); f.add_pattern("*.icm"); f.add_pattern("*.ICC"); f.add_pattern("*.ICM")
+        fl = Gio.ListStore.new(Gtk.FileFilter); fl.append(f); d.set_filters(fl)
+
+        def done(dlg, res):
+            try:
+                path = dlg.open_finish(res).get_path()
+            except GLib.Error:
+                return
+            code, out = sh(["colormgr", "import-profile", path], 30)
+            self.toast("Profile added: pick it above" if code == 0 or "already" in out.lower() else "That file didn't work as a color profile")
+            self.show("display")
+        d.open(self.win, None, done)
+
+    # ------------------------------------------------------------- monitor controls (VESA DDC/CI)
+    def monitor_controls(self, box):
+        box.append(group("Monitor controls"))
+        holder = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        wait = row("Looking for monitors you can control…", "External monitors only; laptop screens use the brightness keys", Gtk.Spinner(spinning=True))
+        holder.append(wait)
+        box.append(holder)
+
+        def detect():
+            code, out = sh(["ddcutil", "detect", "--brief"], 30)
+            mons = []
+            for block in out.split("\n\n"):
+                m = re.search(r"Display\s+(\d+)", block)
+                if not m:
+                    continue
+                model = re.search(r"Monitor:\s+\S*?:([^:\n]+)", block)
+                mons.append({"n": m.group(1), "model": (model.group(1).strip() if model else "Monitor %s" % m.group(1))})
+            for mon in mons:
+                mon["vals"] = {}
+                for code_ in ("10", "12", "16", "18", "1A"):
+                    c, o = sh(["ddcutil", "-d", mon["n"], "getvcp", code_, "--brief"], 10)
+                    p = o.split()
+                    if c == 0 and len(p) >= 5 and p[0] == "VCP":
+                        try:
+                            mon["vals"][code_] = (int(p[3]), int(p[4]))
+                        except ValueError:
+                            pass
+            return mons
+
+        def show(mons):
+            holder.remove(wait)
+            if isinstance(mons, Exception) or not mons:
+                holder.append(row("Monitor controls", "No monitor here can be controlled from Lucid. External monitors with DDC/CI "
+                                  "(most do; it may need turning on in the monitor's own menu) show up here.", None))
+                return
+            names = {"10": "Brightness", "12": "Contrast", "16": "Red", "18": "Green", "1A": "Blue"}
+            for mon in mons:
+                holder.append(ui.label(mon["model"], "lucid-big"))
+                for code_, (cur, mx) in mon["vals"].items():
+                    adj = Gtk.Adjustment(value=cur, lower=0, upper=max(mx, 1), step_increment=1)
+                    sc = Gtk.Scale(adjustment=adj, hexpand=True, digits=0, draw_value=True)
+                    sc.set_size_request(240, -1)
+                    t = {"id": None}
+
+                    def moved(s_, code_=code_, mon=mon, t=t):
+                        if t["id"]:
+                            GLib.source_remove(t["id"])
+                        v = int(s_.get_value())
+                        t["id"] = GLib.timeout_add(350, lambda: (ui.run_bg(lambda: sh(["ddcutil", "-d", mon["n"], "setvcp", code_, str(v)], 10)),
+                                                               t.update(id=None), False)[2])
+                    sc.connect("value-changed", moved)
+                    holder.append(row(names[code_], "Changes the monitor itself, like its own buttons" if code_ == "10" else None, sc))
+                presets = [("1", "sRGB"), ("5", "5000 K (warm)"), ("6", "6500 K (standard)"), ("8", "7500 K"), ("10", "9300 K (cool)"), ("11", "Your own (Red/Green/Blue above)")]
+                holder.append(row("Color preset", "The monitor's own color modes", combo(presets, None,
+                                  lambda v, mon=mon: ui.run_bg(lambda: sh(["ddcutil", "-d", mon["n"], "setvcp", "14", v], 10),
+                                                               lambda r: self.toast("Done" if isinstance(r, tuple) and r[0] == 0 else "Your monitor doesn't have that mode")))))
+        ui.run_bg(detect, show)
 
     def set_mode(self, o, mode, rate):
         prev = (o["mode"], o["rate"])

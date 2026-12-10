@@ -1,0 +1,10 @@
+#!/bin/bash
+# Lucid OS: if 10-bit color stops the screen from starting, turn it back off and restart the sign-in screen.
+C=/etc/X11/xorg.conf.d/22-lucid-10bit.conf
+[ -f "$C" ] || exit 0
+sleep 60
+if ! pgrep -x Xorg >/dev/null; then
+  rm -f "$C"
+  echo "10-bit color stopped the screen from starting, so Lucid turned it off." > /var/lib/lucid/10bit-turned-off 2>/dev/null
+  systemctl restart lightdm
+fi

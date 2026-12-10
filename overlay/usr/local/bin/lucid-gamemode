@@ -2,6 +2,8 @@
 # Lucid Game Mode — Steam's TV mode, full screen, made for a controller.
 #   lucid-gamemode            from the desktop: returns to the desktop when you leave
 #   lucid-gamemode --session  as its own login session: "Switch to Desktop" opens the normal desktop
+#   lucid-gamemode --session-hdr  Game Mode with HDR (its own sign-in choice; Steam's screen tool drives the
+#                                 screen directly, so HDR works on HDR screens with AMD graphics)
 export PATH="/usr/games:$PATH"
 FLAG="${XDG_RUNTIME_DIR:-/tmp}/lucid-next-session"
 rm -f "$FLAG"
@@ -12,6 +14,21 @@ if [ ! -d "$HOME/.steam" ] && [ ! -d "$HOME/.local/share/Steam" ]; then
     notify-send -a "Game Mode" -i steam "Sign in to Steam first" "Steam opens now. Sign in once, then start Game Mode again."
     exec steam
   fi
+fi
+
+if [ "$1" = "--session-hdr" ]; then
+  # No desktop underneath: gamescope runs the screen itself, at the screen's own size and speed, with HDR.
+  export DXVK_HDR=1 ENABLE_GAMESCOPE_WSI=1
+  tries=0
+  while :; do
+    start=$(date +%s)
+    gamescope -e -f --hdr-enabled --adaptive-sync -- steam -gamepadui -steamos3 -steampal
+    [ -f "$FLAG" ] && break                       # "Switch to Desktop": back to the sign-in screen
+    [ $(( $(date +%s) - start )) -lt 60 ] && tries=$((tries + 1)) || tries=0
+    [ "$tries" -ge 3 ] && break
+  done
+  rm -f "$FLAG"
+  exit 0
 fi
 
 read -r W H <<<"$(xrandr --current 2>/dev/null | awk '/\*/{split($1,a,"x"); print a[1], a[2]; exit}')"

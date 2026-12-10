@@ -1,0 +1,45 @@
+#!/bin/bash
+# Lucid OS display switches that need admin. Both take effect after you sign out and back in.
+#   lucid-display-admin adaptive-sync on|off|status   VESA Adaptive-Sync / FreeSync (variable refresh)
+#   lucid-display-admin color10 on|off|status         10-bit color (over a billion colors)
+D=/etc/X11/xorg.conf.d
+F=$D/20-lucid-amdgpu.conf
+G=$D/21-lucid-vrr-intel.conf
+C=$D/22-lucid-10bit.conf
+mkdir -p "$D"
+case "$1:$2" in
+  adaptive-sync:status) grep -q '"VariableRefresh" "true"' "$F" 2>/dev/null && echo on || echo off ;;
+  adaptive-sync:on|adaptive-sync:off)
+    v=true; [ "$2" = off ] && v=false
+    cat > "$F" <<CONF
+# Lucid OS: VESA Adaptive-Sync / FreeSync (variable refresh) and tear-free video on AMD graphics.
+Section "OutputClass"
+    Identifier "Lucid AMD"
+    MatchDriver "amdgpu"
+    Driver "amdgpu"
+    Option "VariableRefresh" "$v"
+    Option "TearFree" "true"
+EndSection
+CONF
+    cat > "$G" <<CONF
+# Lucid OS: VESA Adaptive-Sync on Intel graphics.
+Section "OutputClass"
+    Identifier "Lucid Intel VRR"
+    MatchDriver "i915"
+    Option "VariableRefresh" "$v"
+EndSection
+CONF
+    echo "$2" ;;
+  color10:status) [ -f "$C" ] && echo on || echo off ;;
+  color10:on)
+    cat > "$C" <<CONF
+# Lucid OS: 10-bit color (30-bit screen depth).
+Section "Screen"
+    Identifier "Lucid 10-bit"
+    DefaultDepth 30
+EndSection
+CONF
+    echo on ;;
+  color10:off) rm -f "$C"; echo off ;;
+  *) echo "usage: lucid-display-admin adaptive-sync|color10 on|off|status"; exit 2 ;;
+esac

@@ -1,6 +1,19 @@
 {
   "updates": [
     {
+      "id": 22,
+      "date": "Dec 10, 2026",
+      "title": "Display: smooth motion and color",
+      "items": [
+        "Always use the fastest refresh rate: a switch, so you can turn Lucid's automatic choice off.",
+        "Adaptive-Sync (FreeSync), the free VESA standard: an on/off switch for screens that support it.",
+        "10-bit color for smoother gradients when editing. If a screen can't start with it, Lucid turns it back off.",
+        "Color profiles: pick one for each screen, or add a profile file from your screen's maker or a calibrator.",
+        "Monitor controls (VESA DDC/CI): change an external monitor's brightness, contrast and color from Settings.",
+        "Lucid Game Mode (HDR) on the sign-in screen: HDR games on HDR screens with AMD graphics."
+      ]
+    },
+    {
       "id": 21,
       "date": "Dec 10, 2026",
       "title": "Mac-style window tiling",
@@ -349,6 +362,11 @@
           "Game Ready Check",
           "Checks your computer for gaming.",
           "lucid-games"
+        ],
+        [
+          "HDR in Game Mode",
+          "Pick Lucid Game Mode (HDR) on the sign-in screen.",
+          ""
         ]
       ]
     },
@@ -404,6 +422,11 @@
           "eGPU",
           "External graphics cards.",
           "lucid-settings --page graphics"
+        ],
+        [
+          "Display controls",
+          "Fastest refresh rate, Adaptive-Sync, 10-bit color, color profiles and monitor controls.",
+          "lucid-settings --page display"
         ]
       ]
     }

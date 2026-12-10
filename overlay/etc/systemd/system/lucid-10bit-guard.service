@@ -1,0 +1,10 @@
+[Unit]
+Description=Lucid OS: undo 10-bit color if the screen can't start with it
+After=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lucid-10bit-guard
+
+[Install]
+WantedBy=graphical.target

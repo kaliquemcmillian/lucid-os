@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Lucid Game Mode (HDR)
+Comment=Steam's controller screen with HDR, for HDR screens and AMD graphics
+Exec=/usr/local/bin/lucid-gamemode --session-hdr
+Type=Application
+DesktopNames=gamescope
