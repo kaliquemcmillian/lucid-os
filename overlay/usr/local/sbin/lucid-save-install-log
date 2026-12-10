@@ -1,0 +1,11 @@
+#!/bin/sh
+# Copies the installer's log onto the new system (called by the installer's last step).
+# Usage: lucid-save-install-log <new system root>
+root="$1"
+[ -d "$root" ] || exit 0
+mkdir -p "$root/var/log/installer"
+for f in /root/.cache/calamares/session.log /home/*/.cache/calamares/session.log; do
+  [ -f "$f" ] && cp "$f" "$root/var/log/installer/calamares.log"
+done
+chmod 600 "$root/var/log/installer/calamares.log" 2>/dev/null
+exit 0
