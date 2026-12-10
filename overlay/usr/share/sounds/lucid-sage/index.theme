@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Sage
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

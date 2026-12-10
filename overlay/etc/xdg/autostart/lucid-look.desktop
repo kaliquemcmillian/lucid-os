@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Look
+Exec=/usr/local/bin/lucid-look ensure
+NoDisplay=true
+OnlyShowIn=X-Cinnamon;

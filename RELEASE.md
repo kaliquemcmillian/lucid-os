@@ -21,3 +21,9 @@ GitHub limits files to 2 GB, so the ISO is split into parts. Download every `Luc
 - Linux/macOS: `cat Lucid-OS-amd64.iso.part* > "Lucid OS.iso"`
 
 The SHA-256 of the joined ISO is in `Lucid-OS-amd64.iso.sha256`.
+
+## Your Look
+- 12 styles: Command Deck (default), Dream Deck, Night Drive, Obsidian, Crimson Ops, Arctic, Overclock, Stealth, Emerald, Sage, Nebula, Lucid Mint.
+- Change the color inside any style (10 presets or any custom color); each style remembers its own color; Reset brings back the original.
+- 12 matching sound sets. Play the one that matches your style, any other set, your own sound files, or turn single sounds off.
+- Pick it all from the Welcome screen or the Your Look app in the menu. Changes apply right away.

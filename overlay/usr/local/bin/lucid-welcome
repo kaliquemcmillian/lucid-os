@@ -4,6 +4,7 @@ import os, subprocess, sys
 
 sys.path.insert(0, "/usr/lib/lucid")
 import lucidui as ui  # noqa: E402
+from lookpage import LookPage  # noqa: E402
 from lucidui import Adw, GLib, Gtk  # noqa: E402
 
 APP = "welcome"
@@ -55,15 +56,6 @@ def gget(schema, key):
     return subprocess.run(["gsettings", "get", schema, key], capture_output=True, text=True).stdout.strip().strip("'")
 
 
-def set_look(dark):
-    gtk = "Yaru-purple-dark" if dark else "Yaru-purple"
-    for schema in ("org.cinnamon.desktop.interface", "org.gnome.desktop.interface"):
-        gset(schema, "gtk-theme", gtk)
-        gset(schema, "icon-theme", gtk)
-    gset("org.cinnamon.desktop.wm.preferences", "theme", gtk)
-    gset("org.gnome.desktop.interface", "color-scheme", "prefer-dark" if dark else "default")
-
-
 def launch(cmd):
     try:
         subprocess.Popen(cmd, start_new_session=True)
@@ -88,7 +80,7 @@ class Welcome(Adw.Application):
         for m in ("top", "bottom", "start", "end"):
             getattr(side, "set_margin_" + m)(16)
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, hexpand=True)
-        pages = [("welcome", "Welcome", self.page_welcome()), ("steps", "First Steps", self.page_cards(FIRST_STEPS, "First steps")),
+        pages = [("welcome", "Welcome", self.page_welcome()), ("look", "Your Look", self.scroller(LookPage(lambda: self.win))), ("steps", "First Steps", self.page_cards(FIRST_STEPS, "First steps")),
                  ("apps", "Your Apps", self.page_cards(APPS, "Ready to go")), ("help", "Help", self.page_help())]
         self.navs = {}
         for key, title, page in pages:
@@ -134,7 +126,7 @@ class Welcome(Adw.Application):
                             "are ready. Start with the App Store to add the apps you use every day.", "lucid-sub", xalign=0.5))
         row = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER)
         row.append(ui.button("Open App Store", True, lambda: launch(["gnome-software"])))
-        row.append(ui.button("First steps", cb=lambda: self.navs["steps"].set_active(True)))
+        row.append(ui.button("Pick your look", cb=lambda: self.navs["look"].set_active(True)))
         box.append(row)
         h = ui.hardware()
         gpu = next((g["name"] for g in h.get("gpus", []) if g.get("external")), None) or \
@@ -145,32 +137,9 @@ class Welcome(Adw.Application):
             box.append(ui.label(info, "lucid-sub", xalign=0.5))
         return self.scroller(box)
 
-    def look_card(self):
-        dark_now = gget("org.cinnamon.desktop.interface", "gtk-theme").endswith("-dark")
-        row = Gtk.Box(spacing=16)
-        img = Gtk.Image.new_from_icon_name("lucid-look")
-        img.set_pixel_size(48)
-        row.append(img)
-        col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
-        col.append(ui.label("Dark or light", "lucid-big"))
-        col.append(ui.label("Lucid starts in dark mode. Switch any time; your choice is remembered.", "lucid-sub"))
-        row.append(col)
-        seg = Gtk.Box(spacing=0, valign=Gtk.Align.CENTER)
-        seg.add_css_class("linked")
-        dark = Gtk.ToggleButton(label="Dark", active=dark_now)
-        light = Gtk.ToggleButton(label="Light", active=not dark_now)
-        light.set_group(dark)
-        dark.connect("toggled", lambda w: w.get_active() and set_look(True))
-        light.connect("toggled", lambda w: w.get_active() and set_look(False))
-        seg.append(dark); seg.append(light)
-        row.append(seg)
-        return ui.card(row)
-
     def page_cards(self, items, title):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         box.append(ui.label(title, "lucid-title"))
-        if items is FIRST_STEPS:
-            box.append(self.look_card())
         for icon, name, desc, btn, cmd in items:
             row = Gtk.Box(spacing=16)
             img = Gtk.Image.new_from_icon_name(icon)

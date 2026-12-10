@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Night Drive
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

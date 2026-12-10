@@ -1,0 +1,81 @@
+{
+  "default": "command-deck",
+  "presets": ["#8F7BFF", "#5AA9FF", "#2BD9C4", "#3FD68A", "#B8FF3B", "#F2C66D", "#FF8A3D", "#FF3B4E", "#FF5FA8", "#B8B8C8"],
+  "tray": ["systray@cinnamon.org", "xapp-status@cinnamon.org", "notifications@cinnamon.org", "removable-drives@cinnamon.org", "network@cinnamon.org", "sound@cinnamon.org", "power@cinnamon.org", "calendar@cinnamon.org"],
+  "styles": [
+    {"id": "command-deck", "name": "Command Deck", "sound": "command-deck",
+     "accent": "#8F7BFF", "bg": "#0F0D1F", "surface": "#15122B", "surface2": "#1E1A3D", "text": "#ECEAF6", "sub": "#A9A4C7",
+     "wall": {"source": "original", "dark": "#07060F"}, "radius": 6, "panel_alpha": 0.94,
+     "panels": [{"pos": "bottom", "height": 44, "left": ["menu", "windows"], "right": ["tray"]}],
+     "hud": [{"mode": "stats", "anchor": "top-right"}]},
+
+    {"id": "dream-deck", "name": "Dream Deck", "sound": "dream-deck",
+     "accent": "#B3A6FF", "bg": "#100E22", "surface": "#1A1735", "surface2": "#241F48", "text": "#F1EEFF", "sub": "#ABA5CF",
+     "wall": {"source": "original", "dark": "#07060F"}, "radius": 18, "panel_alpha": 0.72,
+     "panels": [{"pos": "bottom", "height": 48, "left": ["menu", "windows"], "right": ["tray"]}],
+     "hud": [{"mode": "stats", "anchor": "top-right"}]},
+
+    {"id": "night-drive", "name": "Night Drive", "sound": "night-drive",
+     "accent": "#2BD9C4", "accent2": "#FF4FA3", "bg": "#061214", "surface": "#0B1C1F", "surface2": "#10272B", "text": "#E4F7F5", "sub": "#7FA7A3",
+     "wall": {"source": "tint", "dark": "#020807"}, "radius": 2, "panel_alpha": 0.95,
+     "panels": [{"pos": "top", "height": 34, "left": ["menu"], "right": ["tray"]},
+                {"pos": "right", "height": 52, "left": ["windows"], "right": []}],
+     "hud": []},
+
+    {"id": "obsidian", "name": "Obsidian", "sound": "obsidian",
+     "accent": "#F2C66D", "bg": "#0C0B09", "surface": "#15130F", "surface2": "#1F1C16", "text": "#F3EEE2", "sub": "#9C927F",
+     "wall": {"source": "tint", "dark": "#0A0805"}, "radius": 4, "panel_alpha": 0.9,
+     "panels": [{"pos": "top", "height": 40, "left": [], "center": ["menu", "windows"], "right": ["tray"]}],
+     "hud": [{"mode": "clock", "anchor": "top-right"}, {"mode": "stats-mini", "anchor": "top-left"}]},
+
+    {"id": "crimson-ops", "name": "Crimson Ops", "sound": "crimson-ops",
+     "accent": "#FF3B4E", "bg": "#0E0608", "surface": "#160A0D", "surface2": "#221014", "text": "#F3E6E8", "sub": "#9B7D82",
+     "wall": {"source": "tint", "dark": "#070203"}, "radius": 0, "panel_alpha": 0.95,
+     "panels": [{"pos": "top", "height": 54, "left": ["menu", "windows"], "right": ["tray"]}],
+     "hud": [{"mode": "ticker", "anchor": "bottom-left"}]},
+
+    {"id": "arctic", "name": "Arctic", "sound": "arctic",
+     "accent": "#6FB8FF", "bg": "#0E141E", "surface": "#141C28", "surface2": "#1C2738", "text": "#E8F0FA", "sub": "#8FA3BD",
+     "wall": {"source": "tint", "dark": "#05060D"}, "radius": 2, "panel_alpha": 0.92,
+     "panels": [{"pos": "left", "height": 64, "left": ["menu", "windows"], "right": ["tray"]}],
+     "hud": [{"mode": "stats", "anchor": "top-right"}]},
+
+    {"id": "overclock", "name": "Overclock", "sound": "overclock",
+     "accent": "#B8FF3B", "bg": "#070A05", "surface": "#0D120A", "surface2": "#141C0F", "text": "#EEF6E4", "sub": "#8E9C7D",
+     "wall": {"source": "tint", "dark": "#030502"}, "radius": 0, "panel_alpha": 0.0,
+     "panels": [{"pos": "bottom", "height": 48, "left": ["menu", "windows"], "right": ["tray"]}],
+     "hud": [{"mode": "gpu", "anchor": "top-right"}]},
+
+    {"id": "stealth", "name": "Stealth", "sound": "stealth",
+     "accent": "#E6E6E6", "bg": "#0A0A0A", "surface": "#111111", "surface2": "#1A1A1A", "text": "#E8E8E8", "sub": "#8C8C8C",
+     "wall": {"source": "tint", "dark": "#050505"}, "radius": 0, "panel_alpha": 0.0,
+     "panels": [{"pos": "top", "height": 30, "left": ["menu"], "right": ["tray"]},
+                {"pos": "bottom", "height": 34, "left": ["windows"], "right": []}],
+     "hud": []},
+
+    {"id": "emerald", "name": "Emerald", "sound": "emerald",
+     "accent": "#3FD68A", "bg": "#080C0A", "surface": "#0E1511", "surface2": "#15201A", "text": "#E6F2EB", "sub": "#7F9A8B",
+     "wall": {"source": "tint", "dark": "#04070A"}, "radius": 0, "panel_alpha": 0.92,
+     "panels": [{"pos": "top", "height": 44, "left": ["menu", "workspaces", "windows"], "right": ["tray"]}],
+     "hud": [{"mode": "clockstats", "anchor": "bottom-right"}]},
+
+    {"id": "sage", "name": "Sage", "sound": "sage",
+     "accent": "#B5C99A", "bg": "#121410", "surface": "#191C16", "surface2": "#22271E", "text": "#ECEFE6", "sub": "#8E977F",
+     "wall": {"source": "tint", "dark": "#0C0E0B"}, "radius": 3, "panel_alpha": 0.9,
+     "panels": [{"pos": "right", "height": 56, "left": ["menu", "windows"], "right": ["tray"]}],
+     "hud": [{"mode": "grid", "anchor": "bottom-left"}, {"mode": "vclock", "anchor": "center-right"}]},
+
+    {"id": "nebula", "name": "Nebula", "sound": "nebula",
+     "accent": "#8F7BFF", "bg": "#0F0D1F", "surface": "#18142F", "surface2": "#221D44", "text": "#ECEAF6", "sub": "#A9A4C7",
+     "wall": {"source": "original", "dark": "#05040C"}, "radius": 14, "panel_alpha": 0.0,
+     "panels": [{"pos": "top", "height": 34, "left": ["windows"], "right": ["tray"]}],
+     "hud": [{"mode": "arc", "anchor": "bottom-left"}, {"mode": "stats-line", "anchor": "top-right"}]},
+
+    {"id": "lucid-mint", "name": "Lucid Mint", "sound": "lucid-mint",
+     "accent": "#8F7BFF", "bg": "#0F0D1F", "surface": "#15122B", "surface2": "#1E1A3D", "text": "#ECEAF6", "sub": "#A9A4C7",
+     "wall": {"source": "original", "dark": "#07060F"}, "radius": 18, "panel_alpha": 0.94,
+     "menu_label": "Menu",
+     "panels": [{"pos": "bottom", "height": 40, "left": ["menu", "windows"], "right": ["tray"]}],
+     "hud": []}
+  ]
+}

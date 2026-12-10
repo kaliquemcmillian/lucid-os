@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Overclock
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

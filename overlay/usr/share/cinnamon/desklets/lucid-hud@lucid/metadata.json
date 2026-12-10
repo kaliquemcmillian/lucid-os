@@ -1,0 +1,7 @@
+{
+  "uuid": "lucid-hud@lucid",
+  "name": "Lucid HUD",
+  "description": "Clock, system readouts and app launchers for Lucid styles",
+  "max-instances": "10",
+  "prevent-decorations": true
+}

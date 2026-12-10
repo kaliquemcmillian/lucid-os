@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Emerald
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

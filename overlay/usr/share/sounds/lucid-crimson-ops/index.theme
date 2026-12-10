@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Crimson Ops
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

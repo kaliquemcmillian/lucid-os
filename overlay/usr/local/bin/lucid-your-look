@@ -1,0 +1,27 @@
+#!/usr/bin/python3
+"""Your Look — styles, colors and sounds for Lucid OS."""
+import sys
+sys.path.insert(0, "/usr/lib/lucid")
+import lucidui as ui  # noqa: E402
+from lucidui import Adw, Gtk  # noqa: E402
+from lookpage import LookPage  # noqa: E402
+
+
+class App(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="os.lucid.YourLook")
+
+    def do_activate(self):
+        ui.setup_style()
+        self.win, tv, hb = ui.window(self, "Your Look", 980, 760)
+        sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        page = LookPage(lambda: self.win)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(page, "set_margin_" + m)(28)
+        sc.set_child(page)
+        tv.set_content(sc)
+        self.win.present()
+
+
+if __name__ == "__main__":
+    App().run([sys.argv[0]])

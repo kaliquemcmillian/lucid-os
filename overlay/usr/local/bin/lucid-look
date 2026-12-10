@@ -1,0 +1,604 @@
+#!/usr/bin/env python3
+"""Lucid Look — switch desktop styles, colors and sounds.
+
+  lucid-look apply [STYLE]          switch style (keeps that style's saved color)
+  lucid-look color HEX [--style S]  set a style's color (default: current style)
+  lucid-look color-reset [--style S]
+  lucid-look sounds match|off|SET   which sound set plays (match = follow style)
+  lucid-look sound EVENT on|off|reset|FILE
+  lucid-look ensure                 first login: apply the default once
+  lucid-look status                 print current settings as JSON
+"""
+import colorsys, json, os, shutil, subprocess, sys
+
+STYLES = "/usr/share/lucid/looks/styles.json"
+BASE_SHELL = "/usr/share/themes/Lucid/cinnamon"
+BASE_GTK = "Yaru-dark"
+DEFAULT_WALL = "/usr/share/backgrounds/lucid/lucid-default.jpg"
+SILENCE = "/usr/share/lucid/looks/silence.oga"
+HOME = os.path.expanduser("~")
+CFG_DIR = os.path.join(HOME, ".config", "lucid")
+CFG = os.path.join(CFG_DIR, "look.json")
+DATA = os.path.join(HOME, ".local", "share", "lucid")
+THEMES = os.path.join(HOME, ".themes")
+USER_SOUNDS = os.path.join(HOME, ".local", "share", "sounds", "lucid-user")
+
+EVENTS = ["desktop-login", "desktop-logout", "message-new-instant", "dialog-warning", "dialog-error",
+          "audio-volume-change", "device-added", "device-removed", "power-plug", "power-unplug",
+          "complete", "screen-capture"]
+ALIASES = {"trash-empty": "complete", "message": "message-new-instant",
+           "dialog-information": "message-new-instant", "bell": "dialog-warning"}
+
+APPLET = {"menu": ("menu@cinnamon.org", 1), "windows": ("grouped-window-list@cinnamon.org", 2),
+          "workspaces": ("workspace-switcher@cinnamon.org", 3)}
+TRAY_ID0 = 10
+
+
+# ---------------------------------------------------------------- helpers
+def load_styles():
+    with open(STYLES) as f:
+        return json.load(f)
+
+
+def style_by_id(db, sid):
+    for s in db["styles"]:
+        if s["id"] == sid:
+            return s
+    return None
+
+
+def load_cfg():
+    try:
+        with open(CFG) as f:
+            c = json.load(f)
+    except Exception:
+        c = {}
+    c.setdefault("style", None)
+    c.setdefault("accents", {})
+    c.setdefault("sounds", {})
+    c["sounds"].setdefault("set", "match")
+    c["sounds"].setdefault("off", [])
+    c["sounds"].setdefault("custom", {})
+    return c
+
+
+def save_cfg(c):
+    os.makedirs(CFG_DIR, exist_ok=True)
+    tmp = CFG + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(c, f, indent=2)
+    os.replace(tmp, CFG)
+
+
+def gset(schema, key, value):
+    subprocess.run(["gsettings", "set", schema, key, value], check=False,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def gget(schema, key):
+    r = subprocess.run(["gsettings", "get", schema, key], capture_output=True, text=True)
+    return r.stdout.strip()
+
+
+def gv(v):
+    """GVariant text for a python value."""
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, str):
+        return "'" + v.replace("\\", "\\\\").replace("'", "\\'") + "'"
+    if isinstance(v, list):
+        return "[" + ", ".join(gv(x) for x in v) + "]" if v else "@as []"
+    return str(v)
+
+
+def hex_ok(h):
+    h = h.strip()
+    if not h.startswith("#"):
+        h = "#" + h
+    if len(h) == 4:
+        h = "#" + "".join(ch * 2 for ch in h[1:])
+    int(h[1:], 16)
+    if len(h) != 7:
+        raise ValueError(h)
+    return h.upper()
+
+
+def rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def rgba(h, a):
+    r, g, b = rgb(h)
+    return "rgba(%d, %d, %d, %s)" % (r, g, b, a)
+
+
+def mix(h1, h2, t):
+    a, b = rgb(h1), rgb(h2)
+    return "#%02X%02X%02X" % tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+
+def on_color(h):
+    r, g, b = rgb(h)
+    lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    return "#0B0A12" if lum > 140 else "#FFFFFF"
+
+
+def lighter(h, amt=0.12):
+    r, g, b = [x / 255 for x in rgb(h)]
+    hh, l, s = colorsys.rgb_to_hls(r, g, b)
+    r, g, b = colorsys.hls_to_rgb(hh, min(1, l + amt), s)
+    return "#%02X%02X%02X" % (round(r * 255), round(g * 255), round(b * 255))
+
+
+def flip_name(prefix, current):
+    return prefix + ("-B" if current.strip("'").endswith("-A") else "-A")
+
+
+# ---------------------------------------------------------------- shell theme
+def shell_css(s, acc):
+    R = s.get("radius", 6)
+    bg, sf, sf2, tx, sub = s["bg"], s["surface"], s["surface2"], s["text"], s["sub"]
+    pa = s.get("panel_alpha", 0.94)
+    acc2 = s.get("accent2", acc)
+    small = max(0, min(R, 10))
+    return f"""
+/* ==== Lucid Look: {s['name']} ==== */
+stage {{ color: {tx}; }}
+.panel-top, .panel-bottom, .panel-left, .panel-right {{ background-color: {rgba(bg, pa)}; color: {tx}; border: none; }}
+.panel-bottom {{ box-shadow: inset 0 1px {rgba(acc, 0.20 if pa else 0)}; }}
+.panel-top {{ box-shadow: inset 0 -1px {rgba(acc, 0.20 if pa else 0)}; }}
+.panel-left {{ box-shadow: inset -1px 0 {rgba(acc, 0.20 if pa else 0)}; }}
+.panel-right {{ box-shadow: inset 1px 0 {rgba(acc, 0.20 if pa else 0)}; }}
+.applet-box {{ border-radius: {small}px; color: {tx}; }}
+.applet-box:hover, .applet-box:checked {{ background-color: {rgba(acc, 0.16)}; }}
+.applet-label {{ color: {tx}; }}
+.grouped-window-list-item-box, .window-list-item-box {{ border-radius: {small}px; }}
+.grouped-window-list-item-box:hover, .window-list-item-box:hover {{ background-color: {rgba(acc, 0.12)}; }}
+.grouped-window-list-item-box:active, .grouped-window-list-item-box:checked, .grouped-window-list-item-box:focus,
+.window-list-item-box:active, .window-list-item-box:checked, .window-list-item-box:focus {{ background-color: {rgba(acc, 0.20)}; border-color: {acc}; }}
+.grouped-window-list-item-demands-attention {{ background-color: {rgba(acc2, 0.35)}; }}
+.popup-menu-content, .menu, .popup-menu {{ background-color: {rgba(sf, 0.98)}; color: {tx}; border: 1px solid {rgba(acc, 0.24)}; border-radius: {R}px; }}
+.popup-menu-item {{ border-radius: {small}px; color: {tx}; }}
+.popup-menu-item:active, .popup-menu-item:hover, .menu-application-button-selected, .menu-category-button-selected, .menu-favorites-button:hover, .menu-places-button:hover {{ background-color: {rgba(acc, 0.24)}; color: #FFFFFF; border-radius: {small}px; }}
+.menu-category-button:hover {{ background-color: {rgba(acc, 0.12)}; border-radius: {small}px; }}
+.menu-application-button, .menu-category-button {{ border-radius: {small}px; color: {tx}; }}
+.menu-favorites-box, .menu-favorites-box-sidebar {{ background-color: {rgba(bg, 0.6)}; border-radius: {small}px; }}
+#menu-search-entry {{ background-color: {rgba(sf2, 0.9)}; color: {tx}; border: 1px solid {rgba(acc, 0.32)}; border-radius: {small}px; caret-color: {acc}; }}
+#menu-search-entry:focus {{ border-color: {acc}; }}
+.calendar-today {{ background-color: {acc2}; color: {on_color(acc2)}; }}
+.calendar-day-base:hover {{ background-color: {rgba(acc, 0.2)}; }}
+.switcher-list, .window-list-preview, .osd-window, .info-osd, .notification, #notification, .workspace-osd, .modal-dialog {{ background-color: {rgba(sf, 0.98)}; color: {tx}; border: 1px solid {rgba(acc, 0.24)}; border-radius: {R}px; }}
+.switcher-list .item-box:selected, .switcher-list .item-box:focus {{ background-color: {rgba(acc, 0.24)}; border-radius: {small}px; }}
+.osd-window .level-bar, .slider {{ color: {acc}; -slider-active-background-color: {acc}; }}
+.workspace-switcher .workspace-button.selected, .workspace-switcher .workspace-graph .workspace.active {{ background-color: {acc}; color: {on_color(acc)}; border-color: {acc}; }}
+.workspace-switcher .workspace-button {{ border: 1px solid {rgba(acc, 0.3)}; border-radius: {small}px; }}
+.desklet, .desklet-with-borders {{ background-color: transparent; border: none; }}
+.lucid-hud {{ color: {tx}; }}
+.lucid-hud-card {{ background-color: {rgba(sf, 0.90)}; border: 1px solid {rgba(acc, 0.22)}; border-radius: {R}px; padding: 14px 18px; }}
+.lucid-hud-k {{ color: {sub}; font-size: 9pt; font-weight: bold; }}
+.lucid-hud-v {{ color: {tx}; font-size: 9.5pt; font-weight: bold; }}
+.lucid-hud-big {{ color: {tx}; font-size: 30pt; font-weight: 300; }}
+.lucid-hud-huge {{ color: {acc}; font-size: 40pt; font-weight: 300; }}
+.lucid-hud-acc {{ color: {acc}; }}
+.lucid-hud-bar {{ background-color: {rgba(acc, 0.18)}; border-radius: 2px; }}
+.lucid-hud-fill {{ background-color: {acc}; border-radius: 2px; }}
+.lucid-hud-btn {{ background-color: {rgba(sf, 0.92)}; border: 1px solid {rgba(acc, 0.32)}; border-radius: {max(R, 4)}px; color: {sub}; padding: 8px; }}
+.lucid-hud-btn:hover {{ border-color: {acc}; color: #FFFFFF; background-color: {rgba(acc, 0.22)}; }}
+.lucid-hud-orb {{ background-color: {rgba(sf, 0.95)}; border: 1px solid {rgba(acc, 0.55)}; border-radius: 999px; }}
+.lucid-hud-orb:hover {{ border-color: {acc}; }}
+.lucid-hud-ticker {{ background-color: {rgba(bg, 0.95)}; border-top: 1px solid {rgba(acc, 0.5)}; padding: 7px 18px; }}
+"""
+
+
+def write_shell_theme(s, acc):
+    cur = gget("org.cinnamon.theme", "name")
+    name = flip_name("Lucid-Look", cur)
+    d = os.path.join(THEMES, name)
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(os.path.join(d, "cinnamon"))
+    base = BASE_SHELL if os.path.isdir(BASE_SHELL) else "/usr/share/cinnamon/theme"
+    for e in os.listdir(base):
+        if e != "cinnamon.css":
+            os.symlink(os.path.join(base, e), os.path.join(d, "cinnamon", e))
+    with open(os.path.join(base, "cinnamon.css")) as f:
+        css = f.read()
+    with open(os.path.join(d, "cinnamon", "cinnamon.css"), "w") as f:
+        f.write(css + shell_css(s, acc))
+    with open(os.path.join(d, "index.theme"), "w") as f:
+        f.write("[Desktop Entry]\nType=X-GNOME-Metatheme\nName=%s\n\n[X-GNOME-Metatheme]\nCinnamonTheme=%s\n" % (name, name))
+    gset("org.cinnamon.theme", "name", gv(name))
+    # remove the older copy
+    other = os.path.join(THEMES, name[:-1] + ("A" if name.endswith("B") else "B"))
+    shutil.rmtree(os.path.join(other, "cinnamon"), ignore_errors=True)
+
+
+# ---------------------------------------------------------------- app theme (GTK)
+def gtk3_css(s, acc):
+    R = s.get("radius", 6)
+    bg, sf, sf2, tx, sub = s["bg"], s["surface"], s["surface2"], s["text"], s["sub"]
+    on = on_color(acc)
+    return f"""
+@define-color theme_bg_color {bg};
+@define-color theme_fg_color {tx};
+@define-color theme_base_color {sf};
+@define-color theme_text_color {tx};
+@define-color theme_selected_bg_color {acc};
+@define-color theme_selected_fg_color {on};
+@define-color insensitive_fg_color {sub};
+@define-color borders {mix(sf2, acc, 0.15)};
+@define-color accent_color {acc};
+window.background, .background, dialog {{ background-color: {bg}; color: {tx}; }}
+headerbar, .titlebar, .titlebar:backdrop, headerbar:backdrop {{ background: {sf}; color: {tx}; border-color: {mix(sf2, acc, 0.15)}; box-shadow: none; }}
+decoration {{ border-radius: {min(R, 12)}px {min(R, 12)}px 0 0; }}
+.view, iconview, textview text, treeview.view, list, row, .content-view {{ background-color: {sf}; color: {tx}; }}
+.sidebar, placessidebar, placessidebar list, stacksidebar, .navigation-sidebar {{ background-color: {bg}; }}
+*:selected, selection, row:selected, .view:selected, treeview.view:selected {{ background-color: {acc}; color: {on}; }}
+button.suggested-action, button.default {{ background: {acc}; color: {on}; border-color: {acc}; }}
+button.suggested-action:hover {{ background: {lighter(acc)}; }}
+entry, spinbutton {{ background-color: {sf2}; color: {tx}; border-color: {mix(sf2, acc, 0.2)}; }}
+entry:focus, spinbutton:focus {{ border-color: {acc}; box-shadow: inset 0 0 0 1px {acc}; }}
+menu, .menu, .context-menu, popover.background, popover.background > contents, tooltip.background {{ background-color: {sf2}; color: {tx}; }}
+menuitem:hover, modelbutton:hover {{ background-color: {rgba(acc, 0.25)}; }}
+progressbar progress, scale highlight, levelbar block.filled {{ background-color: {acc}; border-color: {acc}; }}
+switch:checked {{ background-color: {acc}; }}
+check:checked, radio:checked {{ background-color: {acc}; color: {on}; border-color: {acc}; }}
+notebook > header tab:checked {{ box-shadow: inset 0 -2px {acc}; }}
+link, *:link {{ color: {lighter(acc, 0.1)}; }}
+"""
+
+
+def gtk4_css(s, acc):
+    bg, sf, sf2, tx = s["bg"], s["surface"], s["surface2"], s["text"]
+    on = on_color(acc)
+    return f"""
+@define-color accent_color {lighter(acc, 0.06)};
+@define-color accent_bg_color {acc};
+@define-color accent_fg_color {on};
+@define-color window_bg_color {bg};
+@define-color window_fg_color {tx};
+@define-color view_bg_color {sf};
+@define-color view_fg_color {tx};
+@define-color headerbar_bg_color {sf};
+@define-color headerbar_fg_color {tx};
+@define-color headerbar_backdrop_color {sf};
+@define-color sidebar_bg_color {bg};
+@define-color secondary_sidebar_bg_color {bg};
+@define-color card_bg_color {sf2};
+@define-color card_fg_color {tx};
+@define-color dialog_bg_color {sf};
+@define-color dialog_fg_color {tx};
+@define-color popover_bg_color {sf2};
+@define-color popover_fg_color {tx};
+@define-color thumbnail_bg_color {sf2};
+:root {{ --accent-bg-color: {acc}; --accent-fg-color: {on}; --accent-color: {lighter(acc, 0.06)};
+  --window-bg-color: {bg}; --window-fg-color: {tx}; --view-bg-color: {sf}; --view-fg-color: {tx};
+  --headerbar-bg-color: {sf}; --headerbar-fg-color: {tx}; --sidebar-bg-color: {bg}; --card-bg-color: {sf2};
+  --dialog-bg-color: {sf}; --popover-bg-color: {sf2}; }}
+"""
+
+
+def write_gtk_theme(s, acc):
+    cur = gget("org.cinnamon.desktop.interface", "gtk-theme")
+    name = flip_name("Lucid-Apps", cur)
+    d = os.path.join(THEMES, name)
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(os.path.join(d, "gtk-3.0"))
+    os.makedirs(os.path.join(d, "gtk-4.0"))
+    base3 = "/usr/share/themes/%s/gtk-3.0" % BASE_GTK
+    base4 = "/usr/share/themes/%s/gtk-4.0" % BASE_GTK
+    with open(os.path.join(d, "gtk-3.0", "gtk.css"), "w") as f:
+        f.write('@import url("file://%s/gtk.css");\n' % base3 + gtk3_css(s, acc))
+    with open(os.path.join(d, "gtk-4.0", "gtk.css"), "w") as f:
+        f.write('@import url("file://%s/gtk.css");\n' % base4 + gtk4_css(s, acc))
+    for e in ("assets", "gtk.gresource"):
+        for b, sub in ((base3, "gtk-3.0"), (base4, "gtk-4.0")):
+            if os.path.exists(os.path.join(b, e)) and not os.path.exists(os.path.join(d, sub, e)):
+                os.symlink(os.path.join(b, e), os.path.join(d, sub, e))
+    with open(os.path.join(d, "index.theme"), "w") as f:
+        f.write("[Desktop Entry]\nType=X-GNOME-Metatheme\nName=%s\n\n[X-GNOME-Metatheme]\nGtkTheme=%s\n" % (name, name))
+    # libadwaita apps read ~/.config/gtk-4.0/gtk.css
+    g4 = os.path.join(HOME, ".config", "gtk-4.0")
+    os.makedirs(g4, exist_ok=True)
+    with open(os.path.join(g4, "gtk.css"), "w") as f:
+        f.write("/* written by lucid-look */\n" + gtk4_css(s, acc))
+    # always dark (fixes apps opening light)
+    g3 = os.path.join(HOME, ".config", "gtk-3.0")
+    os.makedirs(g3, exist_ok=True)
+    ini = os.path.join(g3, "settings.ini")
+    lines = []
+    if os.path.exists(ini):
+        lines = [l for l in open(ini).read().splitlines() if not l.startswith("gtk-application-prefer-dark-theme")]
+    if not any(l.strip() == "[Settings]" for l in lines):
+        lines.insert(0, "[Settings]")
+    lines.insert(lines.index("[Settings]") + 1, "gtk-application-prefer-dark-theme=1")
+    open(ini, "w").write("\n".join(lines) + "\n")
+    gset("org.cinnamon.desktop.interface", "gtk-theme", gv(name))
+    gset("org.gnome.desktop.interface", "gtk-theme", gv(name))
+    gset("org.gnome.desktop.interface", "color-scheme", "'prefer-dark'")
+    other = os.path.join(THEMES, name[:-1] + ("A" if name.endswith("B") else "B"))
+    shutil.rmtree(other, ignore_errors=True)
+
+
+# ---------------------------------------------------------------- icons
+YARU = {"Yaru-blue-dark": "#0073E5", "Yaru-purple-dark": "#7764D8", "Yaru-magenta-dark": "#B34CB3",
+        "Yaru-red-dark": "#DA3450", "Yaru-dark": "#E95420", "Yaru-yellow-dark": "#C89F14",
+        "Yaru-olive-dark": "#4B8501", "Yaru-prussiangreen-dark": "#308280", "Yaru-sage-dark": "#657B69",
+        "Yaru-wartybrown-dark": "#B39169"}
+
+
+def icon_theme(acc):
+    """Folder and icon color closest to the style's color."""
+    r, g, b = [x / 255 for x in rgb(acc)]
+    h, l, sat = colorsys.rgb_to_hls(r, g, b)
+    if sat < 0.18:
+        best = "Yaru-sage-dark"
+    else:
+        def dist(hx):
+            rr, gg, bb = [x / 255 for x in rgb(hx)]
+            h2, _, _ = colorsys.rgb_to_hls(rr, gg, bb)
+            d = abs(h - h2)
+            return min(d, 1 - d)
+        best = min(YARU, key=lambda k: dist(YARU[k]))
+    if not os.path.isdir("/usr/share/icons/" + best):
+        best = "Yaru-purple-dark"
+    gset("org.cinnamon.desktop.interface", "icon-theme", gv(best))
+    gset("org.gnome.desktop.interface", "icon-theme", gv(best))
+
+
+# ---------------------------------------------------------------- panels + HUD
+def panel_layout(db, s):
+    enabled, heights, autohide, applets = [], [], [], []
+    tray = db["tray"]
+    for i, p in enumerate(s["panels"], 1):
+        enabled.append("%d:0:%s" % (i, p["pos"]))
+        heights.append("%d:%d" % (i, p["height"]))
+        autohide.append("%d:false" % i)
+        for zone in ("left", "center", "right"):
+            order = 0
+            for tok in p.get(zone, []):
+                if tok == "tray":
+                    for k, uuid in enumerate(tray):
+                        applets.append("panel%d:%s:%d:%s:%d" % (i, zone, order, uuid, TRAY_ID0 + k))
+                        order += 1
+                else:
+                    uuid, aid = APPLET[tok]
+                    applets.append("panel%d:%s:%d:%s:%d" % (i, zone, order, uuid, aid))
+                    order += 1
+    gset("org.cinnamon", "panels-enabled", gv(enabled))
+    gset("org.cinnamon", "panels-height", gv(heights))
+    gset("org.cinnamon", "panels-autohide", gv(autohide))
+    gset("org.cinnamon", "enabled-applets", gv(applets))
+    set_menu_label(s.get("menu_label", ""))
+
+
+def set_menu_label(label, retry=True):
+    """The menu button's text. On a brand-new account the menu's settings file appears a moment
+    after the panel loads (and a reloaded menu rewrites its file), so set it again shortly in the background."""
+    mf = os.path.join(HOME, ".config", "cinnamon", "spices", "menu@cinnamon.org", "1.json")
+    if retry:
+        subprocess.Popen(["sh", "-c", "sleep 6; exec /usr/local/bin/lucid-look menu-label '%s'" % label.replace("'", "")],
+                         start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        with open(mf) as f:
+            m = json.load(f)
+        for k, v in (("menu-custom", True), ("menu-label", label)):
+            if k in m:
+                m[k]["value"] = v
+        with open(mf, "w") as f:
+            json.dump(m, f, indent=4)
+    except Exception:
+        pass
+
+
+def hud(s, acc):
+    cur = gget("org.cinnamon", "enabled-desklets")
+    base = 300 if "lucid-hud@lucid:2" in cur else 200
+    items, entries = {}, []
+    for i, h in enumerate(s.get("hud", [])):
+        did = base + i
+        items[str(did)] = dict(h, accent=acc)
+        entries.append("lucid-hud@lucid:%d:0:0" % did)
+    os.makedirs(CFG_DIR, exist_ok=True)
+    with open(os.path.join(CFG_DIR, "hud.json"), "w") as f:
+        json.dump({"style": s["id"], "items": items}, f)
+    keep = [e for e in cur.strip("[]@as ").replace("'", "").split(", ") if e and not e.startswith("lucid-hud@lucid")]
+    gset("org.cinnamon", "desklet-decorations", "0")
+    gset("org.cinnamon", "enabled-desklets", gv(keep + entries))
+
+
+# ---------------------------------------------------------------- wallpaper
+def wallpaper(s, acc):
+    w = s["wall"]
+    if w["source"] == "original" and acc.upper() == s["accent"].upper():
+        path = DEFAULT_WALL
+    else:
+        os.makedirs(DATA, exist_ok=True)
+        path = os.path.join(DATA, "wallpaper-%s-%s.jpg" % (s["id"], acc.lstrip("#").lower()))
+        if not os.path.exists(path):
+            try:
+                from PIL import Image
+                im = Image.open(DEFAULT_WALL).convert("L")
+                d, a = rgb(w["dark"]), rgb(acc)
+                lut = []
+                for c in range(3):
+                    for v in range(256):
+                        t = v / 255.0
+                        if t < 0.8:
+                            x = d[c] + (a[c] - d[c]) * (t / 0.8)
+                        else:
+                            x = a[c] + (255 - a[c]) * ((t - 0.8) / 0.2)
+                        lut.append(int(max(0, min(255, round(x)))))
+                im = Image.merge("RGB", (im, im, im)).point(lut)
+                im.save(path, quality=92)
+                for old in os.listdir(DATA):
+                    if old.startswith("wallpaper-%s-" % s["id"]) and os.path.join(DATA, old) != path:
+                        os.unlink(os.path.join(DATA, old))
+            except Exception as e:
+                print("wallpaper:", e, file=sys.stderr)
+                path = DEFAULT_WALL
+    gset("org.cinnamon.desktop.background", "picture-uri", gv("file://" + path))
+    gset("org.cinnamon.desktop.background", "picture-options", "'zoom'")
+    gset("org.cinnamon.desktop.background", "primary-color", gv(s["bg"]))
+
+
+# ---------------------------------------------------------------- sounds
+def sound_set(cfg, s):
+    sel = cfg["sounds"]["set"]
+    if sel == "match":
+        return s["sound"]
+    return sel
+
+
+def apply_sounds(cfg, s):
+    sel = sound_set(cfg, s)
+    off_all = sel == "off"
+    src = "/usr/share/sounds/lucid-%s/stereo" % (s["sound"] if off_all else sel)
+    if not os.path.isdir(src):
+        src = "/usr/share/sounds/lucid-%s/stereo" % s["sound"]
+    d = os.path.join(USER_SOUNDS, "stereo")
+    shutil.rmtree(USER_SOUNDS, ignore_errors=True)
+    os.makedirs(d)
+    files = {}
+    for ev in EVENTS:
+        custom = cfg["sounds"]["custom"].get(ev)
+        if off_all or ev in cfg["sounds"]["off"]:
+            f = SILENCE
+        elif custom and os.path.exists(custom):
+            f = custom
+        else:
+            f = os.path.join(src, ev + ".oga")
+        ext = os.path.splitext(f)[1] or ".oga"
+        dst = os.path.join(d, ev + ext)
+        os.symlink(f, dst)
+        files[ev] = dst
+    for a, t in ALIASES.items():
+        os.symlink(os.path.basename(files[t]), os.path.join(d, a + os.path.splitext(files[t])[1]))
+    with open(os.path.join(USER_SOUNDS, "index.theme"), "w") as f:
+        f.write("[Sound Theme]\nName=Lucid (yours)\nDirectories=stereo\n\n[stereo]\nOutputProfile=stereo\n")
+    gset("org.cinnamon.desktop.sound", "theme-name", "'lucid-user'")
+    gset("org.cinnamon.desktop.sound", "event-sounds", gv(not off_all))
+    vol_on = not off_all and "audio-volume-change" not in cfg["sounds"]["off"]
+    gset("org.cinnamon.desktop.sound", "volume-sound-enabled", gv(vol_on))
+    gset("org.cinnamon.desktop.sound", "volume-sound-file", gv(files["audio-volume-change"]))
+    for key, ev in (("login", "desktop-login"), ("logout", "desktop-logout"), ("plug", "device-added"),
+                    ("unplug", "device-removed"), ("notification", "message-new-instant")):
+        on = not off_all and ev not in cfg["sounds"]["off"]
+        gset("org.cinnamon.sounds", key + "-enabled", gv(on))
+        gset("org.cinnamon.sounds", key + "-file", gv(files[ev]))
+
+
+def import_sound(path, ev):
+    """Copy a person's own sound into Lucid; converts formats the desktop can't play."""
+    os.makedirs(os.path.join(DATA, "sounds"), exist_ok=True)
+    ext = os.path.splitext(path)[1].lower()
+    for old in os.listdir(os.path.join(DATA, "sounds")):
+        if old.startswith(ev + "."):
+            os.unlink(os.path.join(DATA, "sounds", old))
+    if ext in (".oga", ".ogg", ".wav", ".flac"):
+        dst = os.path.join(DATA, "sounds", ev + ext)
+        shutil.copyfile(path, dst)
+        return dst
+    dst = os.path.join(DATA, "sounds", ev + ".oga")
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", path, "-t", "15", "-vn", "-c:a", "libvorbis", "-q:a", "5", dst])
+    if r.returncode != 0 or not os.path.exists(dst):
+        raise RuntimeError("That file isn't a sound Lucid can play.")
+    return dst
+
+
+# ---------------------------------------------------------------- main actions
+def apply(cfg, db, sid=None):
+    sid = sid or cfg["style"] or db["default"]
+    s = style_by_id(db, sid)
+    if not s:
+        raise SystemExit("Unknown style: %s" % sid)
+    cfg["style"] = sid
+    acc = cfg["accents"].get(sid, s["accent"])
+    write_gtk_theme(s, acc)
+    icon_theme(acc)
+    write_shell_theme(s, acc)
+    panel_layout(db, s)
+    hud(s, acc)
+    wallpaper(s, acc)
+    apply_sounds(cfg, s)
+    save_cfg(cfg)
+
+
+def status(cfg, db):
+    sid = cfg["style"] or db["default"]
+    s = style_by_id(db, sid)
+    out = {"style": sid, "name": s["name"], "accent": cfg["accents"].get(sid, s["accent"]),
+           "default_accent": s["accent"], "sounds": cfg["sounds"], "sound_set_playing": sound_set(cfg, s),
+           "styles": [{"id": x["id"], "name": x["name"], "accent": cfg["accents"].get(x["id"], x["accent"]),
+                       "default_accent": x["accent"]} for x in db["styles"]],
+           "presets": db["presets"], "events": EVENTS}
+    print(json.dumps(out, indent=2))
+
+
+def main(argv):
+    db = load_styles()
+    cfg = load_cfg()
+    if not argv or argv[0] in ("-h", "--help", "help"):
+        print(__doc__)
+        return 0
+    cmd, args = argv[0], argv[1:]
+    style_arg = None
+    if "--style" in args:
+        i = args.index("--style")
+        style_arg = args[i + 1]
+        args = args[:i] + args[i + 2:]
+    if cmd == "apply":
+        apply(cfg, db, args[0] if args else None)
+    elif cmd == "ensure":
+        if not os.path.exists(CFG) or "Lucid-Look" not in gget("org.cinnamon.theme", "name"):
+            apply(cfg, db)
+    elif cmd == "color":
+        sid = style_arg or cfg["style"] or db["default"]
+        cfg["accents"][sid] = hex_ok(args[0])
+        if sid == (cfg["style"] or db["default"]):
+            apply(cfg, db, sid)
+        else:
+            save_cfg(cfg)
+    elif cmd == "color-reset":
+        sid = style_arg or cfg["style"] or db["default"]
+        cfg["accents"].pop(sid, None)
+        if sid == (cfg["style"] or db["default"]):
+            apply(cfg, db, sid)
+        else:
+            save_cfg(cfg)
+    elif cmd == "sounds":
+        sel = args[0]
+        if sel not in ("match", "off") and not os.path.isdir("/usr/share/sounds/lucid-%s" % sel):
+            raise SystemExit("Unknown sound set: %s" % sel)
+        cfg["sounds"]["set"] = sel
+        apply_sounds(cfg, style_by_id(db, cfg["style"] or db["default"]))
+        save_cfg(cfg)
+    elif cmd == "sound":
+        ev, what = args[0], args[1]
+        if ev not in EVENTS:
+            raise SystemExit("Unknown sound: %s" % ev)
+        off = cfg["sounds"]["off"]
+        if what == "off":
+            off.append(ev) if ev not in off else None
+        elif what == "on":
+            cfg["sounds"]["off"] = [e for e in off if e != ev]
+        elif what == "reset":
+            cfg["sounds"]["custom"].pop(ev, None)
+            cfg["sounds"]["off"] = [e for e in off if e != ev]
+        else:
+            cfg["sounds"]["custom"][ev] = import_sound(what, ev)
+            cfg["sounds"]["off"] = [e for e in off if e != ev]
+        apply_sounds(cfg, style_by_id(db, cfg["style"] or db["default"]))
+        save_cfg(cfg)
+    elif cmd == "menu-label":
+        set_menu_label(args[0] if args else "", retry=False)
+    elif cmd == "status":
+        status(cfg, db)
+    else:
+        print(__doc__)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
