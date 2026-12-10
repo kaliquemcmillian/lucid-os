@@ -6,6 +6,7 @@
   lucid-look color-reset [--style S]
   lucid-look sounds match|off|SET   which sound set plays (match = follow style)
   lucid-look sound EVENT on|off|reset|FILE
+  lucid-look lucid-size PCT | lucid-size-reset   size of Lucid itself: text, title bars, panel (80-130)
   lucid-look size PCT [--try] | size-reset  how big everything on screen looks (70-125, default 100)
   lucid-look window-fit on|off      new windows open at a size that fits the screen
   lucid-look ensure                 first login: apply the default once
@@ -369,6 +370,16 @@ def icon_theme(acc):
 # Screen size lives in lucid-screen-size (whole screen, like Windows' scale setting).
 SCREEN = "/usr/local/bin/lucid-screen-size"
 SIZE_MIN, SIZE_MAX, SIZE_DEFAULT = 70, 125, 100
+# Lucid size: the size of Lucid itself (text, title bars, the panel, buttons) — sharp, not zoomed
+LSIZE_MIN, LSIZE_MAX, LSIZE_DEFAULT = 80, 130, 100
+
+
+def apply_lucid_size(cfg, db, s):
+    f = cfg.get("lucid_size", LSIZE_DEFAULT) / 100.0
+    gset("org.cinnamon.desktop.interface", "text-scaling-factor", "%.2f" % f)
+    gset("org.gnome.desktop.interface", "text-scaling-factor", "%.2f" % f)
+    heights = ["%d:%d" % (i, max(22, int(round(p["height"] * f)))) for i, p in enumerate(s["panels"], 1)]
+    gset("org.cinnamon", "panels-height", gv(heights))
 LOOK_VERSION = 2      # 2 = compact sizes; older setups get re-applied once at sign-in
 
 
@@ -426,7 +437,7 @@ def panel_layout(db, s):
     tray = db["tray"]
     for i, p in enumerate(s["panels"], 1):
         enabled.append("%d:0:%s" % (i, p["pos"]))
-        heights.append("%d:%d" % (i, p["height"]))
+        heights.append("%d:%d" % (i, max(22, int(round(p["height"] * db.get("_lsize", 100) / 100.0)))))
         autohide.append("%d:false" % i)
         for zone in ("left", "center", "right"):
             order = 0
@@ -596,7 +607,9 @@ def apply(cfg, db, sid=None):
     write_gtk_theme(s, acc)
     icon_theme(acc)
     write_shell_theme(s, acc)
+    db["_lsize"] = cfg.get("lucid_size", LSIZE_DEFAULT)
     panel_layout(db, s)
+    apply_lucid_size(cfg, db, s)
     hud(s, acc)
     wallpaper(s, acc)
     apply_sounds(cfg, s)
@@ -613,6 +626,7 @@ def status(cfg, db):
                        "default_accent": x["accent"]} for x in db["styles"]],
            "presets": db["presets"], "events": EVENTS,
            "window_fit": cfg.get("window_fit", True), "screen": cfg.get("screen"),
+           "lucid_size": cfg.get("lucid_size", LSIZE_DEFAULT), "lucid_size_min": LSIZE_MIN, "lucid_size_max": LSIZE_MAX,
            "size": cfg.get("size", SIZE_DEFAULT), "size_min": SIZE_MIN, "size_max": SIZE_MAX, "size_default": SIZE_DEFAULT}
     print(json.dumps(out, indent=2))
 
@@ -680,6 +694,17 @@ def main(argv):
             cfg["sounds"]["custom"][ev] = import_sound(what, ev)
             cfg["sounds"]["off"] = [e for e in off if e != ev]
         apply_sounds(cfg, style_by_id(db, cfg["style"] or db["default"]))
+        save_cfg(cfg)
+    elif cmd in ("lucid-size", "lucid-size-reset"):
+        if cmd == "lucid-size":
+            try:
+                v = int(round(float(args[0])))
+            except (IndexError, ValueError):
+                raise SystemExit("Lucid size must be a number from %d to %d" % (LSIZE_MIN, LSIZE_MAX))
+            cfg["lucid_size"] = max(LSIZE_MIN, min(LSIZE_MAX, v))
+        else:
+            cfg["lucid_size"] = LSIZE_DEFAULT
+        apply_lucid_size(cfg, db, style_by_id(db, cfg["style"] or db["default"]))
         save_cfg(cfg)
     elif cmd in ("size", "size-reset"):
         return subprocess.run([SCREEN] + (args[:1] + args[1:] if cmd == "size" else ["reset"])).returncode

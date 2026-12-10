@@ -40,8 +40,9 @@ def play(path):
 
 
 class LookPage(Gtk.Box):
-    def __init__(self, window_getter):
+    def __init__(self, window_getter, sections=("look", "sizes", "sounds")):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        only_sizes = tuple(sections) == ("sizes",)
         self.win = window_getter
         prov = Gtk.CssProvider()
         prov.load_from_data(__import__('lucidui').themed_css(CSS))
@@ -52,13 +53,15 @@ class LookPage(Gtk.Box):
         self.refreshing = False
 
         head = Gtk.Box(spacing=12)
-        head.append(label("Your Look", "lucid-title", wrap=False))
+        head.append(label("Sizes" if only_sizes else "Your Look", "lucid-title", wrap=False))
         self.spin = Gtk.Spinner()
         head.append(self.spin)
         self.msg = label("", "look-busy")
         head.append(self.msg)
         self.append(head)
-        self.append(label("Pick a style and a color. You can change both anytime — here or in Your Look in the menu — "
+        self.append(label("Make Lucid fit you: how big Lucid itself is, and how much fits on your screen. Change them anytime in Settings."
+                          if only_sizes else
+                          "Pick a style and a color. You can change both anytime in Settings › Personalization, "
                           "and Lucid remembers your choice.", "lucid-sub"))
 
         # styles
@@ -84,7 +87,8 @@ class LookPage(Gtk.Box):
             b.connect("clicked", lambda w, sid=s["id"]: self.pick_style(sid))
             flow.append(b)
             self.cards[s["id"]] = col
-        self.append(flow)
+        if "look" in sections:
+            self.append(flow)
 
         # colors
         self.color_title = label("", "lucid-big")
@@ -102,21 +106,77 @@ class LookPage(Gtk.Box):
         crow.append(button("Custom color…", cb=self.custom_color))
         crow.append(Gtk.Box(hexpand=True))
         crow.append(button("Reset", cb=lambda: self.run([LOOK, "color-reset"])))
-        self.append(card(self.color_title, label("Each style keeps its own color.", "lucid-sub"), crow))
+        colors = card(self.color_title, label("Each style keeps its own color.", "lucid-sub"), crow)
+        if "look" in sections:
+            self.append(colors)
 
         # size
-        self.append(self.size_card())
+        ls, ss = self.lucid_size_card(), self.size_card()
+        if "sizes" in sections:
+            self.append(ls)
+            self.append(ss)
 
         # sounds
-        self.append(self.sound_card())
+        snd = self.sound_card()
+        if "sounds" in sections:
+            self.append(snd)
         self.refresh()
 
     # ---------- size
+    def lucid_size_card(self):
+        st = self.st
+        cur = st.get("lucid_size", 100)
+        self.lsize_val = label("%d%%" % cur, "lucid-big", wrap=False)
+        top = Gtk.Box(spacing=8)
+        top.append(label("Lucid size", "lucid-big", wrap=False))
+        top.append(Gtk.Box(hexpand=True))
+        top.append(self.lsize_val)
+        adj = Gtk.Adjustment(value=cur, lower=st.get("lucid_size_min", 80), upper=st.get("lucid_size_max", 130),
+                             step_increment=5, page_increment=5)
+        self.lsize_scale = Gtk.Scale(orientation=Gtk.Orientation.HORIZONTAL, adjustment=adj, draw_value=False, hexpand=True)
+        for v, t in ((80, "Smaller"), (100, "Normal"), (130, "Bigger")):
+            self.lsize_scale.add_mark(v, Gtk.PositionType.BOTTOM, t)
+        for v in (90, 110, 120):
+            self.lsize_scale.add_mark(v, Gtk.PositionType.BOTTOM, None)
+        self.lsize_timer = None
+        self.lsize_scale.connect("value-changed", self.on_lsize)
+        row = Gtk.Box(spacing=10)
+        row.append(self.lsize_scale)
+        row.append(button("Reset", cb=self.lsize_reset))
+        return card(top, label("The size of Lucid itself: text, title bars, the top panel and buttons. Stays sharp.", "lucid-sub"), row)
+
+    def on_lsize(self, sc):
+        v = int(round(sc.get_value() / 5.0) * 5)
+        if abs(sc.get_value() - v) > 0.01:
+            sc.set_value(v)
+            return
+        self.lsize_val.set_text("%d%%" % v)
+        if self.refreshing:
+            return
+        if self.lsize_timer:
+            GLib.source_remove(self.lsize_timer)
+        self.lsize_timer = GLib.timeout_add(500, self.lsize_apply, v)
+
+    def lsize_apply(self, v):
+        self.lsize_timer = None
+        if self.busy:
+            self.lsize_timer = GLib.timeout_add(400, self.lsize_apply, v)
+            return False
+        self.run([LOOK, "lucid-size", str(v)])
+        return False
+
+    def lsize_reset(self):
+        self.refreshing = True
+        self.lsize_scale.set_value(100)
+        self.lsize_val.set_text("100%")
+        self.refreshing = False
+        self.run([LOOK, "lucid-size-reset"])
+
     def size_card(self):
         st = self.st
         self.size_val = label("%d%%" % st.get("size", 100), "lucid-big", wrap=False)
         top = Gtk.Box(spacing=8)
-        top.append(label("Size", "lucid-big", wrap=False))
+        top.append(label("Screen size", "lucid-big", wrap=False))
         top.append(Gtk.Box(hexpand=True))
         top.append(self.size_val)
         adj = Gtk.Adjustment(value=st.get("size", 100), lower=st.get("size_min", 70), upper=st.get("size_max", 125),
@@ -303,7 +363,7 @@ class LookPage(Gtk.Box):
         self.busy = True
         self.spin.start()
         self.msg.set_text("Changing your look…" if args[1] in ("apply", "color", "color-reset") else
-                          "Changing the size…" if args[1].startswith("size") else "Updating sounds…")
+                          "Changing the size…" if "size" in args[1] else "Updating sounds…")
 
         def work():
             r = subprocess.run(args, capture_output=True, text=True, timeout=120)
@@ -330,6 +390,9 @@ class LookPage(Gtk.Box):
             (sw.add_css_class if sw.hex.upper() == acc else sw.remove_css_class)("on")
         snd = self.st["sounds"]
         self.refreshing = True
+        if hasattr(self, "lsize_scale") and self.lsize_timer is None:
+            self.lsize_scale.set_value(self.st.get("lucid_size", 100))
+            self.lsize_val.set_text("%d%%" % self.st.get("lucid_size", 100))
         if hasattr(self, "size_scale") and self.size_timer is None:
             self.size_scale.set_value(self.st.get("size", 100))
             self.size_val.set_text("%d%%" % self.st.get("size", 100))

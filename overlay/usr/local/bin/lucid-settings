@@ -363,7 +363,7 @@ class Settings(Adw.Application):
             rates = next((r for m, r in o["modes"] if m == o["mode"]), [])
             box.append(row("Refresh rate", "Higher is smoother", combo([(r, "%.0f Hz" % float(r)) for r in rates], o["rate"],
                            lambda v, o=o: self.set_mode(o, o["mode"], v))))
-        box.append(group("Size"))
+        box.append(group("Screen size"))
         _, out = sh(["/usr/local/bin/lucid-screen-size", "status"])
         try:
             cur = json.loads(out)["size"]
@@ -384,6 +384,7 @@ class Settings(Adw.Application):
             state["t"] = GLib.timeout_add(600, lambda: (self.try_size(v, cur, sc), False)[1])
         sc.connect("value-changed", changed)
         box.append(row("Make everything smaller or bigger", "Smaller fits more windows side by side", sc))
+        box.append(row("Lucid size", "Text, title bars, the panel and buttons", icon="preferences-desktop-font-symbolic", on_click=lambda: self.show("personalize")))
         box.append(group("Brightness & color"))
         box.append(switch_row("Night light", "Warmer colors in the evening, easier on your eyes",
                               "org.cinnamon.settings-daemon.plugins.color", "night-light-enabled"))
@@ -935,13 +936,8 @@ class Settings(Adw.Application):
 
     # ================================================================== ACCESSIBILITY
     def page_accessibility(self, box):
-        s = gs("org.cinnamon.desktop.interface", "text-scaling-factor")
-        if s:
-            adj = Gtk.Adjustment(value=s.get_double("text-scaling-factor") * 100, lower=80, upper=150, step_increment=5)
-            sc = Gtk.Scale(adjustment=adj, draw_value=True, digits=0, hexpand=True); sc.set_size_request(240, -1)
-            sc.set_format_value_func(lambda w, v: "%d%%" % v)
-            sc.connect("value-changed", lambda w: s.set_double("text-scaling-factor", round(w.get_value() / 5) * 5 / 100))
-            box.append(row("Text size", "Only the text, everything else stays", sc))
+        box.append(row("Text and Lucid size", "Make text, title bars, the panel and buttons bigger or smaller", icon="preferences-desktop-font-symbolic",
+                       on_click=lambda: self.show("personalize")))
         c = gs("org.cinnamon.desktop.interface", "cursor-size")
         if c:
             box.append(row("Mouse pointer size", None, combo([(24, "Normal"), (32, "Large"), (48, "Larger"), (64, "Largest")], c.get_int("cursor-size"),
