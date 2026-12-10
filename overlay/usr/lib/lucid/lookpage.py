@@ -119,20 +119,20 @@ class LookPage(Gtk.Box):
         top.append(label("Size", "lucid-big", wrap=False))
         top.append(Gtk.Box(hexpand=True))
         top.append(self.size_val)
-        adj = Gtk.Adjustment(value=st.get("size", 100), lower=st.get("size_min", 80), upper=st.get("size_max", 125),
+        adj = Gtk.Adjustment(value=st.get("size", 100), lower=st.get("size_min", 70), upper=st.get("size_max", 125),
                              step_increment=5, page_increment=5)
         self.size_scale = Gtk.Scale(orientation=Gtk.Orientation.HORIZONTAL, adjustment=adj, draw_value=False, hexpand=True)
-        for v, t in ((80, "Smaller"), (100, "Normal"), (125, "Bigger")):
+        for v, t in ((70, "Smaller"), (100, "Normal"), (125, "Bigger")):
             self.size_scale.add_mark(v, Gtk.PositionType.BOTTOM, t)
-        for v in (90, 110):
+        for v in (80, 90, 110):
             self.size_scale.add_mark(v, Gtk.PositionType.BOTTOM, None)
         self.size_timer = None
         self.size_scale.connect("value-changed", self.on_size)
         row = Gtk.Box(spacing=10)
         row.append(self.size_scale)
         row.append(button("Reset", cb=self.size_reset))
-        return card(top, label("Makes text, the top panel and window title bars smaller or bigger. "
-                               "Inside an app that doesn't follow it, Ctrl and minus or plus still zooms.", "lucid-sub"), row)
+        return card(top, label("Makes everything on the screen smaller or bigger, like Windows' scale setting. "
+                               "Smaller fits more windows side by side.", "lucid-sub"), row)
 
     def on_size(self, sc):
         v = int(round(sc.get_value() / 5.0) * 5)
@@ -151,14 +151,69 @@ class LookPage(Gtk.Box):
         if self.busy:
             self.size_timer = GLib.timeout_add(400, self.size_apply, v)
             return False
-        self.run([LOOK, "size", str(v)])
+        self.size_try(v)
         return False
 
-    def size_reset(self):
+    def size_try(self, v):
+        """Show the new size, then ask to keep it. If nobody answers in 15 seconds it goes back."""
+        old = self.st.get("size", 100)
+        if v == old:
+            return
+        self.busy = True
+        self.spin.start(); self.msg.set_text("Changing the size…")
+
+        def work():
+            return subprocess.run([LOOK, "size", str(v), "--try"], capture_output=True, text=True, timeout=30)
+
+        def done(r):
+            self.busy = False
+            self.spin.stop(); self.msg.set_text("")
+            if isinstance(r, Exception) or r.returncode != 0:
+                self.msg.set_text("That size didn't work on this screen.")
+                self.size_set_ui(old)
+                return
+            self.size_confirm(v, old)
+        run_bg(work, done)
+
+    def size_confirm(self, v, old):
+        from lucidui import Adw
+        left = [15]
+        dlg = Adw.AlertDialog(heading="Keep this size?", body="Going back in 15 seconds.")
+        dlg.add_response("back", "Go back"); dlg.add_response("keep", "Keep it")
+        dlg.set_response_appearance("keep", Adw.ResponseAppearance.SUGGESTED)
+        dlg.set_default_response("keep"); dlg.set_close_response("back")
+        state = {"t": None, "done": False}
+
+        def tick():
+            left[0] -= 1
+            if left[0] <= 0:
+                state["t"] = None
+                dlg.close()
+                return False
+            dlg.set_body("Going back in %d seconds." % left[0])
+            return True
+
+        def resp(_d, r):
+            if state["done"]:
+                return
+            state["done"] = True
+            if state["t"]:
+                GLib.source_remove(state["t"]); state["t"] = None
+            self.run([LOOK, "size", str(v if r == "keep" else old)])
+            if r != "keep":
+                self.size_set_ui(old)
+        dlg.connect("response", resp)
+        state["t"] = GLib.timeout_add(1000, tick)
+        dlg.present(self.win())
+
+    def size_set_ui(self, v):
         self.refreshing = True
-        self.size_scale.set_value(self.st.get("size_default", 100))
-        self.size_val.set_text("%d%%" % self.st.get("size_default", 100))
+        self.size_scale.set_value(v)
+        self.size_val.set_text("%d%%" % v)
         self.refreshing = False
+
+    def size_reset(self):
+        self.size_set_ui(self.st.get("size_default", 100))
         self.run([LOOK, "size-reset"])
 
     # ---------- sounds

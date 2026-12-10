@@ -1,0 +1,99 @@
+#!/usr/bin/python3
+"""Lucid screen size — make everything on screen smaller or bigger (like Windows' scale setting).
+
+  lucid-screen-size PCT     70-125 (100 = normal). Smaller fits more windows.
+  lucid-screen-size apply   use the saved size (runs at sign-in)
+  lucid-screen-size reset   back to 100
+  lucid-screen-size status
+"""
+import json, os, re, subprocess, sys, time
+
+CFG = os.path.join(os.path.expanduser("~"), ".config", "lucid", "look.json")
+MIN, MAX, DEFAULT = 70, 125, 100
+
+
+def load():
+    try:
+        with open(CFG) as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def save_size(v):
+    c = load()
+    c["size"] = v
+    os.makedirs(os.path.dirname(CFG), exist_ok=True)
+    tmp = CFG + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(c, f, indent=2)
+    os.replace(tmp, CFG)
+
+
+def outputs():
+    """[(name, mode 'WxH', rate, x, y)] for screens that are on, left to right."""
+    q = subprocess.run(["xrandr", "--query"], capture_output=True, text=True).stdout
+    res, cur = [], None
+    for line in q.splitlines():
+        m = re.match(r"^(\S+) connected(?: primary)? (\d+)x(\d+)\+(\d+)\+(\d+)", line)
+        if m:
+            cur = {"name": m.group(1), "x": int(m.group(4)), "y": int(m.group(5))}
+            continue
+        if re.match(r"^\S", line):
+            cur = None
+            continue
+        if cur is not None:
+            m = re.match(r"^\s+(\d+)x(\d+)\S*\s+(.*)$", line)
+            if m and "*" in m.group(3):
+                r = re.search(r"(\d+\.\d+)\*", m.group(3))
+                cur.update(mode="%sx%s" % (m.group(1), m.group(2)), w=int(m.group(1)), h=int(m.group(2)),
+                           rate=r.group(1) if r else None)
+                res.append(cur)
+                cur = None
+    return sorted(res, key=lambda o: (o["x"], o["y"]))
+
+
+def set_size(v):
+    f = 100.0 / v
+    outs = outputs()
+    if not outs:
+        return False
+    cmd, x = ["xrandr"], 0
+    for o in outs:
+        cmd += ["--output", o["name"], "--mode", o["mode"]]
+        if o.get("rate"):
+            cmd += ["--rate", o["rate"]]
+        cmd += ["--scale", "%.4fx%.4f" % (f, f), "--pos", "%dx0" % x]
+        if len(outs) == 1:   # keeps the mouse able to reach the whole screen on every driver
+            cmd += ["--panning", "%dx%d" % (round(o["w"] * f), round(o["h"] * f))]
+        x += int(round(o["w"] * f))
+    return subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
+def main(a):
+    if not a or a[0] in ("-h", "--help"):
+        print(__doc__); return 0
+    if a[0] == "status":
+        print(json.dumps({"size": load().get("size", DEFAULT), "min": MIN, "max": MAX, "default": DEFAULT})); return 0
+    if a[0] == "apply":
+        if "--wait" in a:
+            time.sleep(6)       # after Cinnamon and Lucid Display set up the screens
+        v = load().get("size", DEFAULT)
+        if v != DEFAULT:
+            set_size(v)
+        return 0
+    if a[0] == "reset":
+        v = DEFAULT
+    else:
+        try:
+            v = max(MIN, min(MAX, int(round(float(a[0])))))
+        except ValueError:
+            print(__doc__); return 2
+    ok = set_size(v)
+    if ok and "--try" not in a:
+        save_size(v)
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

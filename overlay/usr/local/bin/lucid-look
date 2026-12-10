@@ -6,7 +6,7 @@
   lucid-look color-reset [--style S]
   lucid-look sounds match|off|SET   which sound set plays (match = follow style)
   lucid-look sound EVENT on|off|reset|FILE
-  lucid-look size PCT | size-reset  how big everything looks (80-125, default 100)
+  lucid-look size PCT [--try] | size-reset  how big everything on screen looks (70-125, default 100)
   lucid-look ensure                 first login: apply the default once
   lucid-look status                 print current settings as JSON
 """
@@ -349,25 +349,9 @@ def icon_theme(acc):
 
 
 # ---------------------------------------------------------------- size
-SIZE_MIN, SIZE_MAX, SIZE_DEFAULT = 80, 125, 100
-TITLE_PT = 10.0
-
-
-def panel_height(h, size):
-    return max(22, int(round(h * size / 100.0)))
-
-
-def apply_size(cfg, db, s):
-    """Text everywhere, window title bars and the panels all follow one size."""
-    size = cfg.get("size", SIZE_DEFAULT)
-    f = size / 100.0
-    gset("org.cinnamon.desktop.interface", "text-scaling-factor", "%.2f" % f)
-    gset("org.gnome.desktop.interface", "text-scaling-factor", "%.2f" % f)
-    cur = gget("org.cinnamon.desktop.wm.preferences", "titlebar-font").strip("'\"") or "Inter Bold 10"
-    fam = re.sub(r"\s+[\d.]+$", "", cur) or "Inter Bold"
-    gset("org.cinnamon.desktop.wm.preferences", "titlebar-font", gv("%s %g" % (fam, round(TITLE_PT * f, 1))))
-    heights = ["%d:%d" % (i, panel_height(p["height"], size)) for i, p in enumerate(s["panels"], 1)]
-    gset("org.cinnamon", "panels-height", gv(heights))
+# Screen size lives in lucid-screen-size (whole screen, like Windows' scale setting).
+SCREEN = "/usr/local/bin/lucid-screen-size"
+SIZE_MIN, SIZE_MAX, SIZE_DEFAULT = 70, 125, 100
 
 
 # ---------------------------------------------------------------- panels + HUD
@@ -376,7 +360,7 @@ def panel_layout(db, s):
     tray = db["tray"]
     for i, p in enumerate(s["panels"], 1):
         enabled.append("%d:0:%s" % (i, p["pos"]))
-        heights.append("%d:%d" % (i, panel_height(p["height"], db.get("_size", 100))))
+        heights.append("%d:%d" % (i, p["height"]))
         autohide.append("%d:false" % i)
         for zone in ("left", "center", "right"):
             order = 0
@@ -543,9 +527,7 @@ def apply(cfg, db, sid=None):
     write_gtk_theme(s, acc)
     icon_theme(acc)
     write_shell_theme(s, acc)
-    db["_size"] = cfg.get("size", SIZE_DEFAULT)
     panel_layout(db, s)
-    apply_size(cfg, db, s)
     hud(s, acc)
     wallpaper(s, acc)
     apply_sounds(cfg, s)
@@ -620,16 +602,7 @@ def main(argv):
         apply_sounds(cfg, style_by_id(db, cfg["style"] or db["default"]))
         save_cfg(cfg)
     elif cmd in ("size", "size-reset"):
-        if cmd == "size":
-            try:
-                v = int(round(float(args[0])))
-            except (IndexError, ValueError):
-                raise SystemExit("Size must be a number from %d to %d" % (SIZE_MIN, SIZE_MAX))
-            cfg["size"] = max(SIZE_MIN, min(SIZE_MAX, v))
-        else:
-            cfg["size"] = SIZE_DEFAULT
-        apply_size(cfg, db, style_by_id(db, cfg["style"] or db["default"]))
-        save_cfg(cfg)
+        return subprocess.run([SCREEN] + (args[:1] + args[1:] if cmd == "size" else ["reset"])).returncode
     elif cmd == "menu-label":
         set_menu_label(args[0] if args else "", retry=False)
     elif cmd == "status":

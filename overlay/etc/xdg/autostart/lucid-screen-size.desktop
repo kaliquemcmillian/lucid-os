@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Screen Size
+Comment=Uses the screen size you picked in Your Look
+Exec=/usr/local/bin/lucid-screen-size apply --wait
+NoDisplay=true
+OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-enabled=true
