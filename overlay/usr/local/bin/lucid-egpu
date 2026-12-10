@@ -175,7 +175,9 @@ class EGPU(Adw.Application):
         for key, name, desc in POWER:
             if key not in ("auto",) and key not in ig.get("power_available", []):
                 continue
-            if key == "auto" and not ig.get("laptop"):
+            if key == "auto" and "performance" not in ig.get("power_available", []):
+                desc = "This computer doesn't offer a full-speed mode, so Lucid keeps it on Balanced."
+            elif key == "auto" and not ig.get("laptop"):
                 desc = "Full speed all the time on this computer."
             cb = Gtk.CheckButton(active=ig.get("power") == key)
             if group:
