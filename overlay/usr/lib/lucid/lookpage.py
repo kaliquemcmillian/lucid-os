@@ -17,7 +17,7 @@ CSS = b"""
 .look-card:hover { border-color: rgba(143,123,255,0.45); }
 .look-card.selected { border: 2px solid #8F7BFF; }
 .look-thumb { border-radius: 8px; }
-.look-tag { color: #8F7BFF; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+.look-tag { color: #8F7BFF; font-size: 7.5pt; font-weight: 700; letter-spacing: 1px; }
 .swatch { min-width: 30px; min-height: 30px; border-radius: 99px; padding: 0; border: 2px solid transparent; }
 .swatch.on { border-color: #FFFFFF; }
 .look-busy { color: #A9A4C7; }
@@ -52,7 +52,7 @@ class LookPage(Gtk.Box):
         self.refreshing = False
 
         head = Gtk.Box(spacing=12)
-        head.append(label("Your Look", "lucid-title"))
+        head.append(label("Your Look", "lucid-title", wrap=False))
         self.spin = Gtk.Spinner()
         head.append(self.spin)
         self.msg = label("", "look-busy")
@@ -104,9 +104,62 @@ class LookPage(Gtk.Box):
         crow.append(button("Reset", cb=lambda: self.run([LOOK, "color-reset"])))
         self.append(card(self.color_title, label("Each style keeps its own color.", "lucid-sub"), crow))
 
+        # size
+        self.append(self.size_card())
+
         # sounds
         self.append(self.sound_card())
         self.refresh()
+
+    # ---------- size
+    def size_card(self):
+        st = self.st
+        self.size_val = label("%d%%" % st.get("size", 100), "lucid-big", wrap=False)
+        top = Gtk.Box(spacing=8)
+        top.append(label("Size", "lucid-big", wrap=False))
+        top.append(Gtk.Box(hexpand=True))
+        top.append(self.size_val)
+        adj = Gtk.Adjustment(value=st.get("size", 100), lower=st.get("size_min", 80), upper=st.get("size_max", 125),
+                             step_increment=5, page_increment=5)
+        self.size_scale = Gtk.Scale(orientation=Gtk.Orientation.HORIZONTAL, adjustment=adj, draw_value=False, hexpand=True)
+        for v, t in ((80, "Smaller"), (100, "Normal"), (125, "Bigger")):
+            self.size_scale.add_mark(v, Gtk.PositionType.BOTTOM, t)
+        for v in (90, 110):
+            self.size_scale.add_mark(v, Gtk.PositionType.BOTTOM, None)
+        self.size_timer = None
+        self.size_scale.connect("value-changed", self.on_size)
+        row = Gtk.Box(spacing=10)
+        row.append(self.size_scale)
+        row.append(button("Reset", cb=self.size_reset))
+        return card(top, label("Makes text, the top panel and window title bars smaller or bigger. "
+                               "Inside an app that doesn't follow it, Ctrl and minus or plus still zooms.", "lucid-sub"), row)
+
+    def on_size(self, sc):
+        v = int(round(sc.get_value() / 5.0) * 5)
+        if abs(sc.get_value() - v) > 0.01:
+            sc.set_value(v)
+            return
+        self.size_val.set_text("%d%%" % v)
+        if self.refreshing:
+            return
+        if self.size_timer:
+            GLib.source_remove(self.size_timer)
+        self.size_timer = GLib.timeout_add(500, self.size_apply, v)
+
+    def size_apply(self, v):
+        self.size_timer = None
+        if self.busy:
+            self.size_timer = GLib.timeout_add(400, self.size_apply, v)
+            return False
+        self.run([LOOK, "size", str(v)])
+        return False
+
+    def size_reset(self):
+        self.refreshing = True
+        self.size_scale.set_value(self.st.get("size_default", 100))
+        self.size_val.set_text("%d%%" % self.st.get("size_default", 100))
+        self.refreshing = False
+        self.run([LOOK, "size-reset"])
 
     # ---------- sounds
     def sound_card(self):
@@ -194,7 +247,8 @@ class LookPage(Gtk.Box):
             return
         self.busy = True
         self.spin.start()
-        self.msg.set_text("Changing your look…" if args[1] in ("apply", "color", "color-reset") else "Updating sounds…")
+        self.msg.set_text("Changing your look…" if args[1] in ("apply", "color", "color-reset") else
+                          "Changing the size…" if args[1].startswith("size") else "Updating sounds…")
 
         def work():
             r = subprocess.run(args, capture_output=True, text=True, timeout=120)
@@ -221,6 +275,9 @@ class LookPage(Gtk.Box):
             (sw.add_css_class if sw.hex.upper() == acc else sw.remove_css_class)("on")
         snd = self.st["sounds"]
         self.refreshing = True
+        if hasattr(self, "size_scale") and self.size_timer is None:
+            self.size_scale.set_value(self.st.get("size", 100))
+            self.size_val.set_text("%d%%" % self.st.get("size", 100))
         for ev, (sw, mine) in self.sw_rows.items():
             on = snd["set"] != "off" and ev not in snd["off"]
             sw.set_active(on)

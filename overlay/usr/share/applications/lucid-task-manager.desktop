@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Task Manager
+Comment=See what's running, end frozen apps, live graphs and startup apps
+Exec=/usr/local/bin/lucid-task-manager
+Icon=lucid-task-manager
+Terminal=false
+Categories=System;Monitor;
+Keywords=task;manager;process;kill;end;frozen;cpu;memory;ram;gpu;disk;network;startup;performance;
+StartupWMClass=os.lucid.TaskManager

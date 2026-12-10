@@ -1,0 +1,14 @@
+#!/usr/bin/python3 -I
+"""Lucid Task Manager: end apps that belong to the system or another user (asks for your password)."""
+import os, signal, sys
+
+args = sys.argv[1:]
+force = "force" in args
+pids = [int(a) for a in args if a.isdigit() and int(a) > 2]
+if not pids:
+    print("usage: lucid-task-end PID... [force]"); sys.exit(2)
+for pid in pids:
+    try:
+        os.kill(pid, signal.SIGKILL if force else signal.SIGTERM)
+    except ProcessLookupError:
+        pass

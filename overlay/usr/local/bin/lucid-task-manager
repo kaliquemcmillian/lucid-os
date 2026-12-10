@@ -1,0 +1,897 @@
+#!/usr/bin/python3
+"""Lucid Task Manager — what's running, how much it uses, live graphs, and startup apps."""
+import configparser, glob, json, math, os, re, shutil, signal, subprocess, sys, threading, time
+
+sys.path.insert(0, "/usr/lib/lucid")
+import lucidui as ui  # noqa: E402
+from lucidui import Adw, Gdk, GLib, Gtk  # noqa: E402
+from gi.repository import Gio, GObject  # noqa: E402
+import report  # noqa: E402
+import taskstats as ts  # noqa: E402
+
+APP = "task-manager"
+TITLE = "Lucid Task Manager"
+DEFAULTS = {"speed": "normal", "sort": "cpu", "sort_desc": True, "tab": "apps", "width": 980, "height": 680}
+SPEEDS = [("fast", "Fast (every ½ second)", 0.5), ("normal", "Normal (every second)", 1.0), ("slow", "Slow (every 2 seconds)", 2.0)]
+HISTORY = 60
+ME = os.getuid()
+
+# Lucid Task Manager's own colors: graphite with a signal-teal accent.
+TEAL = "#2EC4B6"
+COLORS = {"cpu": "#2EC4B6", "mem": "#8F7BFF", "gpu": "#E5484D", "disk": "#F2A541", "net": "#4C9AFF"}
+
+CSS = b"""
+.tm-root { background-color: #0C1117; }
+window.tm, window.tm .background { background-color: #0C1117; }
+window.tm headerbar { background-color: #0C1117; border-bottom: 1px solid rgba(46,196,182,0.18); }
+.tm-brand { font-weight: 700; color: #E6EEF5; }
+.tm-total { font-size: 9pt; color: #7F93A8; }
+.tm-total-val { font-size: 13.5pt; font-weight: 700; }
+.tm-head { background-color: #111A23; border-bottom: 1px solid rgba(46,196,182,0.14); padding: 10px 16px; }
+columnview { background-color: #0C1117; }
+columnview > header > button { background: #111A23; color: #9FB3C6; font-weight: 600; border: none; padding: 6px 10px; }
+columnview > listview > row { padding: 2px 0; }
+columnview > listview > row:selected { background-color: rgba(46,196,182,0.22); }
+columnview > listview > row:hover { background-color: rgba(46,196,182,0.08); }
+.tm-sys { color: #6B7F93; font-size: 8.25pt; }
+.tm-heat1 { background-color: rgba(46,196,182,0.10); border-radius: 6px; }
+.tm-heat2 { background-color: rgba(242,165,65,0.18); border-radius: 6px; }
+.tm-heat3 { background-color: rgba(229,72,77,0.26); border-radius: 6px; }
+.tm-card { background-color: #111A23; border: 1px solid rgba(46,196,182,0.14); border-radius: 16px; padding: 16px; }
+.tm-card-title { font-size: 11.25pt; font-weight: 700; }
+.tm-big { font-size: 19.5pt; font-weight: 700; }
+.tm-dim { color: #7F93A8; font-size: 9pt; }
+.tm-bar { background-color: #111A23; border-top: 1px solid rgba(46,196,182,0.14); padding: 10px 16px; }
+button.tm-end { background: #E5484D; color: #0C1117; font-weight: 700; border-radius: 10px; padding: 6px 18px; }
+button.tm-end:hover { background: #F06367; }
+button.tm-end:disabled { background: rgba(229,72,77,0.25); color: rgba(12,17,23,0.6); }
+button.tm-primary { background: #2EC4B6; color: #0C1117; font-weight: 700; border-radius: 10px; padding: 6px 18px; }
+button.tm-primary:hover { background: #4FD8CB; }
+switch:checked { background-color: #2EC4B6; }
+switch { background-color: #2A3542; }
+switch slider { background-color: #E6EEF5; }
+.tm-pill { background-color: rgba(46,196,182,0.14); color: #7FE3D8; border-radius: 99px; padding: 2px 10px; font-size: 8.25pt; font-weight: 600; }
+"""
+
+
+def fmt_bytes(n):
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if abs(n) < 1024 or unit == "TB":
+            return ("%.0f %s" if unit in ("B", "KB") else "%.1f %s") % (n, unit)
+        n /= 1024
+
+
+def fmt_rate(n):
+    if n < 1:
+        return "0 MB/s"
+    mb = n / 1048576
+    return "%.1f MB/s" % mb if mb >= 0.1 else "%.0f KB/s" % (n / 1024)
+
+
+def fmt_net(n):
+    bits = n * 8
+    if bits < 1:
+        return "0 Mbps"
+    if bits >= 1e6:
+        return "%.1f Mbps" % (bits / 1e6)
+    return "%.0f Kbps" % (bits / 1e3)
+
+
+# ---------- app names and icons from the Lucid menu ----------
+
+def desktop_map():
+    m = {}
+    for a in Gio.AppInfo.get_all():
+        try:
+            exe = a.get_executable() or ""
+        except Exception:
+            continue
+        base = os.path.basename(exe)
+        if not base or base in ("env", "sh", "bash", "python3", "flatpak"):
+            cmd = a.get_commandline() or ""
+            toks = [t for t in cmd.split() if not t.startswith("-") and "=" not in t and not t.startswith("%")]
+            if base == "flatpak" and toks:
+                base = toks[-1].split(".")[-1].lower()
+            elif len(toks) > 1:
+                base = os.path.basename(toks[1])
+        if base and base not in m:
+            ic = a.get_icon()
+            m[base.lower()] = (a.get_display_name(), ic.to_string() if ic else None)
+    return m
+
+
+class Row(GObject.Object):
+    __gtype_name__ = "LucidTMRow"
+    name = GObject.Property(type=str, default="")
+    icon = GObject.Property(type=str, default="")
+    system = GObject.Property(type=bool, default=False)
+    count = GObject.Property(type=int, default=1)
+    cpu = GObject.Property(type=float, default=0.0)
+    mem = GObject.Property(type=float, default=0.0)
+    gpu = GObject.Property(type=float, default=-1.0)
+    disk = GObject.Property(type=float, default=-1.0)
+    net = GObject.Property(type=float, default=-1.0)
+
+    def __init__(self, key):
+        super().__init__()
+        self.key = key
+        self.pids = []
+
+
+# ---------- live graph ----------
+
+class Graph(Gtk.DrawingArea):
+    """Scrolling line graph. Glides smoothly between updates."""
+
+    def __init__(self, color, maxv=100.0, second=None, height=140):
+        super().__init__()
+        self.set_content_height(height)
+        self.set_hexpand(True)
+        self.color = Gdk.RGBA(); self.color.parse(color)
+        self.second = None
+        if second:
+            self.second = Gdk.RGBA(); self.second.parse(second)
+        self.maxv = maxv          # None = scale to fit
+        self.a = [0.0] * HISTORY
+        self.b = [0.0] * HISTORY
+        self.t_last = time.monotonic()
+        self.period = 1.0
+        self.set_draw_func(self.draw)
+        self.add_tick_callback(lambda *_: (self.queue_draw(), True)[1])
+
+    def push(self, v, v2=0.0, period=1.0):
+        self.a = self.a[1:] + [v]
+        self.b = self.b[1:] + [v2]
+        self.period = period
+        self.t_last = time.monotonic()
+
+    def draw(self, _area, cr, w, h):
+        cr.set_source_rgba(1, 1, 1, 0.035)
+        cr.rectangle(0, 0, w, h); cr.fill()
+        cr.set_source_rgba(1, 1, 1, 0.06); cr.set_line_width(1)
+        for i in range(1, 4):
+            y = round(h * i / 4) + 0.5
+            cr.move_to(0, y); cr.line_to(w, y)
+        cr.stroke()
+        top = self.maxv
+        if top is None:
+            top = max(max(self.a), max(self.b), 1.0) * 1.15
+        frac = min(1.0, (time.monotonic() - self.t_last) / max(self.period, 0.1))
+        step = w / (HISTORY - 2)
+        shift = frac * step
+        for data, col in ((self.b, self.second), (self.a, self.color)):
+            if col is None:
+                continue
+            pts = [(w + step - i * step - shift, h - min(1.0, data[-1 - i] / top) * (h - 4) - 2) for i in range(HISTORY)]
+            cr.move_to(*pts[0])
+            for x, y in pts[1:]:
+                cr.line_to(x, y)
+            cr.set_source_rgba(col.red, col.green, col.blue, 1); cr.set_line_width(2); cr.stroke_preserve()
+            cr.line_to(pts[-1][0], h); cr.line_to(pts[0][0], h); cr.close_path()
+            cr.set_source_rgba(col.red, col.green, col.blue, 0.16); cr.fill()
+
+
+# ---------- the app ----------
+
+class TaskManager(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="os.lucid.TaskManager")
+        self.win = None
+
+    def do_activate(self):
+        if self.win:
+            self.win.present(); return
+        ui.setup_style()
+        prov = Gtk.CssProvider(); prov.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 2)
+        self.s = ui.load_settings(APP, DEFAULTS)
+        self.names = desktop_map()
+        self.ncpu = os.cpu_count() or 1
+        self.prev = {}            # pid -> (ticks, io, gpu_ns, t)
+        self.helper = None
+        self.helper_data = {}
+        self.rows = {}
+        self.ending = set()
+        self.last_tot = None
+        self.gpu_names = ts.gpu_names()
+
+        self.win, tv, hb = ui.window(self, TITLE, self.s["width"], self.s["height"])
+        self.win.add_css_class("tm")
+        self.win.connect("close-request", self.on_close)
+        self.stack = Adw.ViewStack()
+        sw = Adw.ViewSwitcher(stack=self.stack, policy=Adw.ViewSwitcherPolicy.WIDE)
+        hb.set_title_widget(sw)
+        brand = Gtk.Box(spacing=8)
+        logo = Gtk.Image(icon_name="lucid-task-manager", pixel_size=22)
+        nm = Gtk.Label(label=TITLE); nm.add_css_class("tm-brand")
+        brand.append(logo); brand.append(nm)
+        hb.pack_start(brand)
+        hb.pack_end(self.build_menu())
+        self.toasts = Adw.ToastOverlay()
+        self.toasts.set_child(self.stack)
+        tv.set_content(self.toasts)
+
+        self.stack.add_titled_with_icon(self.build_apps(), "apps", "Apps", "view-list-symbolic")
+        self.stack.add_titled_with_icon(self.build_perf(), "perf", "Performance", "utilities-system-monitor-symbolic")
+        self.stack.add_titled_with_icon(self.build_startup(), "startup", "Startup", "system-run-symbolic")
+        self.stack.set_visible_child_name(self.s.get("tab", "apps"))
+        self.stack.connect("notify::visible-child-name", self.on_tab)
+
+        key = Gtk.EventControllerKey()
+        key.connect("key-pressed", self.on_key)
+        self.win.add_controller(key)
+
+        self.win.present()
+        self.start_helper()
+        self.tick()
+        self.timer = GLib.timeout_add(int(self.period() * 1000), self.tick)
+
+    # ----- settings -----
+    def period(self):
+        return dict((k, v) for k, _, v in SPEEDS).get(self.s.get("speed"), 1.0)
+
+    def save(self):
+        ui.save_settings(APP, self.s)
+
+    def on_tab(self, *_):
+        self.s["tab"] = self.stack.get_visible_child_name(); self.save()
+
+    def on_close(self, *_):
+        w, h = self.win.get_default_size()
+        self.s["width"], self.s["height"] = w, h
+        self.save()
+        self.stop_helper()
+        return False
+
+    def build_menu(self):
+        menu = Gio.Menu()
+        speed = Gio.Menu()
+        for k, label, _ in SPEEDS:
+            speed.append(label, "app.speed::" + k)
+        menu.append_submenu("Update speed", speed)
+        menu.append("Reset to defaults", "app.reset")
+        menu.append("Report a problem", "app.report")
+        act = Gio.SimpleAction.new_stateful("speed", GLib.VariantType.new("s"), GLib.Variant("s", self.s["speed"]))
+        act.connect("activate", self.on_speed)
+        self.add_action(act); self.speed_act = act
+        for name, cb in (("reset", self.on_reset), ("report", self.on_report)):
+            a = Gio.SimpleAction.new(name, None); a.connect("activate", cb); self.add_action(a)
+        mb = Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu)
+        mb.set_tooltip_text("Menu")
+        return mb
+
+    def on_speed(self, act, val):
+        act.set_state(val)
+        self.s["speed"] = val.get_string(); self.save()
+        self.restart_timer()
+        self.toast("Update speed: " + dict((k, l) for k, l, _ in SPEEDS)[self.s["speed"]])
+
+    def restart_timer(self):
+        GLib.source_remove(self.timer)
+        self.timer = GLib.timeout_add(int(self.period() * 1000), self.tick)
+        self.stop_helper(); self.start_helper()
+
+    def on_reset(self, *_):
+        ui.reset_settings(APP)
+        self.s = dict(DEFAULTS)
+        self.speed_act.set_state(GLib.Variant("s", self.s["speed"]))
+        self.set_sort(self.s["sort"], self.s["sort_desc"], save=False)
+        self.win.set_default_size(self.s["width"], self.s["height"])
+        self.stack.set_visible_child_name("apps")
+        self.restart_timer()
+        self.toast("Back to the default settings")
+
+    def toast(self, text):
+        self.toasts.add_toast(Adw.Toast(title=text, timeout=3))
+
+    # ----- report a problem -----
+    def on_report(self, *_):
+        dlg = Adw.AlertDialog(heading="Report a problem",
+                              body="Tell us what happened. Your email app opens with the report filled in, ready to send to Lucid support.")
+        tv = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, top_margin=8, bottom_margin=8, left_margin=8, right_margin=8)
+        tv.set_size_request(380, 120)
+        dlg.set_extra_child(tv)
+        dlg.add_response("cancel", "Cancel"); dlg.add_response("send", "Open email")
+        dlg.set_response_appearance("send", Adw.ResponseAppearance.SUGGESTED)
+
+        def resp(_d, r):
+            if r != "send":
+                return
+            b = tv.get_buffer()
+            what = b.get_text(b.get_start_iter(), b.get_end_iter(), False).strip()
+            top = sorted(self.rows.values(), key=lambda r: r.cpu, reverse=True)[:5]
+            snap = "\n".join("%s: processor %.0f%%, memory %s" % (r.name, r.cpu, fmt_bytes(r.mem)) for r in top)
+            s, body = report.build("Lucid Task Manager", note=("What happened: " + what) if what else "",
+                                   details="Busiest apps right now:\n" + snap)
+            how = report.send(s, body)
+            self.toast("Your email app is open with the report" if how == "app" else "Gmail is open with the report")
+        dlg.connect("response", resp)
+        dlg.present(self.win)
+
+    # ----- helper (disk, graphics and internet use for every app) -----
+    def start_helper(self):
+        if not shutil.which("pkexec") or not os.path.exists("/usr/local/sbin/lucid-task-watch"):
+            return
+        try:
+            self.helper = subprocess.Popen(["pkexec", "/usr/local/sbin/lucid-task-watch", str(self.period())],
+                                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        except Exception:
+            self.helper = None; return
+        h = self.helper
+
+        def read():
+            for line in h.stdout:
+                try:
+                    d = json.loads(line)
+                    self.helper_data = {"t": d["t"], "io": {int(k): v for k, v in d["io"].items()},
+                                        "gpu": {int(k): v for k, v in d["gpu"].items()},
+                                        "net": {int(k): v for k, v in d["net"].items()}, "at": time.monotonic()}
+                except Exception:
+                    pass
+        threading.Thread(target=read, daemon=True).start()
+
+    def stop_helper(self):
+        if self.helper:
+            try:
+                self.helper.stdin.close()
+            except Exception:
+                pass
+            try:
+                self.helper.terminate()
+            except Exception:
+                pass
+            self.helper = None
+        self.helper_data = {}
+
+    def helper_live(self):
+        return self.helper_data and time.monotonic() - self.helper_data.get("at", 0) < self.period() * 3 + 2
+
+    # ----- Apps page -----
+    def build_apps(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.add_css_class("tm-root")
+        head = Gtk.Box(spacing=28); head.add_css_class("tm-head")
+        self.totals = {}
+        for k, label in (("cpu", "Processor"), ("mem", "Memory"), ("gpu", "Graphics"), ("disk", "Disk"), ("net", "Network")):
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            v = Gtk.Label(label="—", xalign=0); v.add_css_class("tm-total-val")
+            rgba = COLORS[k]
+            v.set_markup('<span foreground="%s">—</span>' % rgba)
+            t = Gtk.Label(label=label, xalign=0); t.add_css_class("tm-total")
+            col.append(v); col.append(t); head.append(col)
+            self.totals[k] = v
+        self.loading = Gtk.Spinner(spinning=True, halign=Gtk.Align.END, hexpand=True)
+        head.append(self.loading)
+        box.append(head)
+
+        self.store = Gio.ListStore(item_type=Row)
+        self.sorter = Gtk.CustomSorter.new(self.compare, None)
+        self.sorted = Gtk.SortListModel(model=self.store, sorter=self.sorter)
+        self.sel = Gtk.SingleSelection(model=self.sorted, autoselect=False, can_unselect=True)
+        self.sel.connect("notify::selected", lambda *_: self.update_end_button())
+        cv = Gtk.ColumnView(model=self.sel, show_row_separators=False, reorderable=False)
+        cv.set_vexpand(True)
+        self.cols = {}
+        for key, title, expand, fixed in (("name", "Name", True, None), ("cpu", "Processor", False, 110),
+                                          ("mem", "Memory", False, 110), ("gpu", "Graphics", False, 105),
+                                          ("disk", "Disk", False, 105), ("net", "Network", False, 110)):
+            f = Gtk.SignalListItemFactory()
+            f.connect("setup", self.cell_setup, key)
+            f.connect("bind", self.cell_bind, key)
+            f.connect("unbind", self.cell_unbind)
+            c = Gtk.ColumnViewColumn(title=title, factory=f, expand=expand, resizable=True)
+            if fixed:
+                c.set_fixed_width(fixed)
+            hdr = Gtk.GestureClick()
+            self.cols[key] = c
+            cv.append_column(c)
+        cv.connect("activate", lambda *_: None)
+        # sort when a column title is clicked
+        hdrs = cv.get_first_child()
+        if hdrs is not None:
+            b = hdrs.get_first_child(); keys = list(self.cols.keys()); i = 0
+            while b is not None and i < len(keys):
+                g = Gtk.GestureClick(); g.connect("released", self.on_header, keys[i]); b.add_controller(g)
+                b = b.get_next_sibling(); i += 1
+        self.cv = cv
+        sc = Gtk.ScrolledWindow(); sc.set_child(cv); sc.set_vexpand(True)
+        box.append(sc)
+
+        bar = Gtk.Box(spacing=12); bar.add_css_class("tm-bar")
+        self.status = Gtk.Label(label="", xalign=0, hexpand=True); self.status.add_css_class("tm-dim")
+        self.end_spin = Gtk.Spinner(); self.end_spin.set_visible(False)
+        self.end_btn = Gtk.Button(label="End app"); self.end_btn.add_css_class("tm-end")
+        self.end_btn.set_sensitive(False)
+        self.end_btn.connect("clicked", lambda *_: self.end_selected())
+        bar.append(self.status); bar.append(self.end_spin); bar.append(self.end_btn)
+        box.append(bar)
+        self.set_sort(self.s["sort"], self.s["sort_desc"], save=False)
+        return box
+
+    def cell_setup(self, _f, li, key):
+        if key == "name":
+            b = Gtk.Box(spacing=10)
+            img = Gtk.Image(pixel_size=22)
+            v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            n = Gtk.Label(xalign=0, ellipsize=3)
+            s = Gtk.Label(xalign=0); s.add_css_class("tm-sys")
+            v.append(n); v.append(s); b.append(img); b.append(v)
+            for m in ("start", "end"):
+                getattr(b, "set_margin_" + m)(6)
+            li.set_child(b)
+        else:
+            l = Gtk.Label(xalign=1.0)
+            l.set_margin_end(10); l.set_margin_start(6)
+            li.set_child(l)
+
+    def cell_bind(self, _f, li, key):
+        row = li.get_item(); w = li.get_child()
+        upd = lambda *_: self.fill_cell(w, row, key)
+        upd()
+        li._h = row.connect("notify", upd)
+        li._row = row
+
+    def cell_unbind(self, _f, li):
+        if getattr(li, "_row", None) is not None:
+            try:
+                li._row.disconnect(li._h)
+            except Exception:
+                pass
+            li._row = None
+
+    def fill_cell(self, w, row, key):
+        if key == "name":
+            img = w.get_first_child(); v = img.get_next_sibling()
+            n = v.get_first_child(); s = n.get_next_sibling()
+            ic = row.icon or "application-x-executable"
+            if ic.startswith("/"):
+                img.set_from_file(ic)
+            else:
+                img.set_from_icon_name(ic)
+            n.set_text(row.name + ("  (%d)" % row.count if row.count > 1 else ""))
+            extra = []
+            if row.system:
+                extra.append("System")
+            if row.key in self.ending:
+                extra.append("Ending…")
+            s.set_text(" · ".join(extra)); s.set_visible(bool(extra))
+            return
+        val = getattr(row, key)
+        if key == "cpu":
+            t = "%.1f%%" % val; heat = val / 100.0
+        elif key == "mem":
+            t = fmt_bytes(val); heat = val / max(self.mem_total, 1) * 4
+        elif key == "gpu":
+            t = "—" if val < 0 else "%.0f%%" % val; heat = max(val, 0) / 100.0
+        elif key == "disk":
+            t = "—" if val < 0 else fmt_rate(val); heat = max(val, 0) / 50e6
+        else:
+            t = "—" if val < 0 else fmt_net(val); heat = max(val, 0) / 2.5e6
+        w.set_text(t)
+        for c in ("tm-heat1", "tm-heat2", "tm-heat3"):
+            w.remove_css_class(c)
+        if heat > 0.6:
+            w.add_css_class("tm-heat3")
+        elif heat > 0.25:
+            w.add_css_class("tm-heat2")
+        elif heat > 0.05:
+            w.add_css_class("tm-heat1")
+
+    def compare(self, a, b, _data):
+        k = self.s.get("sort", "cpu")
+        if k == "name":
+            va, vb = a.name.lower(), b.name.lower()
+        else:
+            va, vb = getattr(a, k), getattr(b, k)
+        r = (va > vb) - (va < vb)
+        if r == 0:
+            r = (a.name.lower() > b.name.lower()) - (a.name.lower() < b.name.lower())
+            return r
+        return -r if self.s.get("sort_desc", True) else r
+
+    def on_header(self, _g, _n, _x, _y, key):
+        desc = not self.s.get("sort_desc", True) if self.s.get("sort") == key else key != "name"
+        self.set_sort(key, desc)
+
+    def set_sort(self, key, desc, save=True):
+        self.s["sort"], self.s["sort_desc"] = key, desc
+        titles = {"name": "Name", "cpu": "Processor", "mem": "Memory", "gpu": "Graphics", "disk": "Disk", "net": "Network"}
+        for k, c in self.cols.items():
+            c.set_title(titles[k] + ((" ▾" if desc else " ▴") if k == key else ""))
+        self.resort()
+        if save:
+            self.save()
+
+    def resort(self):
+        key = self.selected_key()
+        self.sorter.changed(Gtk.SorterChange.DIFFERENT)
+        if key is not None:
+            self.select_key(key)
+
+    def selected_key(self):
+        it = self.sel.get_selected_item()
+        return it.key if it is not None else None
+
+    def select_key(self, key):
+        for i in range(self.sorted.get_n_items()):
+            if self.sorted.get_item(i).key == key:
+                self.sel.set_selected(i); return
+        self.sel.set_selected(Gtk.INVALID_LIST_POSITION)
+
+    def update_end_button(self):
+        it = self.sel.get_selected_item()
+        self.end_btn.set_sensitive(it is not None and it.key not in self.ending)
+        self.end_btn.set_label("End " + it.name if it is not None else "End app")
+
+    def on_key(self, _c, keyval, _code, _state):
+        if keyval == Gdk.KEY_Delete and self.stack.get_visible_child_name() == "apps":
+            self.end_selected(); return True
+        return False
+
+    # ----- ending apps -----
+    def end_selected(self):
+        it = self.sel.get_selected_item()
+        if it is None or it.key in self.ending:
+            return
+        pids = list(it.pids)
+        if it.system:
+            dlg = Adw.AlertDialog(heading="End %s?" % it.name,
+                                  body="This is part of the system. Ending it can close other apps or make the screen flicker. "
+                                       "Lucid will ask for your password.")
+            dlg.add_response("cancel", "Cancel"); dlg.add_response("end", "End it")
+            dlg.set_response_appearance("end", Adw.ResponseAppearance.DESTRUCTIVE)
+            dlg.connect("response", lambda _d, r: r == "end" and self.do_end(it, pids))
+            dlg.present(self.win)
+        else:
+            self.do_end(it, pids)
+
+    def do_end(self, it, pids, force=False):
+        self.ending.add(it.key)
+        it.notify("name")
+        self.end_spin.set_visible(True); self.end_spin.start()
+        self.status.set_text(("Forcing %s to end…" if force else "Ending %s…") % it.name)
+        self.update_end_button()
+        mine = [p for p in pids if self.owner(p) == ME]
+        others = [p for p in pids if p not in mine]
+
+        def work():
+            sig = signal.SIGKILL if force else signal.SIGTERM
+            for p in mine:
+                try:
+                    os.kill(p, sig)
+                except (ProcessLookupError, PermissionError):
+                    pass
+            if others:
+                subprocess.run(["pkexec", "/usr/local/sbin/lucid-task-end"] + [str(p) for p in others] + (["force"] if force else []),
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            for _ in range(int(3 / 0.2)):
+                if not any(os.path.exists("/proc/%d" % p) for p in pids):
+                    return True
+                time.sleep(0.2)
+            return False
+        ui.run_bg(work, lambda ok: self.after_end(it, pids, ok, force))
+
+    def owner(self, pid):
+        try:
+            return os.stat("/proc/%d" % pid).st_uid
+        except OSError:
+            return -1
+
+    def after_end(self, it, pids, ok, force):
+        self.ending.discard(it.key)
+        self.end_spin.stop(); self.end_spin.set_visible(False)
+        self.status.set_text("")
+        it.notify("name")
+        if ok is True:
+            self.toast("%s ended" % it.name)
+        elif not force:
+            dlg = Adw.AlertDialog(heading="%s isn't closing" % it.name,
+                                  body="It may be frozen. Force it to end? Anything not saved in it will be lost.")
+            dlg.add_response("wait", "Wait"); dlg.add_response("force", "Force end")
+            dlg.set_response_appearance("force", Adw.ResponseAppearance.DESTRUCTIVE)
+            dlg.connect("response", lambda _d, r: r == "force" and self.do_end(it, [p for p in pids if os.path.exists("/proc/%d" % p)], True))
+            dlg.present(self.win)
+        else:
+            self.toast("%s couldn't be ended" % it.name)
+        self.update_end_button()
+
+    # ----- Performance page -----
+    def build_perf(self):
+        sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+        flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=2, min_children_per_line=1,
+                           column_spacing=14, row_spacing=14, homogeneous=True)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(flow, "set_margin_" + m)(18)
+        flow.add_css_class("tm-root")
+        self.cards = {}
+
+        def card(key, title, color, maxv=100.0, second=None):
+            c = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); c.add_css_class("tm-card")
+            top = Gtk.Box(spacing=8)
+            dot = Gtk.Label(); dot.set_markup('<span foreground="%s">●</span>' % color)
+            t = Gtk.Label(label=title, xalign=0, hexpand=True, ellipsize=3); t.add_css_class("tm-card-title")
+            big = Gtk.Label(label="—", xalign=1); big.add_css_class("tm-big")
+            top.append(dot); top.append(t); top.append(big)
+            g = Graph(color, maxv, second)
+            sub = Gtk.Label(label="", xalign=0, wrap=True); sub.add_css_class("tm-dim")
+            c.append(top); c.append(g); c.append(sub)
+            flow.append(c)
+            self.cards[key] = (big, g, sub, t)
+
+        cpuname = ""
+        for line in open("/proc/cpuinfo"):
+            if line.startswith("model name"):
+                cpuname = line.split(":", 1)[1].strip(); break
+        card("cpu", "Processor", COLORS["cpu"])
+        self.cards["cpu"][3].set_tooltip_text(cpuname)
+        self.cpuname = cpuname
+        card("mem", "Memory", COLORS["mem"])
+        self.gpu_list = ts.gpus()
+        for i, gp in enumerate(self.gpu_list):
+            nm = self.gpu_names.get(gp["id"], "AMD graphics")
+            card("gpu%d" % i, "Graphics — " + nm, COLORS["gpu"])
+        if not self.gpu_list:
+            card("gpu0", "Graphics", COLORS["gpu"])
+        card("disk", "Disk", COLORS["disk"], None, "#B97A2B")
+        card("net", "Network", COLORS["net"], None, "#2E6BC4")
+        sc.set_child(flow)
+        return sc
+
+    # ----- Startup page -----
+    def build_startup(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        box.add_css_class("tm-root")
+        for m in ("top", "bottom", "start", "end"):
+            getattr(box, "set_margin_" + m)(18)
+        hint = Gtk.Label(label="These apps open by themselves when you sign in. Turn one off and it won't start next time.",
+                         xalign=0, wrap=True)
+        hint.add_css_class("tm-dim")
+        box.append(hint)
+        self.st_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        self.st_list.add_css_class("boxed-list")
+        sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        sc.set_child(self.st_list)
+        box.append(sc)
+        self.load_startup()
+        return box
+
+    def startup_entries(self):
+        user_dir = os.path.join(GLib.get_user_config_dir(), "autostart")
+        found = {}
+        dirs = [d + "/autostart" for d in reversed(GLib.get_system_config_dirs())] + [user_dir]
+        for d in dirs:
+            for p in sorted(glob.glob(d + "/*.desktop")):
+                found[os.path.basename(p)] = p
+        out = []
+        for fn, path in sorted(found.items()):
+            cp = configparser.ConfigParser(interpolation=None, strict=False)
+            cp.optionxform = str
+            try:
+                cp.read(path, encoding="utf-8")
+                e = cp["Desktop Entry"]
+            except Exception:
+                continue
+            only = e.get("OnlyShowIn", "")
+            nots = e.get("NotShowIn", "")
+            if only and "X-Cinnamon" not in only and "Cinnamon" not in only:
+                continue
+            if "X-Cinnamon" in nots or "Cinnamon" in nots:
+                continue
+            if e.get("NoDisplay", "false").lower() == "true" and not fn.startswith("lucid-"):
+                continue
+            off = e.get("Hidden", "false").lower() == "true" or e.get("X-GNOME-Autostart-enabled", "true").lower() == "false"
+            out.append({"file": fn, "path": path, "name": e.get("Name", fn[:-8]), "comment": e.get("Comment", ""),
+                        "icon": e.get("Icon", "application-x-executable"), "on": not off,
+                        "user": path.startswith(user_dir), "lucid": fn.startswith("lucid-")})
+        return sorted(out, key=lambda x: (x["lucid"], x["name"].lower()))
+
+    def load_startup(self):
+        while self.st_list.get_first_child():
+            self.st_list.remove(self.st_list.get_first_child())
+        items = self.startup_entries()
+        if not items:
+            self.st_list.append(Gtk.Label(label="No apps start by themselves.", margin_top=20, margin_bottom=20))
+        for it in items:
+            row = Adw.ActionRow(title=GLib.markup_escape_text(it["name"]),
+                                subtitle=GLib.markup_escape_text(("Part of Lucid. Turning it off can stop some Lucid features. " if it["lucid"] else "") + it["comment"]))
+            ic = it["icon"]
+            img = Gtk.Image(pixel_size=28)
+            (img.set_from_file if ic.startswith("/") else img.set_from_icon_name)(ic)
+            row.add_prefix(img)
+            sw = Gtk.Switch(active=it["on"], valign=Gtk.Align.CENTER)
+            sw.connect("notify::active", self.on_startup_toggle, it)
+            row.add_suffix(sw); row.set_activatable_widget(sw)
+            self.st_list.append(row)
+
+    def on_startup_toggle(self, sw, _p, it):
+        on = sw.get_active()
+        user_dir = os.path.join(GLib.get_user_config_dir(), "autostart")
+        os.makedirs(user_dir, exist_ok=True)
+        dest = os.path.join(user_dir, it["file"])
+        sysfile = None
+        for d in GLib.get_system_config_dirs():
+            p = os.path.join(d, "autostart", it["file"])
+            if os.path.exists(p):
+                sysfile = p; break
+        try:
+            if on and sysfile and os.path.exists(dest) and self._is_override(dest):
+                os.remove(dest)              # back to the system's own setting
+            else:
+                src = dest if os.path.exists(dest) else (sysfile or it["path"])
+                lines = [l for l in open(src, encoding="utf-8").read().splitlines()
+                         if not l.startswith(("Hidden=", "X-GNOME-Autostart-enabled="))]
+                out, done = [], False
+                for l in lines:
+                    out.append(l)
+                    if l.strip() == "[Desktop Entry]" and not done:
+                        out.append("Hidden=%s" % ("false" if on else "true"))
+                        out.append("X-GNOME-Autostart-enabled=%s" % ("true" if on else "false"))
+                        out.append("X-Lucid-Override=true" if sysfile else "X-Lucid-Own=true")
+                        done = True
+                with open(dest, "w", encoding="utf-8") as f:
+                    f.write("\n".join(out) + "\n")
+            self.toast("%s will %sstart when you sign in" % (it["name"], "" if on else "not "))
+        except Exception as e:  # noqa: BLE001
+            self.toast("Couldn't change %s: %s" % (it["name"], e))
+
+    def _is_override(self, path):
+        try:
+            return "X-Lucid-Override=true" in open(path, encoding="utf-8").read()
+        except OSError:
+            return False
+
+    # ----- the update loop -----
+    def tick(self):
+        if self.win is None:
+            return False
+        ui.run_bg(self.sample, self.apply)
+        return True
+
+    def sample(self):
+        now = time.monotonic()
+        cpu_t, cpu_idle = ts.cpu_total()
+        used, total = ts.mem_total()
+        disk = ts.disk_total()
+        rx, tx = ts.net_total()
+        gp = ts.gpus()
+        mhz = []
+        try:
+            for line in open("/proc/cpuinfo"):
+                if line.startswith("cpu MHz"):
+                    mhz.append(float(line.split(":")[1]))
+        except OSError:
+            pass
+        hd = self.helper_data if self.helper_live() else None
+        procs = {}
+        seen = set()
+        for pid in ts.pids():
+            b = ts.proc_basic(pid)
+            if not b:
+                continue
+            if hd is not None:
+                b["io"] = hd["io"].get(pid)
+                b["gpu"] = hd["gpu"].get(pid, 0)
+                b["net"] = hd["net"].get(pid)
+            else:
+                b["io"] = ts.proc_io(pid) if b["uid"] == ME else None
+                b["gpu"] = ts.proc_gpu(pid, seen) if b["uid"] == ME else None
+                b["net"] = None
+            procs[pid] = b
+        return {"t": now, "cpu": (cpu_t, cpu_idle), "mem": (used, total), "disk": disk, "net": (rx, tx), "gpus": gp,
+                "mhz": (sum(mhz) / len(mhz)) if mhz else 0, "procs": procs, "helper": hd is not None}
+
+    def apply(self, d):
+        if isinstance(d, Exception) or self.win is None:
+            return
+        self.loading.stop(); self.loading.set_visible(False)
+        self.mem_total = d["mem"][1]
+        period = self.period()
+        lt = self.last_tot
+        self.last_tot = d
+        if lt is None:
+            self.group(d, None)
+            return
+        dt = max(d["t"] - lt["t"], 0.05)
+        dc = d["cpu"][0] - lt["cpu"][0]
+        cpu = 100.0 * (1 - (d["cpu"][1] - lt["cpu"][1]) / dc) if dc > 0 else 0.0
+        mem = 100.0 * d["mem"][0] / max(d["mem"][1], 1)
+        disk = max(0, d["disk"] - lt["disk"]) / dt
+        rx = max(0, d["net"][0] - lt["net"][0]) / dt
+        tx = max(0, d["net"][1] - lt["net"][1]) / dt
+        gbusy = max([g["busy"] for g in d["gpus"]] or [0])
+
+        mark = lambda k, txt: self.totals[k].set_markup('<span foreground="%s">%s</span>' % (COLORS[k], txt))
+        mark("cpu", "%.0f%%" % cpu); mark("mem", "%.0f%%" % mem)
+        mark("gpu", "%d%%" % gbusy if d["gpus"] else "—")
+        mark("disk", fmt_rate(disk)); mark("net", fmt_net(rx + tx))
+
+        big, g, sub, _ = self.cards["cpu"]
+        big.set_text("%.0f%%" % cpu); g.push(cpu, 0, period)
+        sub.set_text("%s\n%.2f GHz · %d threads" % (self.cpuname, d["mhz"] / 1000, self.ncpu))
+        big, g, sub, _ = self.cards["mem"]
+        big.set_text("%.0f%%" % mem); g.push(mem, 0, period)
+        sub.set_text("%s used of %s" % (fmt_bytes(d["mem"][0]), fmt_bytes(d["mem"][1])))
+        for i, gp in enumerate(d["gpus"]):
+            if "gpu%d" % i not in self.cards:
+                continue
+            big, g, sub, _ = self.cards["gpu%d" % i]
+            big.set_text("%d%%" % gp["busy"]); g.push(gp["busy"], 0, period)
+            if gp["vram_total"]:
+                sub.set_text("Graphics memory: %s used of %s" % (fmt_bytes(gp["vram_used"]), fmt_bytes(gp["vram_total"])))
+        if not d["gpus"]:
+            self.cards["gpu0"][2].set_text("No AMD graphics readings on this computer.")
+        rd = max(0, d["disk"] - lt["disk"]) / dt
+        big, g, sub, _ = self.cards["disk"]
+        big.set_text(fmt_rate(rd)); g.push(rd, 0, period)
+        sub.set_text("Reading and writing, all drives")
+        big, g, sub, _ = self.cards["net"]
+        big.set_text(fmt_net(rx + tx)); g.push(rx, tx, period)
+        sub.set_markup('<span foreground="%s">●</span> Down %s    <span foreground="#2E6BC4">●</span> Up %s'
+                       % (COLORS["net"], fmt_net(rx), fmt_net(tx)))
+        self.group(d, lt, dt)
+
+    def group(self, d, lt, dt=1.0):
+        groups = {}
+        for pid, b in d["procs"].items():
+            exe = b["name"]
+            if b["argv"]:
+                a0 = os.path.basename(b["argv"][0])
+                exe = a0 if (" " not in a0 and a0[:15].startswith(b["name"][:12])) else b["name"]
+                if re.match(r"^(python[\d.]*|perl|bash|sh|dash|gjs|ruby)$", exe) and len(b["argv"]) > 1:
+                    rest = [a for a in b["argv"][1:] if not a.startswith("-")]
+                    if rest:
+                        exe = os.path.basename(rest[0])
+            nm, ic = self.names.get(exe.lower()) or self.names.get(b["name"].lower()) or (None, None)
+            label = nm or (exe if len(exe) <= 40 else b["name"])
+            key = (label, b["uid"] == ME)
+            gr = groups.setdefault(key, {"name": label, "icon": ic, "system": b["uid"] != ME, "pids": [],
+                                         "cpu": 0.0, "mem": 0, "gpu": None, "disk": None, "net": None})
+            gr["pids"].append(pid)
+            gr["mem"] += b["mem"]
+            if lt is None:
+                continue
+            p = lt["procs"].get(pid)
+            if p and p["name"] == b["name"]:
+                gr["cpu"] += 100.0 * max(0, b["ticks"] - p["ticks"]) / (ts.TICKS * dt * self.ncpu)
+                if b.get("io") is not None and p.get("io") is not None:
+                    gr["disk"] = (gr["disk"] or 0) + max(0, b["io"] - p["io"]) / dt
+                if self.gpu_list and b.get("gpu") is not None and p.get("gpu") is not None:
+                    gr["gpu"] = (gr["gpu"] or 0) + max(0, b["gpu"] - p["gpu"]) / (dt * 1e9) * 100
+            if b.get("net") is not None:
+                gr["net"] = (gr["net"] or 0) + b["net"][0] + b["net"][1]
+            elif d["helper"]:
+                gr["net"] = gr["net"] or 0
+        if d["helper"]:
+            for gr in groups.values():
+                for k in ("disk", "gpu", "net"):
+                    if gr[k] is None and (k != "gpu" or self.gpu_list):
+                        gr[k] = 0.0
+        changed = False
+        for key, gr in groups.items():
+            row = self.rows.get(key)
+            if row is None:
+                row = Row(key); row.name = gr["name"]; row.icon = gr["icon"] or ""; row.system = gr["system"]
+                self.rows[key] = row; self.store.append(row); changed = True
+            row.pids = gr["pids"]
+            row.count = len(gr["pids"])
+            row.cpu = min(100.0, gr["cpu"]); row.mem = float(gr["mem"])
+            row.gpu = -1.0 if gr["gpu"] is None else min(100.0, gr["gpu"])
+            row.disk = -1.0 if gr["disk"] is None else gr["disk"]
+            row.net = -1.0 if gr["net"] is None else gr["net"]
+        for key in list(self.rows):
+            if key not in groups:
+                row = self.rows.pop(key)
+                ok, pos = self.store.find(row)
+                if ok:
+                    self.store.remove(pos)
+                changed = True
+        self.resort()
+        n = len(d["procs"])
+        if not self.ending:
+            self.status.set_text("%d apps · %d running parts%s" % (len(groups), n,
+                                 "" if d["helper"] else " · Disk, graphics and internet shown for your apps only"))
+        self.update_end_button()
+
+
+if __name__ == "__main__":
+    sys.exit(TaskManager().run(sys.argv))

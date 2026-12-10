@@ -1,6 +1,6 @@
 # Lucid OS defaults (you can change any of these; your changes win)
 [org/cinnamon/desktop/keybindings]
-custom-list=['lucid-display', 'lucid-assistant', 'lucid-taskmgr', 'lucid-forcequit']
+custom-list=['lucid-display', 'lucid-assistant', 'lucid-taskmgr', 'lucid-forcequit', 'lucid-taskmanager']
 
 [org/cinnamon/desktop/keybindings/custom-keybindings/lucid-display]
 name='Display Modes'
@@ -32,3 +32,8 @@ switch-monitor=['XF86Display']
 [org/cinnamon/muffin]
 edge-tiling=true
 placement-mode='center'
+
+[org/cinnamon/desktop/keybindings/custom-keybindings/lucid-taskmanager]
+name='Lucid Task Manager'
+command='/usr/local/bin/lucid-task-manager'
+binding=['<Control><Shift>Escape']

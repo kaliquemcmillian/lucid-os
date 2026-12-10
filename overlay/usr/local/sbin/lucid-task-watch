@@ -1,0 +1,84 @@
+#!/usr/bin/python3 -I
+"""Lucid Task Manager helper: reads disk, graphics and internet use for every app (system ones too).
+
+Runs only while Lucid Task Manager is open. It only reads; it can't change anything.
+Prints one line of numbers per update and stops as soon as the task manager closes.
+"""
+import json, os, signal, subprocess, sys, threading, time
+
+sys.path.insert(0, "/usr/lib/lucid")
+import taskstats as ts  # noqa: E402
+
+interval = 1.0
+if len(sys.argv) > 1:
+    try:
+        interval = min(5.0, max(0.5, float(sys.argv[1])))
+    except ValueError:
+        pass
+
+net = {}
+lock = threading.Lock()
+nh = None
+
+
+def nethogs():
+    global nh
+    try:
+        nh = subprocess.Popen(["nethogs", "-t", "-C", "-d", str(max(1, int(round(interval))))],
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    except FileNotFoundError:
+        return
+    cur = {}
+    for line in nh.stdout:
+        line = line.rstrip("\n")
+        if line.startswith("Refreshing"):
+            with lock:
+                net.clear(); net.update(cur)
+            cur = {}
+            continue
+        parts = line.split("\t")
+        if len(parts) != 3:
+            continue
+        try:
+            prog, pid, _uid = parts[0].rsplit("/", 2)
+            pid = int(pid)
+            if pid <= 0:
+                continue
+            sent, recv = float(parts[1]) * 1024, float(parts[2]) * 1024
+        except ValueError:
+            continue
+        a = cur.get(pid, [0, 0]); cur[pid] = [a[0] + sent, a[1] + recv]
+
+
+def stop(*_):
+    if nh:
+        try:
+            nh.terminate()
+        except Exception:
+            pass
+    os._exit(0)
+
+
+signal.signal(signal.SIGTERM, stop)
+signal.signal(signal.SIGHUP, stop)
+threading.Thread(target=nethogs, daemon=True).start()
+parent = os.getppid()
+while True:
+    if os.getppid() != parent:
+        stop()
+    io, gpu, seen = {}, {}, set()
+    for pid in ts.pids():
+        v = ts.proc_io(pid)
+        if v is not None:
+            io[pid] = v
+        g = ts.proc_gpu(pid, seen)
+        if g:
+            gpu[pid] = g
+    with lock:
+        n = dict(net)
+    try:
+        sys.stdout.write(json.dumps({"t": time.monotonic(), "io": io, "gpu": gpu, "net": n}) + "\n")
+        sys.stdout.flush()
+    except (BrokenPipeError, OSError):
+        stop()
+    time.sleep(interval)

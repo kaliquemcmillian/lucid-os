@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Lucid OS</vendor>
+  <action id="os.lucid.taskmanager.watch">
+    <description>Read how much each app uses</description>
+    <message>Lucid Task Manager wants to read disk, graphics and internet use for every app</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/sbin/lucid-task-watch</annotate>
+  </action>
+  <action id="os.lucid.taskmanager.end">
+    <description>End a system app</description>
+    <message>Lucid Task Manager needs your password to end a system app</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/sbin/lucid-task-end</annotate>
+  </action>
+</policyconfig>
