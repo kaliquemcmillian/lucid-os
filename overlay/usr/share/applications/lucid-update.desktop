@@ -1,10 +1,9 @@
 [Desktop Entry]
-NoDisplay=true
-Exec=/usr/local/bin/lucid-settings --page update
 Type=Application
-Name=Update Lucid
-Comment=Get the newest Lucid OS features and fixes in one click
+Name=Lucid Update
+Comment=Check for updates — the newest Lucid features and fixes in one click
+Exec=/usr/local/bin/lucid-settings --page update
 Icon=lucid-update
 Terminal=false
-Categories=System;Settings;
-Keywords=update;upgrade;lucid;version;new;
+Categories=Settings;System;
+Keywords=update;updates;upgrade;check for updates;lucid;version;new;windows update;

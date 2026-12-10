@@ -1,11 +1,9 @@
 [Desktop Entry]
-NoDisplay=true
-Exec=/usr/local/bin/lucid-settings --page signin
 Type=Application
-Name=Lucid Sign-in
-Comment=Sign in with a PIN or your face
+Name=Sign-in options
+Comment=Password, PIN and face sign-in
+Exec=/usr/local/bin/lucid-settings --page signin
 Icon=lucid-signin
 Terminal=false
 Categories=Settings;Security;
-Keywords=pin;face;sign in;login;lock;hello;password;security;
-StartupWMClass=os.lucid.SignIn
+Keywords=pin;face;sign in;signin;login;lock;hello;windows hello;password;security;

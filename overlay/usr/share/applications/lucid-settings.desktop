@@ -6,5 +6,5 @@ Exec=/usr/local/bin/lucid-settings
 Icon=lucid-settings
 Terminal=false
 Categories=Settings;System;
-Keywords=settings;preferences;control panel;system;display;sound;network;wifi;bluetooth;pin;face;update;
+Keywords=settings;preferences;control panel;system;display;resolution;sound;volume;network;wifi;wi-fi;internet;bluetooth;mouse;touchpad;keyboard;printer;power;battery;storage;graphics;gpu;egpu;thunderbolt;usb4;personalize;wallpaper;background;theme;look;size;apps;uninstall;startup;default apps;accounts;pin;face;password;time;date;language;gaming;game mode;proton;accessibility;privacy;security;firewall;update;doctor;fix;help;hotkeys;shortcuts;about;
 StartupWMClass=os.lucid.Settings
