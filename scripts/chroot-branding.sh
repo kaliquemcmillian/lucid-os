@@ -167,6 +167,7 @@ EOF
 
 systemctl enable switcheroo-control.service || true
 systemctl enable lucid-hardware.service || true
+systemctl enable lucid-power.service || true
 systemctl enable systemd-resolved.service
 # Name lookups must work on first boot (no internet otherwise): fail the build if the resolver is missing.
 [ -f /usr/lib/systemd/system/systemd-resolved.service ] || { echo "ERROR: systemd-resolved missing"; exit 1; }

@@ -14,6 +14,7 @@ jq_(){ python3 -c "import json,sys; d=json.load(open('$HWJ')); print(eval(sys.ar
 
 boot(){
   /usr/local/sbin/lucid-hwprobe
+  /usr/local/sbin/lucid-igpu memory-apply || true     # built-in AMD graphics: let it borrow more memory
   mode=auto; [ -f "$EGPU_CONF" ] && . "$EGPU_CONF"
   rm -f /run/lucid/egpu-offload
   # The eGPU (if one is plugged in): slot, driver, card.

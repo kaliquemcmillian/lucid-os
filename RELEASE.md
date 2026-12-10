@@ -2,7 +2,7 @@
 
 ### What's inside
 - **Smart setup** — finds your graphics (AMD, NVIDIA, Intel, built-in or eGPU) and installs what it needs.
-- **eGPU Center** — eGPUs work when plugged in. Games and DaVinci Resolve use them automatically.
+- **Graphics Center** — built-in AMD graphics can borrow up to 3/4 of memory for games and AI (16 GB+ machines), automatic power modes (Performance plugged in, Balanced on battery), Sharper games (AMD FSR) per Steam game, and eGPUs that work when plugged in.
 - **Lucid Assistant** (Super+A) — a private AI that runs on your computer. Nothing you type leaves it.
 - **Lucid Doctor** — finds problems and fixes them in one click. A restore point is made before every update and fix.
 - **Windows programs** — double-click a .exe and it runs. If one won't, it opens in the built-in Windows app instead.

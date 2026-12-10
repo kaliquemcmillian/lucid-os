@@ -1,0 +1,2 @@
+# Charger plugged in or out: switch the power mode (Lucid OS).
+SUBSYSTEM=="power_supply", ATTR{type}=="Mains", RUN+="/usr/bin/systemctl --no-block restart lucid-power.service"

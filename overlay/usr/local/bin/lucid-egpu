@@ -1,13 +1,22 @@
 #!/usr/bin/python3
-"""eGPU Center — see your graphics, choose how an eGPU is used, unplug safely."""
-import os, subprocess, sys
+"""Graphics Center — built-in graphics, power modes, sharper games, and eGPUs."""
+import json, os, subprocess, sys
 
 sys.path.insert(0, "/usr/lib/lucid")
 import lucidui as ui  # noqa: E402
 from lucidui import Adw, GLib, Gtk  # noqa: E402
+import steamgames  # noqa: E402
 
 CONF = "/etc/lucid/egpu.conf"
 OFF = os.path.join(GLib.get_user_config_dir(), "lucid", "egpu-off")
+SHARP_CONF = os.path.join(GLib.get_user_config_dir(), "lucid", "sharp.conf")
+POWER = [
+    ("auto", "Automatic (recommended)", "Full speed when plugged in, Balanced on battery."),
+    ("performance", "Performance", "Always full speed. Best for games; uses more battery and runs warmer."),
+    ("balanced", "Balanced", "Good speed, quieter and cooler."),
+    ("power-saver", "Battery saver", "Longest battery life. Games and editing will be slower."),
+]
+QUALITY = [("quality", "Quality — sharpest"), ("balanced", "Balanced (recommended)"), ("performance", "Performance — smoothest")]
 MODES = [
     ("auto", "Automatic (recommended)", "Screen plugged into the eGPU → the eGPU runs everything.\nScreen on the computer → games and DaVinci Resolve still use the eGPU."),
     ("external", "Always use the eGPU for the whole desktop", "Plug your screen into the eGPU."),
@@ -25,13 +34,30 @@ def current_mode():
     return "auto"
 
 
+def igpu_status():
+    try:
+        return json.loads(subprocess.run(["/usr/local/sbin/lucid-igpu", "status"], capture_output=True, text=True, timeout=20).stdout)
+    except Exception:
+        return {}
+
+
+def sharp_quality():
+    try:
+        for line in open(SHARP_CONF):
+            if line.startswith("quality="):
+                return line.split("=", 1)[1].strip()
+    except FileNotFoundError:
+        pass
+    return "balanced"
+
+
 class EGPU(Adw.Application):
     def __init__(self):
         super().__init__(application_id="os.lucid.eGPU")
 
     def do_activate(self):
         ui.setup_style()
-        self.win, tv, hb = ui.window(self, "eGPU Center", 720, 680)
+        self.win, tv, hb = ui.window(self, "Graphics Center", 760, 760)
         hb.pack_end(ui.button("Refresh", cb=self.refresh))
         sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
@@ -47,11 +73,16 @@ class EGPU(Adw.Application):
         sp = Gtk.Spinner(spinning=True, halign=Gtk.Align.CENTER); sp.set_size_request(32, 32); self.box.append(sp)
 
         def probe():
-            import json
             try:
-                return json.loads(subprocess.run(["/usr/local/sbin/lucid-hwprobe", "--print"], capture_output=True, text=True, timeout=30).stdout)
+                h = json.loads(subprocess.run(["/usr/local/sbin/lucid-hwprobe", "--print"], capture_output=True, text=True, timeout=30).stdout)
             except Exception:
-                return ui.hardware()
+                h = ui.hardware()
+            h["_igpu"] = igpu_status()
+            try:
+                h["_games"] = steamgames.games()
+            except Exception:
+                h["_games"] = []
+            return h
         ui.run_bg(probe, self.render)
 
     def render(self, h):
@@ -59,16 +90,8 @@ class EGPU(Adw.Application):
             self.box.remove(self.box.get_first_child())
         gpus = h.get("gpus", []) if isinstance(h, dict) else []
         egpu = next((g for g in gpus if g["external"]), None)
-        self.box.append(ui.label("eGPU Center", "lucid-title"))
-        if egpu:
-            using = os.path.exists("/etc/X11/xorg.conf.d/30-lucid-egpu.conf")
-            how = "Running your whole desktop." if using else ("Games and creative apps use it." if os.path.exists("/run/lucid/egpu-offload") else "Connected. Log out and back in to start using it.")
-            self.box.append(ui.label("Your eGPU is connected and ready.", "lucid-sub"))
-            self.box.append(ui.card(ui.label("●  " + egpu["name"], "lucid-big lucid-ok"),
-                                    ui.label(how + ("  ·  %s GB" % egpu["vram_gb"] if egpu["vram_gb"] else ""), "lucid-sub")))
-        else:
-            tb = h.get("machine", {}).get("thunderbolt") if isinstance(h, dict) else False
-            self.box.append(ui.label("No eGPU plugged in." + ("" if tb else " This computer may not have a Thunderbolt or USB4 port — check the port has a ⚡ symbol or says USB4/40Gbps."), "lucid-sub"))
+        self.box.append(ui.label("Graphics Center", "lucid-title"))
+        ig = h.get("_igpu", {}) if isinstance(h, dict) else {}
         self.box.append(ui.label("Graphics in this computer", "lucid-big"))
         for g in gpus:
             kind = "eGPU" if g["external"] else ("Built-in graphics" if g["integrated"] else "Graphics card")
@@ -78,6 +101,21 @@ class EGPU(Adw.Application):
             if g["vendor"] == "nvidia" and g["driver"] != "nvidia":
                 c.append(ui.button("Install NVIDIA driver", True, lambda: self.admin(["/usr/local/sbin/lucid-doctor", "fix", "gpu"], "Driver installed. Restart to use it.")))
             self.box.append(c)
+        if ig.get("igpu"):
+            self.box.append(self.igpu_card(ig))
+        if ig.get("power_available"):
+            self.box.append(self.power_card(ig))
+        self.box.append(self.sharp_card(h.get("_games", [])))
+        self.box.append(ui.label("eGPU", "lucid-title"))
+        if egpu:
+            using = os.path.exists("/etc/X11/xorg.conf.d/30-lucid-egpu.conf")
+            how = "Running your whole desktop." if using else ("Games and creative apps use it." if os.path.exists("/run/lucid/egpu-offload") else "Connected. Log out and back in to start using it.")
+            self.box.append(ui.label("Your eGPU is connected and ready.", "lucid-sub"))
+            self.box.append(ui.card(ui.label("●  " + egpu["name"], "lucid-big lucid-ok"),
+                                    ui.label(how + ("  ·  %s GB" % egpu["vram_gb"] if egpu["vram_gb"] else ""), "lucid-sub")))
+        else:
+            tb = h.get("machine", {}).get("thunderbolt") if isinstance(h, dict) else False
+            self.box.append(ui.label("No eGPU plugged in." + ("" if tb else " This computer may not have a Thunderbolt or USB4 port — check the port has a ⚡ symbol or says USB4/40Gbps."), "lucid-sub"))
         self.box.append(ui.label("How to use an eGPU", "lucid-big"))
         mode = current_mode(); group = None
         for key, name, desc in MODES:
@@ -101,6 +139,96 @@ class EGPU(Adw.Application):
                                              "or the screen will go black until you restart.", "lucid-sub"),
                                     ui.button("Log out to unplug safely", cb=lambda: subprocess.Popen(["cinnamon-session-quit", "--logout"]))))
 
+    # ---------- built-in graphics
+    def igpu_card(self, ig):
+        c = ui.card(ui.label("Built-in graphics", "lucid-big"))
+        used = (ig.get("dedicated_used_gb") or 0) + (ig.get("borrow_used_gb") or 0)
+        can = (ig.get("dedicated_gb") or 0) + (ig.get("borrow_gb") or 0)
+        busy = ig.get("busy_percent")
+        line = "Using %.1f GB of memory right now · can use up to %.0f GB of your %d GB" % (used, can, ig.get("ram_gb", 0))
+        if busy is not None:
+            line += "  ·  %d%% busy" % busy
+        c.append(ui.label(line, "lucid-sub"))
+        c.append(ui.label("Built-in graphics has no memory of its own. It borrows from your computer's memory, "
+                          "and only while a game or app is actually using it.", "lucid-sub"))
+        if ig.get("main") and ig.get("borrow_eligible"):
+            row = Gtk.Box(spacing=12)
+            row.append(ui.label("Let it borrow up to 3/4 of my memory for games and AI", "lucid-big"))
+            row.append(Gtk.Box(hexpand=True))
+            sw = Gtk.Switch(active=ig.get("borrow") == "on", valign=Gtk.Align.CENTER)
+            sw.connect("state-set", lambda w, on: (self.admin(["/usr/local/sbin/lucid-igpu", "memory", "on" if on else "off"],
+                                                              "Saved. Restart your computer to use the new memory setting."), False)[1])
+            row.append(sw)
+            c.append(row)
+            c.append(ui.label("Recommended. While a heavy game is running, your other apps have less memory to work with.", "lucid-sub"))
+            if ig.get("borrow_pending"):
+                c.append(ui.label("Restart your computer to finish this change.", "lucid-warn"))
+        elif ig.get("main"):
+            c.append(ui.label("This computer has %d GB of memory, so Lucid keeps the standard setting (half of it) to leave room for your apps." % ig.get("ram_gb", 0), "lucid-sub"))
+        return c
+
+    def power_card(self, ig):
+        c = ui.card(ui.label("Power mode", "lucid-big"))
+        now = {"performance": "Performance", "balanced": "Balanced", "power-saver": "Battery saver"}.get(ig.get("power_now"), ig.get("power_now", ""))
+        c.append(ui.label("Right now: %s%s" % (now, "  ·  on battery" if ig.get("on_battery") else ""), "lucid-sub lucid-accent"))
+        group = None
+        for key, name, desc in POWER:
+            if key not in ("auto",) and key not in ig.get("power_available", []):
+                continue
+            if key == "auto" and not ig.get("laptop"):
+                desc = "Full speed all the time on this computer."
+            cb = Gtk.CheckButton(active=ig.get("power") == key)
+            if group:
+                cb.set_group(group)
+            group = group or cb
+            row = Gtk.Box(spacing=12); row.append(cb)
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            col.append(ui.label(name, "lucid-big")); col.append(ui.label(desc, "lucid-sub"))
+            row.append(col)
+            cb.connect("toggled", lambda w, k=key: w.get_active() and k != ig.get("power") and
+                       self.admin(["/usr/local/sbin/lucid-igpu", "power", k], None))
+            c.append(row)
+        return c
+
+    # ---------- sharper games
+    def sharp_card(self, games):
+        c = ui.card(ui.label("Sharper games (AMD FSR)", "lucid-big"))
+        c.append(ui.label("Runs a game at a lower resolution and sharpens it back to full screen, so it plays much smoother — "
+                          "great on built-in graphics. Turn it on for the games you want.", "lucid-sub"))
+        q = sharp_quality()
+        dd = Gtk.DropDown.new_from_strings([n for k, n in QUALITY])
+        dd.set_selected([k for k, n in QUALITY].index(q) if q in [k for k, n in QUALITY] else 1)
+        dd.connect("notify::selected", lambda w, *_: self.set_quality(QUALITY[w.get_selected()][0]))
+        row = Gtk.Box(spacing=12); row.append(ui.label("Sharpness", "lucid-big")); row.append(Gtk.Box(hexpand=True)); row.append(dd)
+        c.append(row)
+        if steamgames.running():
+            c.append(ui.label("Close Steam to change which games use it (Steam saves over this list while it's open).", "lucid-warn"))
+            c.append(ui.button("Close Steam", cb=lambda: (subprocess.Popen(["steam", "-shutdown"]), GLib.timeout_add_seconds(6, lambda: (self.refresh(), False)[1]))))
+        if not games:
+            c.append(ui.label("Install games in Steam and they'll show up here.", "lucid-sub"))
+            return c
+        locked = steamgames.running()
+        for g in games:
+            r = Gtk.Box(spacing=12)
+            r.append(ui.label(g["name"], wrap=False))
+            r.append(Gtk.Box(hexpand=True))
+            sw = Gtk.Switch(active=g["sharp"], valign=Gtk.Align.CENTER, sensitive=not locked)
+            sw.connect("state-set", lambda w, on, a=g["appid"]: (self.set_sharp(a, on), False)[1])
+            r.append(sw)
+            c.append(r)
+        return c
+
+    def set_quality(self, k):
+        os.makedirs(os.path.dirname(SHARP_CONF), exist_ok=True)
+        with open(SHARP_CONF, "w") as f:
+            f.write("quality=%s\n" % k)
+
+    def set_sharp(self, appid, on):
+        try:
+            steamgames.set_sharp(appid, on)
+        except Exception as e:
+            self.toast(str(e))
+
     def toggle_offload(self, w):
         if w.get_active():
             try: os.remove(OFF)
@@ -114,10 +242,15 @@ class EGPU(Adw.Application):
                    "Saved. Restart or log out and back in to switch.")
 
     def admin(self, cmd, msg):
-        ui.run_bg(lambda: ui.root_run(cmd), lambda r: (self.toast(msg if not isinstance(r, Exception) and r[0] == 0 else "That didn't work."), self.refresh()))
+        def done(r):
+            ok = not isinstance(r, Exception) and r[0] == 0
+            if msg or not ok:
+                self.toast(msg if ok else "That didn't work.")
+            self.refresh()
+        ui.run_bg(lambda: ui.root_run(cmd), done)
 
     def toast(self, msg):
-        d = Adw.AlertDialog(heading="eGPU Center", body=msg); d.add_response("ok", "OK"); d.present(self.win)
+        d = Adw.AlertDialog(heading="Graphics Center", body=msg); d.add_response("ok", "OK"); d.present(self.win)
 
 
 if __name__ == "__main__":

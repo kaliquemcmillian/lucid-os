@@ -1,0 +1,19 @@
+#!/bin/bash
+# Lucid Sharper Games — runs a game at a lower resolution and sharpens it to full screen
+# with AMD FSR. Much smoother on built-in graphics. Used as a Steam launch option:
+#   lucid-sharp %command%
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/lucid/sharp.conf"
+quality=balanced
+[ -f "$CONF" ] && . "$CONF"
+case "$quality" in
+  quality) num=2; den=3 ;;       # renders at 2/3 size
+  performance) num=1; den=2 ;;   # renders at 1/2 size
+  *) num=10; den=17 ;;           # balanced: about 0.59
+esac
+read -r W H <<<"$(xrandr --current 2>/dev/null | awk '/\*/{split($1,a,"x"); print a[1], a[2]; exit}')"
+[ -z "${W:-}" ] && { W=1920; H=1080; }
+w=$(( W * num / den )); h=$(( H * num / den ))
+if command -v gamescope >/dev/null 2>&1; then
+  exec gamescope -W "$W" -H "$H" -w "$w" -h "$h" -F fsr -f -- "$@"
+fi
+exec "$@"

@@ -81,7 +81,8 @@ def gpus():
         external = is_external(dev)
         # Integrated graphics: Intel on the board, or an AMD Ryzen APU (named by chip family).
         apu = re.search(r"(Renoir|Cezanne|Lucienne|Barcelo|Rembrandt|Phoenix|Hawk Point|Strix|Krackan|Raphael|"
-                        r"Granite Ridge|Mendocino|Van Gogh|Picasso|Raven|Dali|Radeon Vega|Radeon \d{3}M|"
+                        r"Granite Ridge|Mendocino|Van Gogh|Picasso|Raven|Dali|Radeon Vega|Radeon \d{3}M|Gorgon|Medusa|Sarlak|"
+                        r"Radeon 8\d{2}0S|Radeon 8\d0M|Radeon 9\d0M|"
                         r"Radeon 6[0-9]0M|Radeon 7[0-9]0M|Radeon 8[0-9]0[MS]|Radeon Graphics)", name)
         integrated = (not external) and (vendor == "intel" or (vendor == "amd" and (bool(apu) or 0 < vram <= 2)))
         card = ""

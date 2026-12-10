@@ -1,0 +1,224 @@
+#!/usr/bin/python3
+"""Lucid built-in graphics (AMD Ryzen APUs) — memory and power.
+
+  lucid-igpu status                     JSON: chip, shared memory, power mode
+  lucid-igpu memory on|off              let built-in graphics borrow up to 3/4 of RAM (takes effect after restart)
+  lucid-igpu memory-apply               write the setting for this computer (run at startup)
+  lucid-igpu power auto|performance|balanced|power-saver
+  lucid-igpu power-apply                set the power mode now (run at startup and when the charger changes)
+"""
+import glob, json, os, subprocess, sys
+
+CONF = "/etc/lucid/igpu.conf"
+MODPROBE = "/etc/modprobe.d/60-lucid-igpu.conf"
+HWJ = "/var/lib/lucid/hardware.json"
+BORROW = 0.75          # share of RAM built-in graphics may borrow when it needs it
+MIN_RAM_GB = 16        # below this, leave the kernel's own limit (half of RAM)
+
+
+def conf():
+    c = {"borrow": "on", "power": "auto"}
+    try:
+        for line in open(CONF):
+            if "=" in line:
+                k, v = line.strip().split("=", 1)
+                c[k] = v
+    except FileNotFoundError:
+        pass
+    return c
+
+
+def save(c):
+    os.makedirs(os.path.dirname(CONF), exist_ok=True)
+    with open(CONF + ".tmp", "w") as f:
+        for k, v in c.items():
+            f.write("%s=%s\n" % (k, v))
+    os.replace(CONF + ".tmp", CONF)
+
+
+def read(p):
+    try:
+        with open(p) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def hw():
+    try:
+        return json.load(open(HWJ))
+    except Exception:
+        out = subprocess.run(["/usr/local/sbin/lucid-hwprobe", "--print"], capture_output=True, text=True).stdout
+        try:
+            return json.loads(out)
+        except ValueError:
+            return {"gpus": [], "machine": {}, "ram_gb": 0}
+
+
+def amd_igpu(h):
+    return next((g for g in h.get("gpus", []) if g["vendor"] == "amd" and g["integrated"]), None)
+
+
+def main_gpu_is_igpu(h):
+    """Built-in graphics is doing the work: no graphics card inside the computer."""
+    return amd_igpu(h) is not None and not any(not g["integrated"] and not g["external"] for g in h.get("gpus", []))
+
+
+def ram_bytes():
+    for line in open("/proc/meminfo"):
+        if line.startswith("MemTotal:"):
+            return int(line.split()[1]) * 1024
+    return 0
+
+
+def live():
+    return "boot=casper" in read("/proc/cmdline")
+
+
+def memory_apply():
+    h = hw()
+    c = conf()
+    want = ""
+    ram = ram_bytes()
+    if c["borrow"] == "on" and main_gpu_is_igpu(h) and ram >= MIN_RAM_GB * 1024 ** 3:
+        limit = int(ram * BORROW)
+        pages = limit // 4096
+        want = ("# Written by Lucid OS: built-in graphics may borrow up to 3/4 of memory when a game or AI needs it.\n"
+                "options ttm pages_limit=%d page_pool_size=%d\n"
+                "options amdgpu gttsize=%d\n" % (pages, pages, limit // 1048576))
+    have = read(MODPROBE) + ("\n" if os.path.exists(MODPROBE) else "")
+    if want == have or (not want and not os.path.exists(MODPROBE)):
+        return False
+    if want:
+        with open(MODPROBE, "w") as f:
+            f.write(want)
+    else:
+        os.remove(MODPROBE)
+    if not live():
+        # the graphics driver starts before the disk is ready, so its startup copy needs the new setting
+        subprocess.run(["systemd-run", "--no-block", "--unit=lucid-igpu-initramfs", "--nice=10",
+                        "update-initramfs", "-u"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return True
+
+
+def on_battery():
+    supplies = glob.glob("/sys/class/power_supply/*")
+    mains = [p for p in supplies if read(p + "/type") == "Mains"]
+    bats = [p for p in supplies if read(p + "/type") == "Battery"]
+    if not bats:
+        return False
+    if mains:
+        return not any(read(p + "/online") == "1" for p in mains)
+    return any(read(p + "/status") == "Discharging" for p in bats)
+
+
+def ppc(*args):
+    """powerprofilesctl, or nothing if the power-mode service isn't there."""
+    try:
+        return subprocess.run(["powerprofilesctl", *args], capture_output=True, text=True, timeout=10).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def profiles():
+    out = []
+    for line in ppc("list").splitlines():
+        s = line.strip().lstrip("* ").rstrip(":")
+        if s in ("performance", "balanced", "power-saver"):
+            out.append(s)
+    return out
+
+
+def power_target(c):
+    mode = c.get("power", "auto")
+    if mode != "auto":
+        return mode
+    return "balanced" if on_battery() else "performance"
+
+
+def power_apply():
+    c = conf()
+    want = power_target(c)
+    avail = profiles()
+    if want not in avail:
+        want = "balanced" if "balanced" in avail else (avail[0] if avail else "")
+    if want:
+        ppc("set", want)
+    return want
+
+
+def gpu_memory(g):
+    dev = "/sys/bus/pci/devices/%s" % g["slot"]
+    def gb(name):
+        v = read(os.path.join(dev, name))
+        return round(int(v) / 1024 ** 3, 1) if v.isdigit() else None
+    return {"dedicated_gb": gb("mem_info_vram_total"), "dedicated_used_gb": gb("mem_info_vram_used"),
+            "borrow_gb": gb("mem_info_gtt_total"), "borrow_used_gb": gb("mem_info_gtt_used"),
+            "busy_percent": int(read(os.path.join(dev, "gpu_busy_percent")) or 0) if read(os.path.join(dev, "gpu_busy_percent")).isdigit() else None}
+
+
+def changed_since_boot():
+    """The memory setting was changed after this startup, so a restart is needed."""
+    btime = 0
+    for line in open("/proc/stat"):
+        if line.startswith("btime"):
+            btime = int(line.split()[1])
+    marks = [p for p in (MODPROBE, CONF) if os.path.exists(p)]
+    return any(os.path.getmtime(p) > btime + 120 for p in marks) and "memory" in read("/run/lucid/igpu-changed")
+
+
+def status():
+    h = hw()
+    c = conf()
+    g = amd_igpu(h)
+    cur = ppc("get").strip()
+    out = {"igpu": g["name"] if g else None, "main": main_gpu_is_igpu(h),
+           "ram_gb": round(ram_bytes() / 1024 ** 3), "borrow": c["borrow"],
+           "borrow_eligible": round(ram_bytes() / 1024 ** 3) >= MIN_RAM_GB,
+           "borrow_pending": changed_since_boot(),
+           "power": c["power"], "power_now": cur, "power_available": profiles(),
+           "laptop": h.get("machine", {}).get("laptop", False), "on_battery": on_battery()}
+    if g:
+        out.update(gpu_memory(g))
+    print(json.dumps(out, indent=2))
+
+
+def main(a):
+    if not a or a[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    cmd = a[0]
+    if cmd == "status":
+        status()
+        return 0
+    if os.geteuid() != 0:
+        print("Needs admin rights.", file=sys.stderr)
+        return 1
+    if cmd == "memory":
+        c = conf()
+        c["borrow"] = "on" if a[1] == "on" else "off"
+        save(c)
+        ch = memory_apply()
+        if ch:
+            os.makedirs("/run/lucid", exist_ok=True)
+            open("/run/lucid/igpu-changed", "w").write("memory\n")
+        print("changed" if ch else "unchanged")
+    elif cmd == "memory-apply":
+        memory_apply()
+    elif cmd == "power":
+        if a[1] not in ("auto", "performance", "balanced", "power-saver"):
+            return 2
+        c = conf()
+        c["power"] = a[1]
+        save(c)
+        print(power_apply())
+    elif cmd == "power-apply":
+        print(power_apply())
+    else:
+        print(__doc__)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

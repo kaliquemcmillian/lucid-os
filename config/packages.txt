@@ -12,6 +12,9 @@ systemd-resolved
 libnss-resolve
 network-manager
 iputils-ping
+power-profiles-daemon
+python3-vdf
+gamescope
 traceroute
 network-manager-gnome
 network-manager-openvpn-gnome

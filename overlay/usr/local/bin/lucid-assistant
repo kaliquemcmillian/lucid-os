@@ -31,7 +31,7 @@ ACTIONS = {
     "fix:restore": ("Turn on restore points", ["/usr/local/sbin/lucid-doctor", "fix", "restore"], True),
     "fix:all": ("Fix everything Lucid Doctor found", ["/usr/local/sbin/lucid-doctor", "fix", "all"], True),
     "open:doctor": ("Open Lucid Doctor", ["lucid-doctor-app"], None),
-    "open:egpu": ("Open eGPU Center", ["lucid-egpu"], None),
+    "open:egpu": ("Open Graphics Center", ["lucid-egpu"], None),
     "open:display": ("Open Display Modes", ["lucid-display-modes"], None),
     "open:resolve": ("Set up DaVinci Resolve", ["lucid-resolve-setup"], None),
     "open:windows": ("Open Windows", ["lucid-windows"], None),
@@ -53,7 +53,7 @@ def system_prompt():
     acts = "\n".join("[[%s]] = %s" % (k, v[0]) for k, v in ACTIONS.items())
     return f"""You are Lucid Assistant, the built-in helper of Lucid OS (a Linux desktop built on Ubuntu with the Cinnamon desktop).
 You run entirely on this computer; nothing the user says leaves it. Talk in plain, everyday words, short and friendly. No jargon unless you explain it.
-Lucid OS has: Steam (with Proton), Lutris, DaVinci Resolve setup, a Windows app (full Windows desktop or Windows programs in their own windows), .exe files that open with Wine automatically, eGPU Center, Display Modes (Super+P), Lucid Doctor (self-repair), restore points before updates, pro audio (low latency, WineASIO, yabridge, Carla, qpwgraph), FreeSync and highest refresh rate set automatically.
+Lucid OS has: Steam (with Proton), Lutris, DaVinci Resolve setup, a Windows app (full Windows desktop or Windows programs in their own windows), .exe files that open with Wine automatically, Graphics Center (built-in AMD graphics memory, power modes Auto/Performance/Balanced/Battery saver, Sharper games with AMD FSR per Steam game, eGPU options), Display Modes (Super+P), Lucid Doctor (self-repair), restore points before updates, pro audio (low latency, WineASIO, yabridge, Carla, qpwgraph), FreeSync and highest refresh rate set automatically.
 Games: most Steam games run. Games with kernel anti-cheat (Call of Duty, Valorant, Fortnite in some modes, many EA titles) may block Linux — say so honestly and suggest checking areweanticheatyet.com.
 
 This computer: CPU {h.get('cpu', {}).get('name', '?')} ({h.get('cpu', {}).get('threads', '?')} threads), RAM {h.get('ram_gb', '?')} GB, graphics: {gpus}.
