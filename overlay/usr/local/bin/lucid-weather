@@ -1,0 +1,96 @@
+#!/usr/bin/python3 -I
+"""Lucid weather for the Clock & weather widget.
+
+Finds your town from your internet connection (ipapi.co, falls back to ipwho.is),
+gets the weather from Open-Meteo (free, no account), and saves it to ~/.cache/lucid/weather.json.
+Keeps the last result for 30 minutes so it doesn't ask the internet more than it needs to.
+
+  lucid-weather            update if older than 30 minutes
+  lucid-weather --refresh  update now
+"""
+import json, os, sys, time, urllib.request
+
+CACHE = os.path.join(os.path.expanduser("~/.cache/lucid"), "weather.json")
+LOC = os.path.join(os.path.expanduser("~/.cache/lucid"), "location.json")
+UA = {"User-Agent": "LucidOS-weather/1.0"}
+CODES = {
+    0: ("Clear", "weather-clear-symbolic"), 1: ("Mostly clear", "weather-few-clouds-symbolic"),
+    2: ("Partly cloudy", "weather-few-clouds-symbolic"), 3: ("Cloudy", "weather-overcast-symbolic"),
+    45: ("Fog", "weather-fog-symbolic"), 48: ("Fog", "weather-fog-symbolic"),
+    51: ("Light drizzle", "weather-showers-scattered-symbolic"), 53: ("Drizzle", "weather-showers-scattered-symbolic"),
+    55: ("Heavy drizzle", "weather-showers-symbolic"), 61: ("Light rain", "weather-showers-scattered-symbolic"),
+    63: ("Rain", "weather-showers-symbolic"), 65: ("Heavy rain", "weather-showers-symbolic"),
+    66: ("Freezing rain", "weather-showers-symbolic"), 67: ("Freezing rain", "weather-showers-symbolic"),
+    71: ("Light snow", "weather-snow-symbolic"), 73: ("Snow", "weather-snow-symbolic"), 75: ("Heavy snow", "weather-snow-symbolic"),
+    77: ("Snow grains", "weather-snow-symbolic"), 80: ("Showers", "weather-showers-scattered-symbolic"),
+    81: ("Showers", "weather-showers-symbolic"), 82: ("Heavy showers", "weather-showers-symbolic"),
+    85: ("Snow showers", "weather-snow-symbolic"), 86: ("Snow showers", "weather-snow-symbolic"),
+    95: ("Thunderstorm", "weather-storm-symbolic"), 96: ("Thunderstorm", "weather-storm-symbolic"),
+    99: ("Thunderstorm", "weather-storm-symbolic"),
+}
+
+
+def get(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=15) as r:
+        return json.loads(r.read().decode())
+
+
+def save(path, d):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".tmp", "w") as f:
+        json.dump(d, f)
+    os.replace(path + ".tmp", path)
+
+
+def location():
+    try:
+        old = json.load(open(LOC))
+        if time.time() - old.get("at", 0) < 6 * 3600:
+            return old
+    except Exception:
+        pass
+    for url, pick in (("https://ipapi.co/json/", lambda d: (d["latitude"], d["longitude"], d.get("city"), d.get("region_code") or d.get("region"), d.get("country_code"))),
+                      ("https://ipwho.is/", lambda d: (d["latitude"], d["longitude"], d.get("city"), d.get("region_code") or d.get("region"), d.get("country_code")))):
+        try:
+            lat, lon, city, region, cc = pick(get(url))
+            loc = {"lat": lat, "lon": lon, "place": ", ".join(x for x in (city, region) if x), "cc": cc, "at": time.time()}
+            save(LOC, loc)
+            return loc
+        except Exception:
+            continue
+    return None
+
+
+def main():
+    force = "--refresh" in sys.argv
+    try:
+        old = json.load(open(CACHE))
+        if old.get("ok") and not force and time.time() - old.get("at", 0) < 1800:
+            return 0
+    except Exception:
+        old = None
+    loc = location()
+    if not loc:
+        if not (old and old.get("ok")):
+            save(CACHE, {"ok": False, "error": "Couldn't find your town. Check the internet.", "at": time.time()})
+        return 1
+    us = loc.get("cc") in ("US", "LR", "MM")
+    url = ("https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s&current=temperature_2m,weather_code"
+           "&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto%s"
+           % (loc["lat"], loc["lon"], "&temperature_unit=fahrenheit" if us else ""))
+    try:
+        w = get(url)
+        code = int(w["current"]["weather_code"])
+        text, icon = CODES.get(code, ("", "weather-overcast-symbolic"))
+        save(CACHE, {"ok": True, "temp": w["current"]["temperature_2m"], "unit": "F" if us else "C",
+                     "high": w["daily"]["temperature_2m_max"][0], "low": w["daily"]["temperature_2m_min"][0],
+                     "text": text, "icon": icon, "place": loc.get("place", ""), "at": time.time()})
+        return 0
+    except Exception:
+        if not (old and old.get("ok")):
+            save(CACHE, {"ok": False, "error": "Weather needs the internet.", "at": time.time()})
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

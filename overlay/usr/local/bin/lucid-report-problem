@@ -1,0 +1,48 @@
+#!/usr/bin/python3
+"""Report a problem with a Lucid part: opens your email app with the report filled in.
+
+  lucid-report-problem "Lucid Widgets"
+"""
+import sys
+
+sys.path.insert(0, "/usr/lib/lucid")
+import lucidui as ui  # noqa: E402
+from lucidui import Adw, Gtk  # noqa: E402
+import report  # noqa: E402
+
+NAME = sys.argv[1] if len(sys.argv) > 1 else "Lucid"
+
+
+class App(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="os.lucid.ReportProblem")
+
+    def do_activate(self):
+        ui.setup_style()
+        win = Adw.ApplicationWindow(application=self, title="Report a problem")
+        win.set_default_size(440, 300)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(box, "set_margin_" + m)(16)
+        box.append(ui.label("Report a problem with %s" % NAME, "lucid-big"))
+        box.append(ui.label("Tell us what happened. Your email app opens with the report filled in, "
+                            "ready to send to Lucid support.", "lucid-sub"))
+        tv = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, vexpand=True, top_margin=8, left_margin=8, right_margin=8)
+        fr = Gtk.Frame(); fr.set_child(tv); box.append(fr)
+        row = Gtk.Box(spacing=8, halign=Gtk.Align.END)
+
+        def send():
+            b = tv.get_buffer()
+            what = b.get_text(b.get_start_iter(), b.get_end_iter(), False).strip()
+            s, body = report.build(NAME, note=("What happened: " + what) if what else "")
+            report.send(s, body)
+            win.close()
+        row.append(ui.button("Cancel", cb=win.close))
+        row.append(ui.button("Open email", True, send))
+        box.append(row)
+        win.set_content(box)
+        win.present()
+
+
+if __name__ == "__main__":
+    App().run([])

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Opens the Lucid widget board (the same as Super+W).
+mkdir -p "$HOME/.cache/lucid" && date +%s%N > "$HOME/.cache/lucid/widgets-toggle"

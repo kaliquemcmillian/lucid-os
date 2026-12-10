@@ -1,0 +1,8 @@
+{
+  "uuid": "lucid-widgets@lucid",
+  "name": "Lucid Widgets",
+  "description": "The widget board: Super+W slides in clock & weather, calendar, battery, notes, to-do, music and system. Pin any widget to your desktop.",
+  "cinnamon-version": ["6.0", "6.2", "6.4", "6.6", "7.0"],
+  "url": "https://github.com/kaliquemcmillian/lucid-os",
+  "max-instances": 1
+}

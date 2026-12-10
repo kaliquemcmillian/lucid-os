@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Widgets
+Comment=Clock and weather, calendar, battery, notes, to-do, music and system (Super+W)
+Exec=/usr/local/bin/lucid-widgets
+Icon=lucid-widgets
+Terminal=false
+Categories=Utility;
+Keywords=widgets;weather;clock;calendar;battery;notes;todo;music;

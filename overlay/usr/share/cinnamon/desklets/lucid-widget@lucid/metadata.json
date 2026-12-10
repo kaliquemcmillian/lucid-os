@@ -1,0 +1,7 @@
+{
+  "uuid": "lucid-widget@lucid",
+  "name": "Lucid Widget",
+  "description": "A Lucid widget on your desktop. Pin widgets from the widget board (Super+W).",
+  "max-instances": "20",
+  "prevent-decorations": true
+}

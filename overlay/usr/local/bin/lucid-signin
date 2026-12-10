@@ -207,7 +207,6 @@ class SignIn(Adw.Application):
         e2 = Gtk.PasswordEntry(placeholder_text="Type it again"); e2.add_css_class("lsi-pin")
         note = Gtk.Label(label="", css_classes=["lsi-warn"])
         for e in (e1, e2):
-            e.set_property("input-purpose", Gtk.InputPurpose.PIN)
             box.append(e)
         box.append(note)
         dlg.set_extra_child(box)
