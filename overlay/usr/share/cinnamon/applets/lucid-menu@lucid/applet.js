@@ -72,9 +72,8 @@ class Sheet {
     build() {
         let acc = this.acc = accent();
         this.actor = new St.BoxLayout({vertical: false, reactive: true, can_focus: true,
-            style: "background-color: rgb(20,17,40); border: 1px solid rgba(255,255,255,0.12); border-radius: 22px; " +
-                   "padding: 20px; spacing: 22px;"});
-        // No big soft shadow: redrawing it every frame is what made the menu slow on built-in graphics.
+            style: "background-color: rgba(20,17,40,0.95); border: 1px solid rgba(255,255,255,0.10); border-radius: 22px; " +
+                   "padding: 20px; spacing: 22px; box-shadow: 0 20px 60px rgba(0,0,0,0.55);"});
 
         // left: search, you, continue
         let left = new St.BoxLayout({vertical: true, x_expand: false, style: "spacing: 14px; width: 220px; min-width: 220px;"});
@@ -304,7 +303,8 @@ class Sheet {
         if (per !== this.perRow) { this.perRow = per; this.loadApps(); }
         this.resultsPer = Math.max(3, Math.floor((colW * 3 + 44) / 80));
         this.fromY = bottom ? m.y + m.height - ph - h - 12 : m.y + ph + 12;
-        this.actor.set_position(m.x + 24, this.fromY + (bottom ? 24 : -24));
+        this.actor.set_position(m.x + 24, this.fromY);
+        this.slide = bottom ? 24 : -24;
     }
 
     show() {
@@ -316,11 +316,18 @@ class Sheet {
         this.place();
         this.actor.remove_all_transitions();
         if (animations()) {
+            // Draw the menu once into a picture and animate that picture, instead of redrawing
+            // every icon, the glass and the shadow on every frame. Smooth on built-in graphics.
+            this.actor.set_offscreen_redirect(Clutter.OffscreenRedirect.ALWAYS);
+            // Slide with a translation, not the position: moving the position makes Cinnamon
+            // recompute the screen's click areas on every frame, which is what made it stutter.
             this.actor.opacity = 0;
+            this.actor.translation_y = this.slide;
             this.actor.show();
-            this.actor.ease({y: this.fromY, opacity: 255, duration: 110, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            this.actor.ease({translation_y: 0, opacity: 255, duration: 180, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                             onComplete: () => this.actor.set_offscreen_redirect(Clutter.OffscreenRedirect.AUTOMATIC_FOR_OPACITY)});
         } else {
-            this.actor.set_position(this.actor.x, this.fromY);
+            this.actor.translation_y = 0;
             this.actor.opacity = 255;
             this.actor.show();
         }
@@ -343,7 +350,13 @@ class Sheet {
         if (this.modal) { Main.popModal(this.actor); this.modal = false; }
         this.actor.remove_all_transitions();
         if (animations())
-            this.actor.ease({opacity: 0, duration: 80, mode: Clutter.AnimationMode.EASE_OUT_QUAD, onComplete: () => this.actor.hide()});
+        {
+            this.actor.set_offscreen_redirect(Clutter.OffscreenRedirect.ALWAYS);
+            this.actor.ease({opacity: 0, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD, onComplete: () => {
+                this.actor.hide();
+                this.actor.set_offscreen_redirect(Clutter.OffscreenRedirect.AUTOMATIC_FOR_OPACITY);
+            }});
+        }
         else
             this.actor.hide();
     }
