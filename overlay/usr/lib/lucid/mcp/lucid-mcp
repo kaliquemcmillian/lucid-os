@@ -249,6 +249,7 @@ def settings_now():
         "do_not_disturb": not b("org.cinnamon.desktop.notifications", "display-notifications"),
         "notification_seconds": int((gget("org.cinnamon.desktop.notifications", "notification-duration") or "4").split()[-1]),
         "notification_history": nh.get("history", True),
+        "voice": (jload(os.path.join(CFG, "lucid", "voice.json"), {}) or {}).get("voice", "malik"),
     }
 
 
@@ -256,7 +257,12 @@ def t_settings(_a):
     s = settings_now()
     looks = [x["id"] for x in (jload("/usr/share/lucid/looks/styles.json", {}) or {}).get("styles", [])]
     return json.dumps(s, indent=1) + "\n\nLooks you can choose: " + ", ".join(looks) + \
-        "\nDisplay styles: cinema, console, gallery\nPop-up times (seconds): 4, 8, 15, 30, 60"
+        "\nDisplay styles: cinema, console, gallery\nPop-up times (seconds): 4, 8, 15, 30, 60" + \
+        "\nVoices: " + ", ".join("%s (%s, %s)" % (v["id"], v["gender"], v["about"]) for v in voice_list())
+
+
+def voice_list():
+    return (jload("/usr/share/lucid/voices/voices.json", {}) or {}).get("voices", [])
 
 
 def t_whats_new(_a):
@@ -282,7 +288,7 @@ NAMES = {"animations": "Animations", "see_through_menu": "See-through menu", "di
          "desktop_home": "Home folder icon on the desktop", "desktop_trash": "Trash icon on the desktop",
          "desktop_drives": "Drive icons on the desktop", "desktop_network": "Network icon on the desktop",
          "do_not_disturb": "Do not disturb", "notification_seconds": "How long pop-ups stay",
-         "notification_history": "Keep a notification history", "look": "Lucid look"}
+         "notification_history": "Keep a notification history", "look": "Lucid look", "voice": "Lucid's voice"}
 
 
 def t_set_setting(a):
@@ -303,6 +309,11 @@ def t_set_setting(a):
         if val not in (4, 8, 15, 30, 60):
             return "notification_seconds must be 4, 8, 15, 30 or 60."
         shown = "%d seconds" % val
+    elif key == "voice":
+        vs = {v["id"]: v["name"] for v in voice_list()}
+        if val not in vs:
+            return "Unknown voice. Choose from: " + ", ".join(vs) if vs else "Lucid's voices aren't installed yet."
+        shown = vs[val]
     else:  # look
         looks = {x["id"]: x["name"] for x in (jload("/usr/share/lucid/looks/styles.json", {}) or {}).get("styles", [])}
         if val not in looks:
@@ -327,6 +338,8 @@ def t_set_setting(a):
         gset("org.cinnamon.desktop.notifications", "notification-duration", str(val))
     elif key == "notification_history":
         jsave(os.path.join(CFG, "lucid", "notifications.json"), {"history": val})
+    elif key == "voice":
+        jsave(os.path.join(CFG, "lucid", "voice.json"), {"voice": val})
     elif key == "look":
         c, out = run(["lucid-look", "apply", val], 120)
         if c != 0:
@@ -525,7 +538,7 @@ TOOLS = [
          {"address": S, "on": {"type": "boolean"}}, t_keep_connected, change=True, required=["address"]),
     tool("lucid_apps", "Lucid's one-tap apps (creative apps like PhotoCraft, FilmCraft, OBS) and whether each is installed.", {}, t_apps),
     tool("lucid_install_app", "Install one of Lucid's one-tap apps by its id (see lucid_apps).", {"id": S}, t_install_app, change=True, required=["id"]),
-    tool("lucid_set_setting", "Change one Lucid setting. key: look, animations, see_through_menu, display_style, desktop_icons, desktop_computer, desktop_home, desktop_trash, desktop_drives, desktop_network, do_not_disturb, notification_seconds, notification_history.",
+    tool("lucid_set_setting", "Change one Lucid setting. key: look, animations, see_through_menu, display_style, desktop_icons, desktop_computer, desktop_home, desktop_trash, desktop_drives, desktop_network, do_not_disturb, notification_seconds, notification_history, voice.",
          {"key": {"type": "string", "enum": list(NAMES)}, "value": {}}, t_set_setting, change=True, required=["key", "value"]),
     tool("lucid_bluetooth", "Bluetooth actions: power_on, power_off, pair (pair, trust and connect), connect, disconnect, remove. pair/connect/disconnect/remove need the device address.",
          {"action": {"type": "string", "enum": ["power_on", "power_off", "pair", "connect", "disconnect", "remove"]}, "address": S},

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Speak with Lucid's voice (Settings › Accessibility › Lucid's voice).
+#   lucid-say "Hello"           lucid-say --voice john "Howdy"        lucid-say --out hi.wav "Hi"        lucid-say list
+PY=/usr/lib/lucid/voice-env/bin/python3
+[ -x "$PY" ] || { echo "Lucid's voices aren't installed yet. Settings › Accessibility › Lucid's voice › Get the voices." >&2; exit 1; }
+if [ "$1" = list ]; then exec "$PY" /usr/lib/lucid/voice.py list; fi
+exec "$PY" /usr/lib/lucid/voice.py say "$@"

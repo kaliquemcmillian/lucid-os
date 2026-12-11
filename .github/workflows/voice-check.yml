@@ -1,0 +1,26 @@
+name: Lucid voice check
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.14'}
+      - name: Install and speak, the way Lucid does
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python3 -m venv /tmp/env
+          /tmp/env/bin/pip install -q --no-cache-dir --require-hashes --only-binary :all: -r overlay/usr/share/lucid/voice-requirements.txt
+          sha=$(grep -oP 'PACK_SHA = "\K[0-9a-f]+' overlay/usr/local/sbin/lucid-voices-admin)
+          curl -sfL https://github.com/kaliquemcmillian/lucid-os/releases/download/voices-1/lucid-voices-1.tar.gz -o /tmp/p.tgz
+          echo "$sha  /tmp/p.tgz" | sha256sum -c
+          sudo mkdir -p /usr/share/lucid && sudo tar -xzf /tmp/p.tgz -C /usr/share/lucid && sudo mv /usr/share/lucid/lucid-voices /usr/share/lucid/voices
+          mkdir -p /tmp/out
+          for v in malik john joe simone norma kristin; do
+            /tmp/env/bin/python3 overlay/usr/lib/lucid/voice.py say --voice $v --out /tmp/out/$v.wav "Hi, I'm here to help you install Lucid. I can pack up your files and bring everything over, or we can start fresh."
+            ffmpeg -loglevel error -y -i /tmp/out/$v.wav -b:a 128k /tmp/out/$v.mp3; ls -la /tmp/out/$v.wav
+          done
+      - uses: actions/upload-artifact@v4
+        with: {name: voices, path: /tmp/out/*.mp3}

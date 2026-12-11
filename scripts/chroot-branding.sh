@@ -69,6 +69,13 @@ update-alternatives --set default.plymouth /usr/share/plymouth/themes/lucid/luci
 
 # ---- Lucid desktop setup (theme, defaults, menu, services) — shared with Update Lucid ----
 bash /usr/local/sbin/lucid-refresh
+# Lucid's six voices must be there and all speak, or the build stops.
+/usr/local/sbin/lucid-voices-admin install
+for v in malik john joe simone norma kristin; do
+  /usr/local/bin/lucid-say --voice "$v" --out /tmp/voice-check.wav "Hi, I'm here to help you install Lucid." || { echo "ERROR: voice $v failed"; exit 1; }
+  [ "$(stat -c %s /tmp/voice-check.wav)" -gt 40000 ] || { echo "ERROR: voice $v made no sound"; exit 1; }
+done
+rm -f /tmp/voice-check.wav
 # Name lookups must work on first boot (no internet otherwise): fail the build if the resolver is missing.
 [ -f /usr/lib/systemd/system/systemd-resolved.service ] || { echo "ERROR: systemd-resolved missing"; exit 1; }
 

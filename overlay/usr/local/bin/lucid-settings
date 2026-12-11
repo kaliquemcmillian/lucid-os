@@ -2478,6 +2478,52 @@ class Settings(Adw.Application):
         box.append(switch_row("Magnifier", "Zoom in on part of the screen", "org.cinnamon.desktop.a11y.applications", "screen-magnifier-enabled"))
         box.append(switch_row("Screen reader", "Reads the screen out loud", "org.cinnamon.desktop.a11y.applications", "screen-reader-enabled"))
         box.append(switch_row("Sticky keys", "Press shortcuts one key at a time", "org.cinnamon.desktop.a11y.keyboard", "stickykeys-enable"))
+        self.voice_group(box)
+
+    # ---- Lucid's voice (Malik, John, Joe, Simone, Norma, Kristin): runs offline, only speaks when asked
+    def voice_group(self, box):
+        box.append(group("Lucid's voice"))
+        try:
+            vs = json.load(open("/usr/share/lucid/voices/voices.json"))["voices"]
+        except Exception:
+            vs = []
+        if not vs or not os.path.exists("/usr/lib/lucid/voice-env/bin/python3"):
+            def get():
+                self.toast("Getting Lucid's voices…")
+                ui.run_bg(lambda: subprocess.run(["pkexec", "/usr/local/sbin/lucid-voices-admin", "install"], capture_output=True).returncode,
+                          lambda rc: (self.toast("Lucid's voices are ready" if rc == 0 else "Couldn't get the voices. Check your internet."),
+                                      self.show("accessibility")))
+            b = Gtk.Button(label="Get the voices", valign=Gtk.Align.CENTER)
+            b.connect("clicked", lambda _b: get())
+            box.append(row("Lucid's voices", "Six voices that speak on this computer, no internet needed", b,
+                           icon="audio-speakers-symbolic"))
+            return
+        pref = os.path.expanduser("~/.config/lucid/voice.json")
+        try:
+            cur = json.load(open(pref)).get("voice")
+        except Exception:
+            cur = None
+        ids = [v["id"] for v in vs]
+        cur = cur if cur in ids else ("malik" if "malik" in ids else ids[0])
+
+        def pick(vid):
+            os.makedirs(os.path.dirname(pref), exist_ok=True)
+            json.dump({"voice": vid}, open(pref, "w"))
+        box.append(row("Voice", "Who speaks when Lucid talks to you",
+                       combo([(v["id"], "%s — %s" % (v["name"], v["about"])) for v in vs], cur, pick), icon="audio-speakers-symbolic"))
+        play = Gtk.Button(label="Play a sample", valign=Gtk.Align.CENTER)
+
+        def sample(_b):
+            try:
+                vid = json.load(open(pref)).get("voice")
+            except Exception:
+                vid = cur
+            name = next((v["name"] for v in vs if v["id"] == vid), "Lucid")
+            play.set_sensitive(False)
+            ui.run_bg(lambda: subprocess.run(["lucid-say", "--voice", vid, "Hi, I'm %s. I'm Lucid's voice. I'll read things out loud for you." % name],
+                                             capture_output=True), lambda _r: play.set_sensitive(True))
+        play.connect("clicked", sample)
+        box.append(row("Hear it", "Your voice runs on this computer: nothing is sent anywhere", play))
 
     # ================================================================== PRIVACY & SECURITY
     def page_privacy(self, box):

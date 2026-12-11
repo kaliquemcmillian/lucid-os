@@ -1,0 +1,86 @@
+#!/usr/bin/python3
+"""Installs Lucid's voices (run as admin: by the build, by Update Lucid, or through pkexec from Settings).
+
+  lucid-voices-admin install    the voice engine (exact, fingerprint-checked versions) and the six voices
+  lucid-voices-admin status     what's installed
+Nothing runs in the background: the voices only speak when you or an app asks them to.
+"""
+import hashlib, os, shutil, subprocess, sys, tarfile, tempfile, urllib.request
+
+ENV = "/usr/lib/lucid/voice-env"
+REQ = "/usr/share/lucid/voice-requirements.txt"
+DIR = "/usr/share/lucid/voices"
+PACK_URL = "https://github.com/kaliquemcmillian/lucid-os/releases/download/voices-1/lucid-voices-1.tar.gz"
+PACK_SHA = "75cb2fd7aa8e5b68e569da886295beafc3aeb577d2c6f6af729f28e9dd03e74d"
+STAMP = os.path.join(DIR, ".pack")
+
+
+def engine_ok():
+    return subprocess.run([ENV + "/bin/python3", "-c", "import piper, onnxruntime"], capture_output=True).returncode == 0 \
+        if os.path.exists(ENV + "/bin/python3") else False
+
+
+def pack_ok():
+    try:
+        return open(STAMP).read().strip() == PACK_SHA and os.path.isfile(os.path.join(DIR, "voices.json"))
+    except OSError:
+        return False
+
+
+def install_engine():
+    if engine_ok():
+        return
+    shutil.rmtree(ENV, ignore_errors=True)
+    if subprocess.run([sys.executable, "-m", "venv", "--help"], capture_output=True).returncode != 0 or \
+            subprocess.run([sys.executable, "-c", "import ensurepip"], capture_output=True).returncode != 0:
+        subprocess.run(["apt-get", "install", "-y", "-q", "python3-venv"], check=True)
+    subprocess.run([sys.executable, "-m", "venv", ENV], check=True)
+    subprocess.run([ENV + "/bin/pip", "install", "-q", "--no-cache-dir", "--require-hashes", "--only-binary", ":all:",
+                    "-r", REQ], check=True)
+
+
+def install_pack():
+    if pack_ok():
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        f = os.path.join(tmp, "pack.tar.gz")
+        h = hashlib.sha256()
+        with urllib.request.urlopen(PACK_URL, timeout=60) as r, open(f, "wb") as o:
+            while True:
+                b = r.read(1 << 20)
+                if not b:
+                    break
+                h.update(b); o.write(b)
+        if h.hexdigest() != PACK_SHA:
+            raise SystemExit("The voice pack didn't match its fingerprint, so it wasn't installed.")
+        with tarfile.open(f) as t:
+            t.extractall(tmp, filter="data")
+        src = os.path.join(tmp, "lucid-voices")
+        new = DIR + ".new"
+        shutil.rmtree(new, ignore_errors=True)
+        shutil.copytree(src, new)
+        open(os.path.join(new, ".pack"), "w").write(PACK_SHA)
+        shutil.rmtree(DIR, ignore_errors=True)
+        os.replace(new, DIR)
+    for r, ds, fs in os.walk(DIR):
+        os.chmod(r, 0o755)
+        for x in fs:
+            os.chmod(os.path.join(r, x), 0o644)
+
+
+def main(a):
+    if a[:1] == ["status"]:
+        print("engine:", "installed" if engine_ok() else "missing")
+        print("voices:", "installed" if pack_ok() else "missing")
+        return
+    if a[:1] != ["install"]:
+        print(__doc__); sys.exit(2)
+    if os.geteuid() != 0:
+        raise SystemExit("Run this as admin (Settings asks for your password).")
+    install_engine()
+    install_pack()
+    print("Lucid's voices are ready.")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

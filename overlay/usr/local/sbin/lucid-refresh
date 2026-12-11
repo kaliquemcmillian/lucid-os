@@ -126,6 +126,9 @@ systemctl enable lucid-bluetooth.service || true
 # Lucid Bluetooth replaces Blueman: its pairing helper would fight Lucid's.
 if dpkg -s blueman >/dev/null 2>&1; then DEBIAN_FRONTEND=noninteractive apt-get purge -y -q blueman || true; fi
 /usr/local/sbin/lucid-bt-admin defaults || true
+
+# ---- Lucid's voices (Malik, John, Joe, Simone, Norma, Kristin): offline, fingerprint-checked; retried next update if offline ----
+/usr/local/sbin/lucid-voices-admin install || echo "Lucid's voices will be installed with the next update (or Settings › Accessibility)."
 systemctl enable systemd-timesyncd.service || true
 systemctl enable lucid-boot-ok.service || true
 systemctl enable systemd-resolved.service
