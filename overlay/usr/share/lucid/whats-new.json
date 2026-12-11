@@ -1,6 +1,17 @@
 {
   "updates": [
     {
+      "id": 28,
+      "date": "Dec 11, 2026",
+      "title": "Claude in Lucid",
+      "items": [
+        "Get Claude in one tap: Lucid installs the official Claude app from Anthropic and connects it to your Lucid tools. Find it in Welcome › Your Apps, or search Claude.",
+        "Lucid tools for Claude: Claude can check your devices, Bluetooth, USB, graphics, games, logs and settings, and fix things.",
+        "Claude always asks your OK on Lucid's own screen before it changes anything. Admin changes still ask for your password.",
+        "Ask Claude from Lucid Doctor and Report a problem: your report is copied, ready to paste into Claude."
+      ]
+    },
+    {
       "id": 27,
       "date": "Dec 10, 2026",
       "title": "Notification history and desktop icons",
@@ -330,6 +341,11 @@
           "Desktop icons",
           "Show Computer, Home, Trash, Drives and Network on the desktop.",
           "lucid-settings --page personalize"
+        ],
+        [
+          "Claude in Lucid",
+          "The Claude app, connected to your Lucid tools. It fixes things with your OK.",
+          "lucid-claude"
         ]
       ]
     },

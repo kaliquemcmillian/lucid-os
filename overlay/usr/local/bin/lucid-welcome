@@ -41,6 +41,7 @@ APPS = [
     ("lucid-windows", "Windows", "Run a full Windows desktop, or Windows programs in their own windows.", "Open Windows", ["lucid-windows"]),
     ("lucid-assistant", "Lucid Assistant", "Your private AI helper. Ask it anything about your computer. Super+C", "Open Assistant", ["lucid-assistant"]),
     ("lucid-doctor", "Lucid Doctor", "Finds and fixes problems in one click.", "Open Doctor", ["lucid-settings", "--page", "help"]),
+    ("lucid-claude", "Claude", "Get the Claude app, connected to your Lucid tools. It checks and fixes things with your OK.", "Get Claude", ["lucid-claude"]),
 ]
 SHORTCUTS = [
     # Lucid hotkeys — the same as Windows

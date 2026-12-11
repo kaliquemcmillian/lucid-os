@@ -649,6 +649,14 @@
    "kind": "welcome"
   },
   {
+   "name": "Claude",
+   "sub": "Get the Claude app, connected to your Lucid tools. It checks and fixes things with your OK.",
+   "kw": "",
+   "icon": "lucid-claude",
+   "cmd": "lucid-claude",
+   "kind": "welcome"
+  },
+  {
    "name": "Lucid Spaces, the menu: Create, Play, Everyday",
    "sub": "Hotkey: Super",
    "kw": "shortcut hotkey keys Super",
@@ -1086,6 +1094,14 @@
    "kw": "Getting around",
    "icon": "lucid-os",
    "cmd": "lucid-settings --page personalize",
+   "kind": "feature"
+  },
+  {
+   "name": "Claude in Lucid",
+   "sub": "The Claude app, connected to your Lucid tools. It fixes things with your OK.",
+   "kw": "Getting around",
+   "icon": "lucid-os",
+   "cmd": "lucid-claude",
    "kind": "feature"
   },
   {

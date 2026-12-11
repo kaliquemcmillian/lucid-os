@@ -1,0 +1,26 @@
+#!/bin/bash
+# Lucid: install the official Claude app from Anthropic's apt repository (run through pkexec).
+#   lucid-claude-admin install
+# The signing key is checked against Anthropic's published fingerprint before anything is trusted.
+set -euo pipefail
+[ "$(id -u)" = 0 ] || { echo "Run through pkexec." >&2; exit 1; }
+[ "${1:-}" = install ] || { echo "usage: lucid-claude-admin install" >&2; exit 2; }
+FPR=31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE
+KEY=/usr/share/keyrings/claude-desktop-archive-keyring.asc
+LIST=/etc/apt/sources.list.d/claude-desktop.list
+echo "STEP Checking Anthropic's signing key"
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+curl -fsSL --retry 2 -o "$tmp" https://downloads.claude.ai/claude-desktop/key.asc
+got=$(gpg --show-keys --with-colons "$tmp" 2>/dev/null | awk -F: '$1=="fpr"{print $10}' | sort -u)
+if [ "$got" != "$FPR" ]; then
+  echo "ERROR The downloaded key isn't Anthropic's (got: ${got:-none}). Nothing was installed." >&2
+  exit 3
+fi
+install -m 0644 "$tmp" "$KEY"
+echo "deb [arch=amd64,arm64 signed-by=$KEY] https://downloads.claude.ai/claude-desktop/apt/stable stable main" > "$LIST"
+echo "STEP Getting the Claude app"
+apt-get update -o Dir::Etc::sourcelist="$LIST" -o Dir::Etc::sourceparts="-" -o APT::Get::List-Cleanup="0" -q
+echo "STEP Installing"
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q claude-desktop
+echo "DONE"

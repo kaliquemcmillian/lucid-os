@@ -19,6 +19,7 @@ class Doctor(Adw.Application):
         self.win, tv, hb = ui.window(self, "Lucid Doctor", 700, 620)
         hb.pack_end(ui.button("Restore points", cb=lambda: subprocess.Popen(["timeshift-launcher"])))
         hb.pack_end(ui.button("Send report", cb=self.send_report))
+        hb.pack_end(ui.button("Ask Claude", cb=self.ask_claude))
         box = self.build()
         tv.set_content(box)
         self.win.present()
@@ -78,6 +79,7 @@ class Doctor(Adw.Application):
             row = Gtk.Box(spacing=10, halign=Gtk.Align.END)
             if p["id"] in self.tried:
                 c.append(ui.label("Lucid tried to fix this but it's still happening. Send a report so it can be fixed for you.", "lucid-sub"))
+                row.append(ui.button("Ask Claude", cb=lambda p=p: self.ask_claude([p])))
                 row.append(ui.button("Send report", True, lambda p=p: self.send_report([p])))
                 row.append(ui.button("Try again", cb=lambda i=p["id"]: self.fix([i])))
             else:
@@ -112,6 +114,12 @@ class Doctor(Adw.Application):
             d.add_response("copy", "Copy report"); d.add_response("ok", "OK")
             d.connect("response", lambda dd, r: r == "copy" and report.copy(body))
             d.present(self.win)
+
+    def ask_claude(self, probs=None):
+        probs = probs if probs is not None else getattr(self, "probs", [])
+        _subj, body = report.build(probs[0]["title"] if probs else "Something isn't working", problems=probs,
+                                   note="From Lucid Doctor." if probs else "From Lucid Doctor. Nothing was found, but something isn't working:")
+        subprocess.Popen(["lucid-claude", "--ask", body], start_new_session=True)
 
     def fix_all(self):
         self.fix([p["id"] for p in self.probs])

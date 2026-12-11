@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Claude for Lucid
+Comment=Get the Claude app, connected to your Lucid tools
+Exec=lucid-claude
+Icon=lucid-claude
+Categories=Utility;System;
+Keywords=claude;ai;assistant;anthropic;mcp;help;

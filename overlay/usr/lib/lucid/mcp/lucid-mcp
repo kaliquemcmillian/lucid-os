@@ -1,0 +1,562 @@
+#!/usr/bin/python3
+"""Lucid MCP server: lets Claude check and change Lucid using Lucid's own controls.
+
+How it's used: the Claude app (or Claude Code) starts this program on your own computer and talks
+to it over its input and output. It never opens a network port and never talks to the internet.
+
+Permissions ("look, and change with my OK"):
+  - Look tools only read. Claude sees what they return, in the chat you're having.
+  - Change tools always show a confirm box on Lucid's screen first. Claude can't answer that box;
+    only you can. Admin changes also ask for your password, as usual.
+"""
+import glob, html, json, os, re, shutil, subprocess, sys, time
+
+VERSION = "1.0"
+PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"]
+HOME = os.path.expanduser("~")
+CFG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
+DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local", "share")
+
+
+# ------------------------------------------------------------------ helpers
+def run(cmd, timeout=30, inp=None):
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, input=inp)
+        return p.returncode, ((p.stdout or "") + (p.stderr or "")).strip()
+    except FileNotFoundError:
+        return 127, "%s isn't installed" % cmd[0]
+    except subprocess.TimeoutExpired:
+        return 124, "timed out"
+
+
+def have(prog):
+    return shutil.which(prog) is not None
+
+
+def cut(text, n=12000):
+    return text if len(text) <= n else text[:n] + "\n… (cut, %d more characters)" % (len(text) - n)
+
+
+def section(title, body):
+    return "## %s\n%s\n" % (title, (body or "(nothing)").strip())
+
+
+def readfile(p, default=""):
+    try:
+        with open(p, errors="replace") as f:
+            return f.read()
+    except Exception:
+        return default
+
+
+def jload(p, default=None):
+    try:
+        with open(p) as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def jsave(p, d):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p + ".new", "w") as f:
+        json.dump(d, f, indent=1)
+    os.replace(p + ".new", p)
+
+
+def gget(schema, key):
+    c, out = run(["gsettings", "get", schema, key], 8)
+    return out if c == 0 else None
+
+
+def gset(schema, key, value):
+    return run(["gsettings", "set", schema, key, value], 8)[0] == 0
+
+
+class Declined(Exception):
+    pass
+
+
+def confirm(what):
+    """The OK box on Lucid's own screen. Claude can't click it."""
+    if not os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY"):
+        os.environ.setdefault("DISPLAY", ":0")
+    c, _ = run(["zenity", "--question", "--no-markup", "--title=Claude wants to change Lucid", "--icon-name=lucid-os",
+                "--width=420", "--ok-label=Allow", "--cancel-label=Don't allow", "--timeout=120",
+                "--text=Claude is asking to:\n\n%s\n\nAllow it?" % what], timeout=130)
+    if c != 0:
+        raise Declined("The person didn't allow this change (they said no, or didn't answer within 2 minutes). "
+                       "Nothing was changed.")
+
+
+# ------------------------------------------------------------------ look tools
+def t_about(_a):
+    out = []
+    osr = dict(re.findall(r'^(\w+)="?([^"\n]*)"?', readfile("/etc/os-release"), re.M))
+    wn = jload("/usr/share/lucid/whats-new.json", {}) or {}
+    ups = wn.get("updates", [])
+    out.append(section("Lucid", "%s · Lucid update %s (%s)" % (osr.get("PRETTY_NAME", "Lucid OS"),
+                                                                 ups[0]["id"] if ups else "?", ups[0].get("date", "") if ups else "")))
+    cpu = re.search(r"model name\s*:\s*(.+)", readfile("/proc/cpuinfo"))
+    mem = re.search(r"MemTotal:\s*(\d+)", readfile("/proc/meminfo"))
+    memf = re.search(r"MemAvailable:\s*(\d+)", readfile("/proc/meminfo"))
+    out.append(section("Computer", "Model: %s %s\nProcessor: %s (%d threads)\nMemory: %.1f GB (%.1f GB free)\nKernel: %s" % (
+        readfile("/sys/class/dmi/id/sys_vendor").strip(), readfile("/sys/class/dmi/id/product_name").strip(),
+        cpu.group(1) if cpu else "?", os.cpu_count() or 0,
+        int(mem.group(1)) / 1048576 if mem else 0, int(memf.group(1)) / 1048576 if memf else 0, os.uname().release)))
+    _, gpu = run(["sh", "-c", "lspci -nn | grep -iE 'vga|3d|display'"], 10)
+    vk = ""
+    if have("vulkaninfo"):
+        _, v = run(["vulkaninfo", "--summary"], 20)
+        vk = "\n".join(l.strip() for l in v.splitlines() if re.search(r"deviceName|driverName|driverInfo|apiVersion", l))
+    vram = []
+    for card in glob.glob("/sys/class/drm/card[0-9]*/device"):
+        tot = readfile(card + "/mem_info_vram_total").strip()
+        if tot.isdigit():
+            vram.append("%s: %.1f GB video memory" % (os.path.basename(os.path.dirname(card)), int(tot) / 1073741824))
+    out.append(section("Graphics", "\n".join(filter(None, [gpu, "\n".join(vram), vk]))))
+    _, df = run(["df", "-h", "--output=target,size,avail,pcent", "/", HOME], 10)
+    out.append(section("Storage", df))
+    hwj = jload("/var/lib/lucid/hardware.json")
+    if hwj:
+        out.append(section("Lucid hardware setup", json.dumps(hwj.get("plan", hwj), indent=1)[:3000]))
+    return "\n".join(out)
+
+
+def t_devices(_a):
+    out = []
+    out.append(section("USB devices (lsusb)", run(["lsusb"], 10)[1]))
+    inputs = re.findall(r'N: Name="([^"]+)"', readfile("/proc/bus/input/devices"))
+    out.append(section("Input devices the system sees (keyboards, mice, receivers)", "\n".join(inputs)))
+    out.append(section("Bluetooth adapter (bluetoothctl show)", run(["bluetoothctl", "show"], 10)[1]))
+    out.append(section("Bluetooth devices paired or known", run(["bluetoothctl", "devices"], 10)[1]))
+    out.append(section("Bluetooth service", run(["systemctl", "is-active", "bluetooth"], 5)[1]))
+    out.append(section("Radio switches (rfkill)", run(["rfkill", "list"], 5)[1]))
+    _, k = run(["journalctl", "-k", "-b", "--no-pager", "-o", "short-monotonic"], 20)
+    rel = [l for l in k.splitlines() if re.search(r"usb|hid|blue|btusb|firmware|xhci|input:", l, re.I)]
+    out.append(section("Kernel messages about USB, input, Bluetooth and firmware (this boot, newest last)", "\n".join(rel[-80:])))
+    return cut("\n".join(out), 20000)
+
+
+def t_bluetooth_scan(a):
+    secs = max(4, min(int(a.get("seconds", 12)), 30))
+    c, out = run(["bluetoothctl", "--timeout", str(secs), "scan", "on"], secs + 10)
+    _, devs = run(["bluetoothctl", "devices"], 10)
+    return section("Scan (%d seconds)" % secs, out) + "\n" + section("Devices Bluetooth can see now", devs) + \
+        "\nTip: put the mouse or keyboard in pairing mode first (usually hold its pair or Bluetooth button until a light blinks)."
+
+
+def t_logs(a):
+    src = a.get("source", "system")
+    q = (a.get("search") or "").strip()
+    n = max(20, min(int(a.get("lines", 150)), 400))
+    if src == "kernel":
+        _, t = run(["journalctl", "-k", "-b", "--no-pager"], 20)
+    elif src == "user":
+        _, t = run(["journalctl", "--user", "-b", "--no-pager"], 20)
+    elif src == "game":
+        logs = sorted(glob.glob(os.path.join(HOME, "steam-*.log")), key=os.path.getmtime, reverse=True)
+        if not logs:
+            return ("No game error logs yet. To make one: in Steam, right-click the game › Properties › Launch Options, "
+                    "type PROTON_LOG=1 %command%, then start the game once. Lucid's lucid_set_launch_options tool can set this.")
+        t = "File: %s\n%s" % (logs[0], readfile(logs[0]))
+    elif src == "steam":
+        p = os.path.join(HOME, ".steam", "steam", "logs", "console_log.txt")
+        if not os.path.exists(p):
+            p = os.path.join(DATA, "Steam", "logs", "console_log.txt")
+        t = readfile(p, "Steam's log wasn't found.")
+    else:
+        _, t = run(["journalctl", "-b", "--no-pager", "-p", "warning"], 20)
+    lines = t.splitlines()
+    if q:
+        lines = [l for l in lines if q.lower() in l.lower()]
+    return cut("\n".join(lines[-n:]) or "Nothing matched.", 24000)
+
+
+def steam_roots():
+    roots = []
+    for base in (os.path.join(HOME, ".steam", "steam"), os.path.join(DATA, "Steam"),
+                 os.path.join(HOME, ".var", "app", "com.valvesoftware.Steam", "data", "Steam")):
+        lf = os.path.join(base, "steamapps", "libraryfolders.vdf")
+        if os.path.exists(lf):
+            roots.append(os.path.realpath(base))
+            roots += [os.path.realpath(p) for p in re.findall(r'"path"\s+"([^"]+)"', readfile(lf))]
+    return list(dict.fromkeys(roots))
+
+
+def t_games(a):
+    q = (a.get("search") or "").lower()
+    rows = []
+    for r in steam_roots():
+        for m in glob.glob(os.path.join(r, "steamapps", "appmanifest_*.acf")):
+            t = readfile(m)
+            name = (re.search(r'"name"\s+"([^"]+)"', t) or [None, "?"])[1]
+            appid = (re.search(r'"appid"\s+"(\d+)"', t) or [None, "?"])[1]
+            size = int((re.search(r'"SizeOnDisk"\s+"(\d+)"', t) or [None, "0"])[1])
+            if q and q not in name.lower():
+                continue
+            rows.append("%s · app %s · %.1f GB · %s" % (name, appid, size / 1e9, r))
+    if not rows:
+        return "No Steam games found%s." % (" matching '%s'" % q if q else "")
+    tools = sorted(os.path.basename(p) for r in steam_roots() for p in glob.glob(os.path.join(r, "compatibilitytools.d", "*")))
+    return section("Installed Steam games", "\n".join(sorted(set(rows)))) + "\n" + \
+        section("Extra Proton versions installed", "\n".join(tools) or "none (Steam's own Proton versions still work)")
+
+
+def t_doctor(_a):
+    c, out = run(["/usr/local/sbin/lucid-doctor", "check"], 120)
+    return out if out else "Lucid Doctor didn't answer (%d)." % c
+
+
+def t_search(a):
+    q = [w for w in re.sub(r"[’']", "", (a.get("query") or "").lower()).split() if w]
+    items = (jload("/usr/share/lucid/search.json", {}) or {}).get("items", [])
+    hits = [i for i in items if all(w in re.sub(r"[’']", "", (i["name"] + " " + i.get("kw", "") + " " + i.get("sub", "")).lower()) for w in q)]
+    return "\n".join("%s — %s (opens with: %s)" % (i["name"], i.get("sub", ""), i.get("cmd", "")) for i in hits[:25]) or "Nothing in Lucid matches."
+
+
+def t_notifications(a):
+    q = [w for w in (a.get("search") or "").lower().split() if w]
+    n = max(1, min(int(a.get("limit", 20)), 100))
+    items = jload(os.path.join(DATA, "lucid", "notifications.json"), []) or []
+    out = []
+    for it in items:
+        hay = ("%s %s %s" % (it.get("app"), it.get("title"), it.get("body"))).lower()
+        if all(w in hay for w in q):
+            out.append("%s · %s · %s — %s" % (time.strftime("%b %d %I:%M %p", time.localtime(it.get("t", 0))),
+                                             it.get("app") or "?", re.sub("<[^>]+>", "", it.get("title", "")),
+                                             re.sub("<[^>]+>", "", it.get("body", ""))))
+            if len(out) >= n:
+                break
+    return "\n".join(out) or "No saved notifications match (the history may be off in Settings › System › Notifications)."
+
+
+def settings_now():
+    look = jload(os.path.join(CFG, "lucid", "look.json"), {}) or {}
+    nh = jload(os.path.join(CFG, "lucid", "notifications.json"), {}) or {}
+    b = lambda s, k: (gget(s, k) or "").strip() == "true"  # noqa: E731
+    return {
+        "look": look.get("style"),
+        "animations": b("org.cinnamon.desktop.interface", "enable-animations"),
+        "see_through_menu": not look.get("menu_solid", False),
+        "display_style": look.get("display_style", "cinema"),
+        "desktop_icons": b("org.nemo.desktop", "show-desktop-icons"),
+        "desktop_computer": b("org.nemo.desktop", "computer-icon-visible"),
+        "desktop_home": b("org.nemo.desktop", "home-icon-visible"),
+        "desktop_trash": b("org.nemo.desktop", "trash-icon-visible"),
+        "desktop_drives": b("org.nemo.desktop", "volumes-visible"),
+        "desktop_network": b("org.nemo.desktop", "network-icon-visible"),
+        "do_not_disturb": not b("org.cinnamon.desktop.notifications", "display-notifications"),
+        "notification_seconds": int((gget("org.cinnamon.desktop.notifications", "notification-duration") or "4").split()[-1]),
+        "notification_history": nh.get("history", True),
+    }
+
+
+def t_settings(_a):
+    s = settings_now()
+    looks = [x["id"] for x in (jload("/usr/share/lucid/looks/styles.json", {}) or {}).get("styles", [])]
+    return json.dumps(s, indent=1) + "\n\nLooks you can choose: " + ", ".join(looks) + \
+        "\nDisplay styles: cinema, console, gallery\nPop-up times (seconds): 4, 8, 15, 30, 60"
+
+
+def t_whats_new(_a):
+    ups = (jload("/usr/share/lucid/whats-new.json", {}) or {}).get("updates", [])[:3]
+    return "\n\n".join("Update %s · %s · %s\n- %s" % (u["id"], u["title"], u.get("date", ""), "\n- ".join(u.get("items", []))) for u in ups)
+
+
+def t_open(a):
+    what = (a.get("page") or "").strip()
+    if not re.match(r"^[a-z]+$", what):
+        return "Give a Settings page name, for example bluetooth, display, notifications, personalize."
+    subprocess.Popen(["lucid-settings", "--page", what], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    return "Opened Settings › %s on the screen." % what
+
+
+# ------------------------------------------------------------------ change tools (always confirmed on screen)
+BOOL = {"animations", "see_through_menu", "desktop_icons", "desktop_computer", "desktop_home", "desktop_trash",
+        "desktop_drives", "desktop_network", "do_not_disturb", "notification_history"}
+NEMO = {"desktop_icons": "show-desktop-icons", "desktop_computer": "computer-icon-visible", "desktop_home": "home-icon-visible",
+        "desktop_trash": "trash-icon-visible", "desktop_drives": "volumes-visible", "desktop_network": "network-icon-visible"}
+NAMES = {"animations": "Animations", "see_through_menu": "See-through menu", "display_style": "Display screens style",
+         "desktop_icons": "Show icons on the desktop", "desktop_computer": "Computer icon on the desktop",
+         "desktop_home": "Home folder icon on the desktop", "desktop_trash": "Trash icon on the desktop",
+         "desktop_drives": "Drive icons on the desktop", "desktop_network": "Network icon on the desktop",
+         "do_not_disturb": "Do not disturb", "notification_seconds": "How long pop-ups stay",
+         "notification_history": "Keep a notification history", "look": "Lucid look"}
+
+
+def t_set_setting(a):
+    key, val = a.get("key"), a.get("value")
+    if key not in NAMES:
+        return "Unknown setting. Use one of: " + ", ".join(NAMES)
+    if key in BOOL:
+        if isinstance(val, str):
+            val = val.lower() in ("true", "on", "yes", "1")
+        val = bool(val)
+        shown = "on" if val else "off"
+    elif key == "display_style":
+        if val not in ("cinema", "console", "gallery"):
+            return "display_style must be cinema, console or gallery."
+        shown = val
+    elif key == "notification_seconds":
+        val = int(val)
+        if val not in (4, 8, 15, 30, 60):
+            return "notification_seconds must be 4, 8, 15, 30 or 60."
+        shown = "%d seconds" % val
+    else:  # look
+        looks = {x["id"]: x["name"] for x in (jload("/usr/share/lucid/looks/styles.json", {}) or {}).get("styles", [])}
+        if val not in looks:
+            return "Unknown look. Choose from: " + ", ".join(looks)
+        shown = looks[val]
+    confirm("Change \"%s\" to %s." % (NAMES[key], shown))
+    lp = os.path.join(CFG, "lucid", "look.json")
+    if key == "animations":
+        for s, ks in (("org.cinnamon.desktop.interface", ["enable-animations"]), ("org.gnome.desktop.interface", ["enable-animations"]),
+                      ("org.cinnamon", ["desktop-effects", "desktop-effects-on-menus", "desktop-effects-on-dialogs", "desktop-effects-workspace"])):
+            for k in ks:
+                gset(s, k, "true" if val else "false")
+    elif key == "see_through_menu":
+        d = jload(lp, {}) or {}; d["menu_solid"] = not val; jsave(lp, d)
+    elif key == "display_style":
+        d = jload(lp, {}) or {}; d["display_style"] = val; jsave(lp, d)
+    elif key in NEMO:
+        gset("org.nemo.desktop", NEMO[key], "true" if val else "false")
+    elif key == "do_not_disturb":
+        gset("org.cinnamon.desktop.notifications", "display-notifications", "false" if val else "true")
+    elif key == "notification_seconds":
+        gset("org.cinnamon.desktop.notifications", "notification-duration", str(val))
+    elif key == "notification_history":
+        jsave(os.path.join(CFG, "lucid", "notifications.json"), {"history": val})
+    elif key == "look":
+        c, out = run(["lucid-look", "apply", val], 120)
+        if c != 0:
+            return "The look didn't apply: " + out[-500:]
+    return "Done: %s is now %s." % (NAMES[key], shown)
+
+
+MAC = re.compile(r"^([0-9A-F]{2}:){5}[0-9A-F]{2}$", re.I)
+
+
+def t_bluetooth(a):
+    act, mac = a.get("action"), (a.get("address") or "").upper()
+    acts = {"power_on": "Turn Bluetooth on", "power_off": "Turn Bluetooth off", "pair": "Pair and trust the Bluetooth device %s",
+            "connect": "Connect the Bluetooth device %s", "disconnect": "Disconnect the Bluetooth device %s",
+            "remove": "Forget the Bluetooth device %s (you'd pair it again later)"}
+    if act not in acts:
+        return "action must be one of: " + ", ".join(acts)
+    if "%s" in acts[act] and not MAC.match(mac):
+        return "Give the device's address, like AA:BB:CC:DD:EE:FF (see lucid_bluetooth_scan)."
+    name = mac
+    if mac:
+        _, info = run(["bluetoothctl", "info", mac], 8)
+        m = re.search(r"Name: (.+)", info)
+        name = "%s (%s)" % (m.group(1), mac) if m else mac
+    confirm(acts[act] % name if "%s" in acts[act] else acts[act])
+    if act == "power_on":
+        return run(["bluetoothctl", "power", "on"], 10)[1]
+    if act == "power_off":
+        return run(["bluetoothctl", "power", "off"], 10)[1]
+    if act == "pair":
+        out = []
+        for step in (["pair", mac], ["trust", mac], ["connect", mac]):
+            c, o = run(["bluetoothctl", "--timeout", "30"] + step, 45)
+            out.append("$ bluetoothctl %s\n%s" % (" ".join(step), o))
+        return "\n".join(out) + "\n\nIf it asked for a number: type it on the Bluetooth keyboard and press Enter (Lucid shows the number on screen)."
+    return run(["bluetoothctl", act, mac], 30)[1]
+
+
+FIXES = {
+    "unblock_wireless": ("Turn on Wi-Fi and Bluetooth radios that are switched off (rfkill unblock)", ["pkexec", "rfkill", "unblock", "all"]),
+    "restart_bluetooth": ("Restart the Bluetooth service (needs your password)", ["pkexec", "systemctl", "restart", "bluetooth"]),
+    "reload_bluetooth_driver": ("Reload the Bluetooth driver (needs your password)",
+                                ["pkexec", "sh", "-c", "modprobe -r btusb && sleep 1 && modprobe btusb && systemctl restart bluetooth"]),
+    "restart_audio": ("Restart the sound system", ["systemctl", "--user", "restart", "pipewire", "pipewire-pulse", "wireplumber"]),
+}
+
+
+def t_fix(a):
+    name = a.get("fix")
+    if name == "doctor":
+        ids = [i for i in (a.get("ids") or []) if re.match(r"^[a-z]+$", str(i))]
+        if not ids:
+            return "Give the Lucid Doctor problem ids to fix (from lucid_doctor), or 'all'."
+        confirm("Let Lucid Doctor fix: %s (needs your password; Lucid makes a restore point first)" % ", ".join(ids))
+        return run(["pkexec", "/usr/local/sbin/lucid-doctor", "fix"] + ids, 600)[1][-4000:]
+    if name not in FIXES:
+        return "Known fixes: doctor, " + ", ".join(FIXES)
+    what, cmd = FIXES[name]
+    confirm(what)
+    c, out = run(cmd, 120)
+    return ("Done. " if c == 0 else "It didn't work (%d). " % c) + out[-3000:]
+
+
+def localconfigs():
+    out = []
+    for r in steam_roots():
+        out += glob.glob(os.path.join(r, "userdata", "*", "config", "localconfig.vdf"))
+    return list(dict.fromkeys(out))
+
+
+def t_launch_options(a):
+    appid, opts = str(a.get("appid", "")), a.get("options", "")
+    if not appid.isdigit():
+        return "Give the game's Steam app number (see lucid_games)."
+    if len(opts) > 300 or "\n" in opts or '"' in opts:
+        return "Launch options must be one short line without quote marks."
+    if run(["pgrep", "-x", "steam"], 5)[0] == 0:
+        return "Steam is open. Steam overwrites this setting while it runs, so ask the person to close Steam first (Steam › Exit), then try again."
+    files = [f for f in localconfigs() if '"%s"' % appid in readfile(f)]
+    if not files:
+        return "That game wasn't found in Steam's settings. Start it once from Steam, close Steam, then try again."
+    confirm("Set Steam launch options for game %s to:\n%s" % (appid, opts or "(empty)"))
+    done = 0
+    for f in files:
+        t = readfile(f)
+        shutil.copy2(f, f + ".lucid-backup")
+        # find the app's block under "apps" and set or add LaunchOptions
+        m = re.search(r'(\n(\t+)"%s"\n\t+\{)' % appid, t)
+        if not m:
+            continue
+        start = m.end()
+        depth, i = 1, start
+        while i < len(t) and depth:
+            depth += {"{": 1, "}": -1}.get(t[i], 0)
+            i += 1
+        block = t[start:i - 1]
+        ind = m.group(2) + "\t"
+        if re.search(r'\n\t+"LaunchOptions"\t+"[^"]*"', block):
+            block = re.sub(r'(\n\t+"LaunchOptions"\t+)"[^"]*"', lambda mm: mm.group(1) + '"%s"' % opts, block, count=1)
+        else:
+            block = '\n%s"LaunchOptions"\t\t"%s"' % (ind, opts) + block
+        t = t[:start] + block + t[i - 1:]
+        with open(f, "w") as fh:
+            fh.write(t)
+        done += 1
+    return "Set for %d Steam account(s). A backup of each settings file was saved next to it (.lucid-backup). Open Steam and start the game." % done \
+        if done else "Couldn't find the game's settings block; nothing was changed."
+
+
+# ------------------------------------------------------------------ tool list
+def tool(name, desc, props, fn, change=False, required=None):
+    return {"name": name, "description": desc + (" Shows the person a confirm box on Lucid's screen first." if change else ""),
+            "inputSchema": {"type": "object", "properties": props, "required": required or []},
+            "annotations": {"readOnlyHint": not change, "destructiveHint": False, "openWorldHint": False}, "_fn": fn}
+
+
+S = {"type": "string"}
+TOOLS = [
+    tool("lucid_about", "Lucid version and this computer's hardware: model, processor, memory, graphics chip and video memory, Vulkan driver, storage.", {}, t_about),
+    tool("lucid_devices", "Everything about connected devices: USB devices, keyboards/mice/receivers the system sees, Bluetooth adapter and devices, radio switches, and kernel messages about USB, input, Bluetooth and firmware.", {}, t_devices),
+    tool("lucid_bluetooth_scan", "Look for nearby Bluetooth devices for a few seconds. Ask the person to put the device in pairing mode first.",
+         {"seconds": {"type": "integer", "minimum": 4, "maximum": 30}}, t_bluetooth_scan),
+    tool("lucid_logs", "Read logs. source: system (warnings and errors this boot), kernel, user, steam (Steam's console log), game (the newest Proton game log, made by PROTON_LOG=1). Optional search text.",
+         {"source": {"type": "string", "enum": ["system", "kernel", "user", "steam", "game"]}, "search": S,
+          "lines": {"type": "integer", "minimum": 20, "maximum": 400}}, t_logs),
+    tool("lucid_games", "List installed Steam games (name, app number, size, library) and extra Proton versions. Optional search.", {"search": S}, t_games),
+    tool("lucid_doctor", "Run Lucid Doctor's check: common problems Lucid can fix (space, updates, services, network, graphics, clock, sound...).", {}, t_doctor),
+    tool("lucid_search", "Search everything in Lucid: settings, pages, looks, features, hotkeys. Returns what each is and how it opens.", {"query": S}, t_search, required=["query"]),
+    tool("lucid_notifications", "Search the person's saved notification history (kept only on this computer).",
+         {"search": S, "limit": {"type": "integer", "minimum": 1, "maximum": 100}}, t_notifications),
+    tool("lucid_settings", "Current values of the Lucid settings Claude can change, plus the allowed choices.", {}, t_settings),
+    tool("lucid_whats_new", "The three latest Lucid updates and what they added.", {}, t_whats_new),
+    tool("lucid_open_settings", "Open a Settings page on the person's screen (e.g. bluetooth, display, notifications, personalize, vpn, network).",
+         {"page": S}, t_open, required=["page"]),
+    tool("lucid_set_setting", "Change one Lucid setting. key: look, animations, see_through_menu, display_style, desktop_icons, desktop_computer, desktop_home, desktop_trash, desktop_drives, desktop_network, do_not_disturb, notification_seconds, notification_history.",
+         {"key": {"type": "string", "enum": list(NAMES)}, "value": {}}, t_set_setting, change=True, required=["key", "value"]),
+    tool("lucid_bluetooth", "Bluetooth actions: power_on, power_off, pair (pair, trust and connect), connect, disconnect, remove. pair/connect/disconnect/remove need the device address.",
+         {"action": {"type": "string", "enum": ["power_on", "power_off", "pair", "connect", "disconnect", "remove"]}, "address": S},
+         t_bluetooth, change=True, required=["action"]),
+    tool("lucid_fix", "Run a known fix: doctor (with ids from lucid_doctor), unblock_wireless, restart_bluetooth, reload_bluetooth_driver, restart_audio. Admin fixes also ask for the password.",
+         {"fix": {"type": "string", "enum": ["doctor"] + list(FIXES)}, "ids": {"type": "array", "items": S}}, t_fix, change=True, required=["fix"]),
+    tool("lucid_set_launch_options", "Set a Steam game's launch options (e.g. 'PROTON_LOG=1 %command%' to make an error log). Steam must be closed; a backup is kept.",
+         {"appid": S, "options": S}, t_launch_options, change=True, required=["appid", "options"]),
+]
+BY = {t["name"]: t for t in TOOLS}
+
+INSTRUCTIONS = ("You're connected to Lucid OS, the person's own Linux (Cinnamon desktop, built on Ubuntu). Use the lucid_* tools to look "
+                "before guessing. Look tools are free to use. Change tools show the person a confirm box on Lucid's screen, so tell them "
+                "in one line what you're about to change before you call one. Explain things in plain everyday words.")
+
+
+# ------------------------------------------------------------------ MCP over stdio (JSON-RPC 2.0, one message per line)
+def reply(mid, result=None, error=None):
+    msg = {"jsonrpc": "2.0", "id": mid}
+    if error:
+        msg["error"] = error
+    else:
+        msg["result"] = result
+    sys.stdout.write(json.dumps(msg) + "\n")
+    sys.stdout.flush()
+
+
+def handle(m):
+    method, mid, p = m.get("method"), m.get("id"), m.get("params") or {}
+    if mid is None:
+        return  # notifications (initialized, cancelled...) need no answer
+    if method == "initialize":
+        want = p.get("protocolVersion")
+        reply(mid, {"protocolVersion": want if want in PROTOCOLS else PROTOCOLS[0],
+                    "capabilities": {"tools": {"listChanged": False}},
+                    "serverInfo": {"name": "lucid", "title": "Lucid OS", "version": VERSION},
+                    "instructions": INSTRUCTIONS})
+    elif method == "ping":
+        reply(mid, {})
+    elif method == "tools/list":
+        reply(mid, {"tools": [{k: v for k, v in t.items() if k != "_fn"} for t in TOOLS]})
+    elif method == "tools/call":
+        t = BY.get(p.get("name"))
+        if not t:
+            reply(mid, error={"code": -32602, "message": "Unknown tool: %s" % p.get("name")})
+            return
+        try:
+            text, bad = t["_fn"](p.get("arguments") or {}), False
+        except Declined as e:
+            text, bad = str(e), True
+        except Exception as e:
+            text, bad = "Lucid hit an error running %s: %s" % (t["name"], e), True
+        reply(mid, {"content": [{"type": "text", "text": str(text)}], "isError": bad})
+    elif method in ("resources/list", "prompts/list"):
+        reply(mid, {"resources": []} if method == "resources/list" else {"prompts": []})
+    else:
+        reply(mid, error={"code": -32601, "message": "Method not found: %s" % method})
+
+
+def main():
+    if "--register" in sys.argv:
+        return register()
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            m = json.loads(line)
+        except ValueError:
+            reply(None, error={"code": -32700, "message": "Parse error"})
+            continue
+        for one in (m if isinstance(m, list) else [m]):
+            try:
+                handle(one)
+            except Exception as e:
+                if one.get("id") is not None:
+                    reply(one["id"], error={"code": -32603, "message": str(e)})
+    return 0
+
+
+def register():
+    """Connect the Lucid tools to the Claude app and Claude Code for this person (safe to run again)."""
+    me = os.path.realpath(__file__)
+    p = os.path.join(CFG, "Claude", "claude_desktop_config.json")
+    d = jload(p, {}) or {}
+    d.setdefault("mcpServers", {})["lucid"] = {"command": me, "args": []}
+    jsave(p, d)
+    msg = ["Claude app: connected (%s)" % p]
+    if have("claude"):
+        run(["claude", "mcp", "remove", "--scope", "user", "lucid"], 20)
+        c, o = run(["claude", "mcp", "add", "--scope", "user", "lucid", "--", me], 30)
+        msg.append("Claude Code: " + ("connected" if c == 0 else "not connected: " + o[-200:]))
+    print("\n".join(msg))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

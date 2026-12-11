@@ -29,7 +29,7 @@ ACTIONS = {
     "fix:services": ("Restart stopped services", ["/usr/local/sbin/lucid-doctor", "fix", "services"], True),
     "fix:gpu": ("Install graphics driver", ["/usr/local/sbin/lucid-doctor", "fix", "gpu"], True),
     "fix:restore": ("Turn on restore points", ["/usr/local/sbin/lucid-doctor", "fix", "restore"], True),
-    "fix:all": ("Fix everything Lucid Doctor found", ["/usr/local/sbin/lucid-doctor", "fix", "all"], True),
+    "fix:all": ("Fix everything Lucid Doctor (it also has Ask Claude) found", ["/usr/local/sbin/lucid-doctor", "fix", "all"], True),
     "open:doctor": ("Open Lucid Doctor", ["lucid-settings", "--page", "help"], None),
     "open:egpu": ("Open Graphics settings", ["lucid-settings", "--page", "graphics"], None),
     "open:display": ("Open Display Modes", ["lucid-display-modes"], None),

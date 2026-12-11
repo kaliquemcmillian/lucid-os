@@ -1,0 +1,123 @@
+#!/usr/bin/python3
+"""Claude in Lucid.
+
+  lucid-claude                  get the Claude app (one tap), connect the Lucid tools, open it
+  lucid-claude --ask "TEXT"     open Claude with TEXT ready to paste (from Lucid Doctor / Report a problem)
+
+The Claude app comes straight from Anthropic's own package source (Lucid checks Anthropic's
+signing key first). Lucid only adds the connection to its own Lucid tools (the Lucid MCP server).
+"""
+import os, shutil, subprocess, sys
+
+sys.path.insert(0, "/usr/lib/lucid")
+import lucidui as ui  # noqa: E402
+from lucidui import Adw, GLib, Gtk  # noqa: E402
+
+MCP = "/usr/lib/lucid/mcp/lucid-mcp"
+ASK = sys.argv[sys.argv.index("--ask") + 1] if "--ask" in sys.argv and sys.argv.index("--ask") + 1 < len(sys.argv) else None
+
+
+def installed():
+    return shutil.which("claude-desktop") is not None
+
+
+def open_claude():
+    subprocess.Popen(["claude-desktop"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def prompt_for(text):
+    return ("My Lucid computer needs help. Please use the Lucid tools (start with lucid_doctor, lucid_devices and lucid_logs) "
+            "to check what's wrong, explain it in plain words, and fix what you can with my OK.\n\n" + text.strip())
+
+
+class App(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="os.lucid.Claude")
+
+    def do_activate(self):
+        ui.setup_style()
+        self.win = Adw.ApplicationWindow(application=self, title="Claude")
+        self.win.set_default_size(460, 360)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(box, "set_margin_" + m)(22)
+        box.append(Gtk.Image(icon_name="lucid-claude", pixel_size=64, halign=Gtk.Align.START))
+        self.title = ui.label("Claude in Lucid", "lucid-big")
+        self.sub = ui.label("", "lucid-sub")
+        box.append(self.title)
+        box.append(self.sub)
+        self.spin = Gtk.Spinner(halign=Gtk.Align.START, visible=False)
+        self.spin.set_size_request(28, 28)
+        box.append(self.spin)
+        self.rowb = Gtk.Box(spacing=8, halign=Gtk.Align.END, valign=Gtk.Align.END, vexpand=True)
+        box.append(self.rowb)
+        self.win.set_content(box)
+        self.win.present()
+        if installed():
+            self.connect_tools()
+            self.ask() if ASK else self.ready()
+        else:
+            self.offer()
+
+    def buttons(self, *pairs):
+        while self.rowb.get_first_child():
+            self.rowb.remove(self.rowb.get_first_child())
+        for i, (text, cb) in enumerate(pairs):
+            self.rowb.append(ui.button(text, i == len(pairs) - 1, cb))
+
+    def offer(self):
+        self.title.set_label("Get Claude")
+        self.sub.set_label("Lucid installs the official Claude app from Anthropic and connects it to your Lucid tools, so Claude "
+                           "can check your devices, games and settings and fix things with your OK.\n\n"
+                           "You sign in with your Claude account. Chat works on every plan; Claude Code and Cowork need a paid plan. "
+                           "The Linux app is a beta from Anthropic.")
+        self.buttons(("Not now", self.win.close), ("Get Claude", self.install))
+
+    def install(self):
+        self.title.set_label("Getting Claude…")
+        self.sub.set_label("Checking Anthropic's signing key, then downloading the app. This takes a minute or two.")
+        self.spin.set_visible(True)
+        self.spin.start()
+        self.buttons()
+
+        def work():
+            p = subprocess.run(["pkexec", "/usr/local/sbin/lucid-claude-admin", "install"], capture_output=True, text=True, timeout=1800)
+            return p.returncode, (p.stdout + p.stderr)
+
+        def done(r):
+            self.spin.stop()
+            self.spin.set_visible(False)
+            if isinstance(r, Exception) or r[0] != 0:
+                out = "" if isinstance(r, Exception) else r[1]
+                cancelled = not isinstance(r, Exception) and r[0] in (126, 127)
+                self.title.set_label("Cancelled" if cancelled else "Claude didn't install")
+                self.sub.set_label("Nothing was changed." if cancelled else
+                                   ("Check that you're online, then try again.\n\n" + out.strip().splitlines()[-1] if out.strip() else ""))
+                self.buttons(("Close", self.win.close), ("Try again", self.install))
+                return
+            self.connect_tools()
+            self.ask() if ASK else self.ready()
+        ui.run_bg(work, done)
+
+    def connect_tools(self):
+        subprocess.run([MCP, "--register"], capture_output=True, timeout=60)
+
+    def ready(self):
+        self.title.set_label("Claude is ready")
+        self.sub.set_label("Your Lucid tools are connected. Open Claude, sign in, and ask anything about this computer, like "
+                           "\"why won't my Bluetooth mouse connect?\". Claude asks your OK on this screen before it changes anything.\n\n"
+                           "If Claude was already open, quit it and open it again so it sees the Lucid tools.")
+        self.buttons(("Close", self.win.close), ("Open Claude", lambda: (open_claude(), self.win.close())))
+
+    def ask(self):
+        text = prompt_for(ASK)
+        Gdk = ui.Gdk
+        Gdk.Display.get_default().get_clipboard().set(text)
+        self.title.set_label("Ask Claude")
+        self.sub.set_label("Your report is copied. Claude opens next: click the message box and paste it (Ctrl+V), then send. "
+                           "Claude uses your Lucid tools to check things, and asks your OK on this screen before changing anything.")
+        self.buttons(("Close", self.win.close), ("Open Claude", lambda: (open_claude(), GLib.timeout_add_seconds(20, self.win.close))))
+
+
+if __name__ == "__main__":
+    App().run([sys.argv[0]])

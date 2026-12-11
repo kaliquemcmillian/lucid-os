@@ -26,7 +26,7 @@ class App(Adw.Application):
             getattr(box, "set_margin_" + m)(16)
         box.append(ui.label("Report a problem with %s" % NAME, "lucid-big"))
         box.append(ui.label("Tell us what happened. Your email app opens with the report filled in, "
-                            "ready to send to Lucid support.", "lucid-sub"))
+                            "ready to send to Lucid support. Or ask Claude to check it with your Lucid tools.", "lucid-sub"))
         tv = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, vexpand=True, top_margin=8, left_margin=8, right_margin=8)
         fr = Gtk.Frame(); fr.set_child(tv); box.append(fr)
         row = Gtk.Box(spacing=8, halign=Gtk.Align.END)
@@ -37,7 +37,15 @@ class App(Adw.Application):
             s, body = report.build(NAME, note=("What happened: " + what) if what else "")
             report.send(s, body)
             win.close()
+        def ask():
+            b = tv.get_buffer()
+            what = b.get_text(b.get_start_iter(), b.get_end_iter(), False).strip()
+            _s, body = report.build(NAME, note=("What happened: " + what) if what else "Problem with " + NAME)
+            import subprocess
+            subprocess.Popen(["lucid-claude", "--ask", body], start_new_session=True)
+            win.close()
         row.append(ui.button("Cancel", cb=win.close))
+        row.append(ui.button("Ask Claude", cb=ask))
         row.append(ui.button("Open email", True, send))
         box.append(row)
         win.set_content(box)

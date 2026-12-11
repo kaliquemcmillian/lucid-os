@@ -9,3 +9,6 @@
   which `tools/make-search-index.py` builds (build.sh runs it). New Settings pages/rows, Welcome pages, looks and features
   are picked up on their own; if you add something somewhere else, add it to that script.
 - **Add on, don't take away.** Keep approved looks and features; offer new options alongside them.
+- **Claude can reach it.** The Lucid MCP server (`overlay/usr/lib/lucid/mcp/lucid-mcp`) gives Claude look tools and
+  change tools. Every change tool must call `confirm()` (the on-screen OK box). When you add a Lucid setting people
+  would ask Claude to change, add it to `lucid_set_setting` too.
