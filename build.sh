@@ -61,6 +61,8 @@ printf 'version=%s\nbuild=%s\ncommit=%s\n' "$VERSION" "$BUILD" "$(git -C "$HERE"
 cp "$HERE/config/packages.txt" "$CH/tmp/packages.txt"
 cp "$HERE/scripts/chroot-branding.sh" "$CH/tmp/"
 chroot "$CH" env LUCID_VERSION="$VERSION" bash /tmp/chroot-branding.sh
+# Every handoff (menu entries, helpers, services, page links, search results) must land somewhere real.
+python3 "$HERE/tools/check-handoffs.py" "$CH" || { echo "Broken handoffs: fix them before shipping"; exit 1; }
 rm -f "$CH/var/lib/lucid-packages.done" "$CH/etc/resolv.conf"
 ln -sf ../run/systemd/resolve/stub-resolv.conf "$CH/etc/resolv.conf"
 umounts

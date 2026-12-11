@@ -1,6 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Lucid OS live setup
+Comment=Only on the install USB: sets up the try-it-out desktop
 Exec=/usr/local/bin/lucid-live-desktop
 NoDisplay=true
 OnlyShowIn=X-Cinnamon;

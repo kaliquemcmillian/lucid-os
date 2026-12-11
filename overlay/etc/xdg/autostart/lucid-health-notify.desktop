@@ -1,6 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Lucid health notices
+Comment=Lets you know if your drive, battery or temperature needs attention
 Exec=/usr/local/bin/lucid-health-notify
 NoDisplay=true
 OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-Delay=60

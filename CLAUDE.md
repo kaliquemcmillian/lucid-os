@@ -12,3 +12,9 @@
 - **Claude can reach it.** The Lucid MCP server (`overlay/usr/lib/lucid/mcp/lucid-mcp`) gives Claude look tools and
   change tools. Every change tool must call `confirm()` (the on-screen OK box). When you add a Lucid setting people
   would ask Claude to change, add it to `lucid_set_setting` too.
+- **Nothing hidden.** Everything Lucid does on its own must be visible and switchable: sign-in helpers need a plain
+  `Comment=` (Settings › System › Background lists them), Lucid services go in `SERVICES` in `lucid-speed-admin`,
+  and every speed or security behavior gets its own switch. Simple, plain words — Lucid should feel like a dream.
+- **Handoffs must land.** `tools/check-handoffs.py` runs in every build and stops it if any menu entry, helper,
+  service, permission, page link or search result points at something that doesn't exist. Keep it passing.
+- **One-tap apps** live in `overlay/usr/share/lucid/apps.json` (read by Welcome, Transfer, search, `lucid-get` and Claude).

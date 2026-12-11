@@ -1,7 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Lucid Home Tunnel helper
+Comment=Home Tunnel: keeps your devices connected to home (only runs when Home Tunnel is set up)
 Exec=/usr/local/bin/lucid-tunnel --watch
 NoDisplay=true
-X-GNOME-Autostart-Delay=15
+X-GNOME-Autostart-Delay=30
 OnlyShowIn=X-Cinnamon;

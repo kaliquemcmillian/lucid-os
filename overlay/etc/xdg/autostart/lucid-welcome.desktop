@@ -1,6 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Lucid Welcome
+Comment=Opens Welcome at sign-in when it's turned on, and after an update
 Exec=/usr/local/bin/lucid-welcome --autostart
 NoDisplay=true
 X-GNOME-Autostart-enabled=true

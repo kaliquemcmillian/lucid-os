@@ -3,7 +3,9 @@
 import json, os, shlex, subprocess, sys
 
 sys.path.insert(0, "/usr/lib/lucid")
-import lucidui as ui  # noqa: E402
+import lucidui as ui
+import onetap
+from gi.repository import Gio  # noqa: E402
 from lookpage import LookPage  # noqa: E402
 from lucidui import Adw, Gdk, GLib, Gtk  # noqa: E402
 
@@ -36,12 +38,12 @@ FIRST_STEPS = [
      "Open Display Modes", ["lucid-display-modes"]),
 ]
 APPS = [
+    ("lucid-claude", "Claude", "Get the Claude app, connected to your Lucid tools. It checks and fixes things with your OK.", "Get Claude", ["lucid-claude"]),
     ("steam", "Steam", "Your games library, ready to sign in.", "Open Steam", ["steam"]),
     ("lucid-resolve", "DaVinci Resolve", "One click to set it up for your graphics card.", "Set up Resolve", ["lucid-resolve-setup"]),
     ("lucid-windows", "Windows", "Run a full Windows desktop, or Windows programs in their own windows.", "Open Windows", ["lucid-windows"]),
     ("lucid-assistant", "Lucid Assistant", "Your private AI helper. Ask it anything about your computer. Super+C", "Open Assistant", ["lucid-assistant"]),
     ("lucid-doctor", "Lucid Doctor", "Finds and fixes problems in one click.", "Open Doctor", ["lucid-settings", "--page", "help"]),
-    ("lucid-claude", "Claude", "Get the Claude app, connected to your Lucid tools. It checks and fixes things with your OK.", "Get Claude", ["lucid-claude"]),
 ]
 SHORTCUTS = [
     # Lucid hotkeys — the same as Windows
@@ -109,12 +111,43 @@ def launch(cmd):
 
 class Welcome(Adw.Application):
     def __init__(self, page=None):
-        super().__init__(application_id="os.lucid.Welcome")
+        super().__init__(application_id="os.lucid.Welcome", flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
         self.settings = ui.load_settings(APP, DEFAULTS)
         self.start_page = page
         self.seen_before = self.settings.get("seen_update", 0)
+        self.win = None
+        self.ready_only = False
+
+    def do_command_line(self, cl):
+        args = cl.get_arguments()[1:]
+        page = args[args.index("--page") + 1] if "--page" in args and args.index("--page") + 1 < len(args) else None
+        if "--background" in args:
+            # Settings › System › Speed › "Keep Settings and Welcome ready": build now, show instantly later
+            if self.win is None and ui.speed_get("keep_ready"):
+                self.ready_only = True
+                self.hold()
+                self.build()
+            return 0
+        if self.win is None:
+            self.start_page = page or self.start_page
+            self.build()
+        elif page in self.navs:
+            self.navs[page].set_active(True)
+        self.show_window()
+        return 0
+
+    def show_window(self):
+        self.win.present()
+        # What's New counts as seen once Welcome has shown it.
+        self.settings["seen_update"] = newest_update()
+        ui.save_settings(APP, self.settings)
 
     def do_activate(self):
+        if self.win is None:
+            self.build()
+        self.show_window()
+
+    def build(self):
         ui.setup_style()
         self.win, tv, hb = ui.window(self, "Welcome to Lucid OS", 900, 640)
         body = Gtk.Box()
@@ -127,7 +160,7 @@ class Welcome(Adw.Application):
             getattr(side, "set_margin_" + m)(16)
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, hexpand=True)
         pages = [("welcome", "Welcome", self.page_welcome()), ("whatsnew", "What's New", self.page_whatsnew()), ("transfer", "Lucid Transfer", self.page_transfer()), ("look", "Your Look", self.scroller(LookPage(lambda: self.win, ("look", "sounds")))), ("sizes", "Sizes", self.scroller(LookPage(lambda: self.win, ("sizes",)))), ("signin", "PIN & face", self.page_signin()), ("steps", "First Steps", self.page_cards(FIRST_STEPS, "First steps")),
-                 ("apps", "Your Apps", self.page_cards(APPS, "Ready to go")), ("help", "Help", self.page_help())]
+                 ("apps", "Your Apps", self.page_apps()), ("help", "Help", self.page_help())]
         self.navs = {}
         for key, title, page in pages:
             self.stack.add_named(page, key)
@@ -144,18 +177,41 @@ class Welcome(Adw.Application):
         side.append(chk)
         body.append(side)
         body.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
-        body.append(self.stack)
+        main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+        main.append(self.stack)
+        foot = Gtk.Box(spacing=10)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(foot, "set_margin_" + m)(14)
+        self.order = [k for k, _t, _p in pages]
+        self.back_btn = ui.button("Back", cb=lambda: self.step(-1))
+        self.where = ui.label("", "lucid-sub", wrap=False, xalign=0.5)
+        self.where.set_hexpand(True)
+        self.next_btn = ui.button("Next", True, lambda: self.step(1))
+        foot.append(self.back_btn)
+        foot.append(self.where)
+        foot.append(self.next_btn)
+        main.append(foot)
+        body.append(main)
         self.navs[self.start_page if self.start_page in self.navs else "welcome"].set_active(True)
-        self.win.present()
-        # What's New counts as seen once Welcome has shown it.
-        self.settings["seen_update"] = newest_update()
-        ui.save_settings(APP, self.settings)
+        if ui.speed_get("keep_ready"):
+            self.win.set_hide_on_close(True)  # closing hides it, so it opens instantly next time
 
     def go(self, key):
         for k, b in self.navs.items():
             if k != key and b.get_active():
                 b.set_active(False)
         self.stack.set_visible_child_name(key)
+        i = self.order.index(key)
+        self.back_btn.set_sensitive(i > 0)
+        self.where.set_label("%d of %d" % (i + 1, len(self.order)))
+        self.next_btn.set_label("Done" if i == len(self.order) - 1 else "Next")
+
+    def step(self, d):
+        i = self.order.index(self.stack.get_visible_child_name()) + d
+        if i >= len(self.order):
+            self.win.close()
+            return
+        self.navs[self.order[max(0, i)]].set_active(True)
 
     def page_transfer(self):
         """Moving in: bring your stuff over from Windows. Same page as Settings › Accounts › Lucid Transfer."""
@@ -315,6 +371,38 @@ class Welcome(Adw.Application):
             box.append(ui.card(row))
         return self.scroller(box)
 
+    def page_apps(self):
+        sc = self.page_cards(APPS, "Ready to go")
+        box = sc.get_child().get_child() if isinstance(sc.get_child(), Gtk.Viewport) else sc.get_child()
+        cat = onetap.catalog()
+        rows = {}
+        for g in cat.get("groups", []):
+            box.append(ui.label(g["title"], "lucid-title"))
+            box.append(ui.label(g.get("sub", ""), "lucid-sub"))
+            for a in [x for x in cat["apps"] if x.get("group") == g["id"]]:
+                row = Gtk.Box(spacing=16)
+                img = Gtk.Image.new_from_icon_name(a.get("icon", "system-software-install"))
+                img.set_pixel_size(48)
+                row.append(img)
+                col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
+                col.append(ui.label(a["name"], "lucid-big"))
+                col.append(ui.label(a["desc"], "lucid-sub"))
+                row.append(col)
+                b = ui.button("Get", True, lambda a=a: launch(["lucid-get", "--open", a["id"]]))
+                b.set_valign(Gtk.Align.CENTER)
+                row.append(b)
+                rows[a["id"]] = b
+                box.append(ui.card(row))
+
+        def mark(st):
+            if isinstance(st, dict):
+                for k, ok in st.items():
+                    if ok and k in rows:
+                        rows[k].set_label("Open")
+            return False
+        ui.run_bg(onetap.statuses, mark)
+        return sc
+
     def page_help(self):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         box.append(ui.label("Help", "lucid-title"))
@@ -352,4 +440,4 @@ if __name__ == "__main__":
             page = "whatsnew"          # just updated: show what changed, even if Welcome is off at startup
         elif not st.get("show_at_startup", True):
             sys.exit(0)
-    Welcome(page).run([sys.argv[0]])
+    Welcome(page).run(sys.argv)

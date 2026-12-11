@@ -17,9 +17,97 @@
    "kind": "place"
   },
   {
+   "name": "PhotoCraft",
+   "sub": "One tap to get it · Photo editing with layers, masks and real PSD files. An ArtCraft app, like Photoshop.",
+   "kw": "photoshop gimp image editor photo psd layers app install get",
+   "icon": "applications-graphics",
+   "cmd": "lucid-get --open photocraft",
+   "kind": "app"
+  },
+  {
+   "name": "VectorCraft",
+   "sub": "One tap to get it · Vector drawing for logos and illustrations. An ArtCraft app, like Illustrator.",
+   "kw": "illustrator inkscape vector svg logo drawing app install get",
+   "icon": "applications-graphics",
+   "cmd": "lucid-get --open vectorcraft",
+   "kind": "app"
+  },
+  {
+   "name": "FilmCraft",
+   "sub": "One tap to get it · Video editing. An ArtCraft app, like Premiere Pro.",
+   "kw": "premiere kdenlive video editor editing film app install get",
+   "icon": "applications-multimedia",
+   "cmd": "lucid-get --open filmcraft",
+   "kind": "app"
+  },
+  {
+   "name": "LightCraft",
+   "sub": "One tap to get it · Photo library and raw photo developing. An ArtCraft app, like Lightroom.",
+   "kw": "lightroom darktable raw photos library app install get",
+   "icon": "applications-graphics",
+   "cmd": "lucid-get --open lightcraft",
+   "kind": "app"
+  },
+  {
+   "name": "PdfCraft",
+   "sub": "One tap to get it · Read, combine, split and secure PDFs. An ArtCraft app, like Acrobat. (Until you get it, PDFs open in your web browser.)",
+   "kw": "pdf acrobat reader viewer evince documents app install get",
+   "icon": "x-office-document",
+   "cmd": "lucid-get --open pdfcraft",
+   "kind": "app"
+  },
+  {
+   "name": "Shotcut",
+   "sub": "One tap to get it · Simple, quick video editing.",
+   "kw": "video editor app install get",
+   "icon": "applications-multimedia",
+   "cmd": "lucid-get --open shotcut",
+   "kind": "app"
+  },
+  {
+   "name": "OBS Studio",
+   "sub": "One tap to get it · Live streaming and screen recording.",
+   "kw": "obs stream streaming record twitch youtube app install get",
+   "icon": "applications-multimedia",
+   "cmd": "lucid-get --open obs",
+   "kind": "app"
+  },
+  {
+   "name": "Audacity",
+   "sub": "One tap to get it · Record and edit audio.",
+   "kw": "audio recording editor sound podcast app install get",
+   "icon": "audio-x-generic",
+   "cmd": "lucid-get --open audacity",
+   "kind": "app"
+  },
+  {
+   "name": "Krita",
+   "sub": "One tap to get it · Digital painting and drawing.",
+   "kw": "paint drawing art painting tablet app install get",
+   "icon": "applications-graphics",
+   "cmd": "lucid-get --open krita",
+   "kind": "app"
+  },
+  {
+   "name": "Blender",
+   "sub": "One tap to get it · 3D modeling, animation and effects.",
+   "kw": "3d modeling animation render app install get",
+   "icon": "applications-graphics",
+   "cmd": "lucid-get --open blender",
+   "kind": "app"
+  },
+  {
+   "name": "HandBrake",
+   "sub": "One tap to get it · Convert videos to other formats and sizes.",
+   "kw": "convert video encoder transcode app install get",
+   "icon": "applications-multimedia",
+   "cmd": "lucid-get --open handbrake",
+   "kind": "app"
+  },
+  {
    "name": "System",
    "sub": "Settings › System",
-   "kw": "display screen sound volume notifications power battery storage graphics gpu about",
+   "kw": "display screen sound volume notifications power battery storage graphics gpu about speed fast faster performance background services helpers",
    "icon": "computer-symbolic",
    "cmd": "lucid-settings --page system",
    "kind": "settings"
@@ -188,6 +276,38 @@
    "name": "USB4 & Thunderbolt",
    "sub": "Settings › Bluetooth & devices",
    "kw": "Docks, fast drives, displays and eGPUs",
+   "icon": "bluetooth-active-symbolic",
+   "cmd": "lucid-settings --page bluetooth",
+   "kind": "setting"
+  },
+  {
+   "name": "Strong, steady connection",
+   "sub": "Settings › Bluetooth & devices",
+   "kw": "Keeps the Bluetooth chip from powering down, turns off Wi-Fi power saving (they share an antenna), reconnects faster, and keeps speakers on music-quality sound instead of flipping to phone-call mode.",
+   "icon": "bluetooth-active-symbolic",
+   "cmd": "lucid-settings --page bluetooth",
+   "kind": "setting"
+  },
+  {
+   "name": "Strict security",
+   "sub": "Settings › Bluetooth & devices",
+   "kw": "Only modern, fully encrypted pairing. Blocks very old devices (from before about 2014) that can only use older, weaker pairing.",
+   "icon": "bluetooth-active-symbolic",
+   "cmd": "lucid-settings --page bluetooth",
+   "kind": "setting"
+  },
+  {
+   "name": "Always on",
+   "sub": "Settings › Bluetooth & devices",
+   "kw": "Hidden from other devices except while you're adding one. Nothing pairs unless you start it and say yes. A device can't quietly pretend to be one you already paired. This computer uses a changing private address, so it can't be tracked.",
+   "icon": "bluetooth-active-symbolic",
+   "cmd": "lucid-settings --page bluetooth",
+   "kind": "setting"
+  },
+  {
+   "name": "No devices yet",
+   "sub": "Settings › Bluetooth & devices",
+   "kw": "Tap Add a device, then put your speaker, headphones, mouse or keyboard in pairing mode.",
    "icon": "bluetooth-active-symbolic",
    "cmd": "lucid-settings --page bluetooth",
    "kind": "setting"
@@ -609,6 +729,14 @@
    "kind": "welcome"
   },
   {
+   "name": "Claude",
+   "sub": "Get the Claude app, connected to your Lucid tools. It checks and fixes things with your OK.",
+   "kw": "",
+   "icon": "lucid-claude",
+   "cmd": "lucid-claude",
+   "kind": "welcome"
+  },
+  {
    "name": "Steam",
    "sub": "Your games library, ready to sign in.",
    "kw": "",
@@ -646,14 +774,6 @@
    "kw": "",
    "icon": "lucid-doctor",
    "cmd": "lucid-settings --page help",
-   "kind": "welcome"
-  },
-  {
-   "name": "Claude",
-   "sub": "Get the Claude app, connected to your Lucid tools. It checks and fixes things with your OK.",
-   "kw": "",
-   "icon": "lucid-claude",
-   "cmd": "lucid-claude",
    "kind": "welcome"
   },
   {
@@ -1102,6 +1222,38 @@
    "kw": "Getting around",
    "icon": "lucid-os",
    "cmd": "lucid-claude",
+   "kind": "feature"
+  },
+  {
+   "name": "Speed",
+   "sub": "Each speed boost has its own switch.",
+   "kw": "Getting around",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page speed",
+   "kind": "feature"
+  },
+  {
+   "name": "Background",
+   "sub": "Everything Lucid runs on its own, with a switch for each.",
+   "kw": "Getting around",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page background",
+   "kind": "feature"
+  },
+  {
+   "name": "Lucid Bluetooth",
+   "sub": "Keep connected, use as my speaker, strong and secure.",
+   "kw": "Getting around",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page bluetooth",
+   "kind": "feature"
+  },
+  {
+   "name": "One-tap apps",
+   "sub": "Creative apps, one tap away.",
+   "kw": "Getting around",
+   "icon": "lucid-os",
+   "cmd": "lucid-welcome --page apps",
    "kind": "feature"
   },
   {

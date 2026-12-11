@@ -1,0 +1,6 @@
+#!/bin/sh
+# Keeps Settings and Welcome ready in the background so they open instantly.
+# Turn it off in Settings › System › Speed › "Keep Settings and Welcome ready".
+/usr/local/bin/lucid-settings --background &
+/usr/local/bin/lucid-welcome --background &
+wait

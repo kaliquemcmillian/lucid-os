@@ -109,10 +109,16 @@ class Away:
 
 
 def watch():
+    if T.load().get("role") not in ("host", "away"):
+        return  # Home Tunnel isn't set up: nothing to do (Settings starts this again when you set it up)
     lock = single()  # noqa: F841
     job = None
     while True:
         role = T.load().get("role")
+        if role not in ("host", "away"):
+            if job and hasattr(job, "stop"):
+                job.stop()
+            return
         if role == "host" and not isinstance(job, Home):
             if job and hasattr(job, "stop"):
                 job.stop()

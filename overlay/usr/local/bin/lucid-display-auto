@@ -21,10 +21,27 @@ def save(s):
     json.dump(s, open(CFG, "w"), indent=2)
 
 
+def apply_layout(s):
+    """Rotation, position, mirroring and main screen you picked in Settings › Display."""
+    q = subprocess.run(["xrandr", "--query"], capture_output=True, text=True).stdout
+    here = set(re.findall(r"^(\S+) connected", q, re.M))
+    for name, lay in (s.get("layout") or {}).items():
+        if name not in here:
+            continue
+        if lay.get("rotate") in ("normal", "left", "right", "inverted"):
+            subprocess.run(["xrandr", "--output", name, "--rotate", lay["rotate"]])
+        pos = lay.get("pos")
+        if pos and len(pos) == 2 and pos[0] in ("right-of", "left-of", "above", "below", "same-as") and pos[1] in here:
+            subprocess.run(["xrandr", "--output", name, "--auto", "--" + pos[0], pos[1]])
+        if lay.get("primary"):
+            subprocess.run(["xrandr", "--output", name, "--primary"])
+
+
 def main():
     if "--now" not in sys.argv:
         time.sleep(4)  # let Cinnamon apply its own saved layout first
     s = load()
+    apply_layout(s)
     if not s.get("auto_refresh", True):
         return
     q = subprocess.run(["xrandr", "--query"], capture_output=True, text=True).stdout

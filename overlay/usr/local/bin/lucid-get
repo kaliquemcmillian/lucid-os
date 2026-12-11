@@ -1,0 +1,108 @@
+#!/usr/bin/python3
+"""Lucid one-tap install.
+
+  lucid-get ID          install the app (shows a small window with progress), then offer to open it
+  lucid-get --open ID   open it, or install it first
+  lucid-get --list      print the one-tap apps and whether each is installed
+"""
+import json, sys
+
+sys.path.insert(0, "/usr/lib/lucid")
+import onetap  # noqa: E402
+
+args = [a for a in sys.argv[1:] if not a.startswith("--")]
+if "--list" in sys.argv:
+    st = onetap.statuses()
+    for a in onetap.catalog()["apps"]:
+        print("%-12s %-12s %s" % (a["id"], "installed" if st[a["id"]] else "-", a["name"]))
+    sys.exit(0)
+if not args or not onetap.app(args[0]):
+    print(__doc__, file=sys.stderr)
+    sys.exit(2)
+APP = onetap.app(args[0])
+OPEN_AFTER = "--open" in sys.argv
+if OPEN_AFTER and onetap.installed(APP):
+    onetap.open_app(APP)
+    sys.exit(0)
+
+import lucidui as ui  # noqa: E402
+from lucidui import Adw, GLib, Gtk  # noqa: E402
+
+
+class App(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="os.lucid.Get." + APP["id"])
+
+    def do_activate(self):
+        ui.setup_style()
+        self.win = Adw.ApplicationWindow(application=self, title="Get " + APP["name"])
+        self.win.set_default_size(440, 260)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(box, "set_margin_" + m)(22)
+        head = Gtk.Box(spacing=14)
+        head.append(Gtk.Image(icon_name=APP.get("icon", "system-software-install"), pixel_size=48))
+        col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        self.title = ui.label("Getting %s…" % APP["name"], "lucid-big")
+        col.append(self.title)
+        col.append(ui.label(APP.get("desc", ""), "lucid-sub"))
+        head.append(col)
+        box.append(head)
+        self.step = ui.label("Starting", "lucid-sub")
+        box.append(self.step)
+        self.bar = Gtk.ProgressBar(show_text=False)
+        box.append(self.bar)
+        self.pulse = GLib.timeout_add(120, lambda: (self.bar.pulse(), True)[1])
+        self.rowb = Gtk.Box(spacing=8, halign=Gtk.Align.END, valign=Gtk.Align.END, vexpand=True)
+        box.append(self.rowb)
+        self.win.set_content(box)
+        self.win.present()
+        self.start()
+
+    def progress(self, kind, v):
+        def ui_update():
+            if kind == "step":
+                self.step.set_label(v)
+                if self.pulse is None:
+                    self.pulse = GLib.timeout_add(120, lambda: (self.bar.pulse(), True)[1])
+            elif kind == "download":
+                if self.pulse:
+                    GLib.source_remove(self.pulse)
+                    self.pulse = None
+                self.bar.set_fraction(max(0.0, min(1.0, v)))
+            return False
+        GLib.idle_add(ui_update)
+
+    def buttons(self, *pairs):
+        while self.rowb.get_first_child():
+            self.rowb.remove(self.rowb.get_first_child())
+        for i, (t, cb) in enumerate(pairs):
+            self.rowb.append(ui.button(t, i == len(pairs) - 1, cb))
+
+    def start(self):
+        self.buttons()
+        ui.run_bg(lambda: onetap.install(APP["id"], self.progress), self.done)
+
+    def done(self, r):
+        if self.pulse:
+            GLib.source_remove(self.pulse)
+            self.pulse = None
+        if isinstance(r, Exception):
+            cancelled = str(r) == "cancelled"
+            self.title.set_label("Cancelled" if cancelled else "%s didn't install" % APP["name"])
+            self.step.set_label("Nothing was changed." if cancelled else str(r))
+            self.bar.set_fraction(0)
+            self.buttons(("Close", self.win.close), ("Try again", self.start))
+            return
+        self.bar.set_fraction(1)
+        self.title.set_label("%s is ready" % APP["name"])
+        self.step.set_label("It's in Lucid Spaces now, under Create.")
+        if OPEN_AFTER:
+            onetap.open_app(APP)
+            GLib.timeout_add_seconds(2, lambda: (self.win.close(), False)[1])
+            return
+        self.buttons(("Close", self.win.close), ("Open", lambda: (onetap.open_app(APP), self.win.close())))
+
+
+if __name__ == "__main__":
+    App().run([sys.argv[0]])

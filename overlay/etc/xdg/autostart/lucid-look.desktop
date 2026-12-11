@@ -1,6 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Lucid Look
+Comment=Puts your Lucid style, panel and menu in place
 Exec=/usr/local/bin/lucid-look ensure
 NoDisplay=true
 OnlyShowIn=X-Cinnamon;

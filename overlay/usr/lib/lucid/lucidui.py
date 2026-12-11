@@ -284,3 +284,39 @@ def look_set(key, value):
     with open(p + ".new", "w") as f:
         json.dump(d, f, indent=1)
     os.replace(p + ".new", p)
+
+
+# ---- Speed choices kept per person (Settings › System › Speed)
+def ram_gb():
+    try:
+        with open("/proc/meminfo") as f:
+            return int(f.readline().split()[1]) / 1048576
+    except Exception:
+        return 8
+
+
+def speed_get(key, default=None):
+    try:
+        with open(os.path.join(GLib.get_user_config_dir(), "lucid", "speed.json")) as f:
+            v = json.load(f).get(key)
+            if v is not None:
+                return v
+    except Exception:
+        pass
+    if key == "keep_ready":
+        return ram_gb() >= 12  # keep Settings and Welcome ready on computers with plenty of memory
+    return default
+
+
+def speed_set(key, value):
+    p = os.path.join(GLib.get_user_config_dir(), "lucid", "speed.json")
+    try:
+        with open(p) as f:
+            d = json.load(f)
+    except Exception:
+        d = {}
+    d[key] = value
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p + ".new", "w") as f:
+        json.dump(d, f, indent=1)
+    os.replace(p + ".new", p)

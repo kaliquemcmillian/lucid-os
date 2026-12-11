@@ -1,0 +1,11 @@
+[Unit]
+Description=Lucid OS speed choices (Settings › System › Speed)
+After=local-fs.target sys-kernel-debug.mount
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lucid-speed-admin boot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

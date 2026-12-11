@@ -78,7 +78,7 @@ function spaceOf(app) {
     let id = (app.get_id() || "").toLowerCase();
     if (id.startsWith("lucid-")) return "lucid";
     let cats = (info && info.get_categories ? info.get_categories() || "" : "").split(";");
-    if (id.includes("resolve") || id.includes("kdenlive") || id.includes("obs")) return "create";
+    if (/resolve|kdenlive|obs|craft|krita|blender|shotcut|audacity|handbrake|gimp|inkscape|darktable/.test(id)) return "create";
     if (PLAYERS.some(p => id.includes(p))) return "play";
     if (cats.some(c => c === "Viewer" || c === "Office" || c === "Scanning" || c === "DiscBurning" || c === "Settings" || c === "System")) return "everyday";
     if (cats.some(c => PLAY.includes(c))) return "play";

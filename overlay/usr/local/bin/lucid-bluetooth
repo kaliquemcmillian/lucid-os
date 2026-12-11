@@ -1,0 +1,219 @@
+#!/usr/bin/python3
+"""Lucid Bluetooth helper (starts when you sign in; Settings › System › Background can turn it off).
+
+  - Pairing: shows the code to type on a keyboard, asks you to confirm numbers, or asks for a PIN
+    for older devices (tries 0000 first). Nothing pairs without you.
+  - Keep connected: devices you mark "Keep connected" are reconnected within seconds when they drop
+    (out of range, the speaker went to sleep, after the computer wakes up), with gentle retries.
+  - Speakers: a device you mark "Use as my speaker" becomes the sound output whenever it connects.
+
+Settings for each device live in ~/.config/lucid/bluetooth.json:
+  {"keep": ["AA:BB:..."], "speaker": "AA:BB:..."}
+"""
+import json, os, re, socket, subprocess, sys, time
+
+import gi
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio, GLib  # noqa: E402
+
+CFG = os.path.join(GLib.get_user_config_dir(), "lucid", "bluetooth.json")
+AGENT_PATH = "/os/lucid/bluetooth/agent"
+AGENT_XML = """
+<node><interface name="org.bluez.Agent1">
+  <method name="Release"/>
+  <method name="RequestPinCode"><arg type="o" direction="in"/><arg type="s" direction="out"/></method>
+  <method name="DisplayPinCode"><arg type="o" direction="in"/><arg type="s" direction="in"/></method>
+  <method name="RequestPasskey"><arg type="o" direction="in"/><arg type="u" direction="out"/></method>
+  <method name="DisplayPasskey"><arg type="o" direction="in"/><arg type="u" direction="in"/><arg type="q" direction="in"/></method>
+  <method name="RequestConfirmation"><arg type="o" direction="in"/><arg type="u" direction="in"/></method>
+  <method name="RequestAuthorization"><arg type="o" direction="in"/></method>
+  <method name="AuthorizeService"><arg type="o" direction="in"/><arg type="s" direction="in"/></method>
+  <method name="Cancel"/>
+</interface></node>"""
+
+
+def cfg():
+    try:
+        return json.load(open(CFG))
+    except Exception:
+        return {"keep": [], "speaker": None}
+
+
+def mac_of(path):
+    m = re.search(r"dev_([0-9A-F_]{17})", path)
+    return m.group(1).replace("_", ":") if m else ""
+
+
+class Helper:
+    def __init__(self):
+        self.bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)
+        self.retry = {}       # mac -> (next try time, wait seconds)
+        self.notified = {}
+
+    # ---------------------------------------------------------------- talking to BlueZ
+    def objects(self):
+        try:
+            r = self.bus.call_sync("org.bluez", "/", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects",
+                                   None, None, Gio.DBusCallFlags.NONE, 10000, None)
+            return r.unpack()[0]
+        except GLib.Error:
+            return {}
+
+    def name(self, path):
+        o = self.objects().get(path, {}).get("org.bluez.Device1", {})
+        return o.get("Alias") or o.get("Name") or mac_of(path)
+
+    def device_call(self, path, method, timeout=30000):
+        try:
+            self.bus.call_sync("org.bluez", path, "org.bluez.Device1", method, None, None, Gio.DBusCallFlags.NONE, timeout, None)
+            return True
+        except GLib.Error as e:
+            return str(e)
+
+    def powered(self):
+        for path, ifs in self.objects().items():
+            a = ifs.get("org.bluez.Adapter1")
+            if a and a.get("Powered"):
+                return True
+        return False
+
+    # ---------------------------------------------------------------- pairing agent (asks you, never guesses)
+    def ask(self, title, text, entry=None):
+        args = ["zenity", "--no-markup", "--title=" + title, "--icon-name=bluetooth-active", "--width=380", "--timeout=60"]
+        args += (["--entry", "--text=" + text, "--entry-text=" + entry] if entry is not None else
+                 ["--question", "--ok-label=Pair", "--cancel-label=Cancel", "--text=" + text])
+        p = subprocess.run(args, capture_output=True, text=True)
+        return p.returncode == 0, p.stdout.strip()
+
+    def note(self, title, text):
+        subprocess.Popen(["notify-send", "-a", "Lucid Bluetooth", "-i", "bluetooth-active", "-u", "critical", title, text])
+
+    def on_agent_call(self, conn, sender, path, iface, method, params, inv):
+        p = params.unpack()
+        dev = self.name(p[0]) if p else ""
+        reject = lambda: inv.return_dbus_error("org.bluez.Error.Rejected", "Rejected")  # noqa: E731
+        if method == "RequestPinCode":
+            ok, pin = self.ask("Pair " + dev, "%s is asking for a PIN. Older devices often use 0000 or 1234 (check its manual)." % dev, "0000")
+            return inv.return_value(GLib.Variant("(s)", (pin,))) if ok and pin else reject()
+        if method == "RequestPasskey":
+            ok, pin = self.ask("Pair " + dev, "Type the number shown on %s." % dev, "")
+            return inv.return_value(GLib.Variant("(u)", (int(pin),))) if ok and pin.isdigit() else reject()
+        if method in ("DisplayPasskey", "DisplayPinCode"):
+            code = ("%06d" % p[1]) if method == "DisplayPasskey" else p[1]
+            if self.notified.get(p[0]) != code:
+                self.notified[p[0]] = code
+                self.note("Pair " + dev, "On %s, type %s and press Enter." % (dev, code))
+            return inv.return_value(None)
+        if method == "RequestConfirmation":
+            ok, _ = self.ask("Pair " + dev, "Does %s show %06d?" % (dev, p[1]))
+            return inv.return_value(None) if ok else reject()
+        if method == "RequestAuthorization":
+            ok, _ = self.ask("Bluetooth", "Allow %s to connect to this computer?" % dev)
+            return inv.return_value(None) if ok else reject()
+        if method == "AuthorizeService":
+            # services of devices you already paired and trust are fine
+            o = self.objects().get(p[0], {}).get("org.bluez.Device1", {})
+            return inv.return_value(None) if o.get("Paired") else reject()
+        return inv.return_value(None)  # Release, Cancel
+
+    def register_agent(self):
+        node = Gio.DBusNodeInfo.new_for_xml(AGENT_XML)
+        self.bus.register_object(AGENT_PATH, node.interfaces[0], self.on_agent_call, None, None)
+        for m, args in (("RegisterAgent", GLib.Variant("(os)", (AGENT_PATH, "KeyboardDisplay"))),
+                        ("RequestDefaultAgent", GLib.Variant("(o)", (AGENT_PATH,)))):
+            try:
+                self.bus.call_sync("org.bluez", "/org/bluez", "org.bluez.AgentManager1", m, args, None, Gio.DBusCallFlags.NONE, 5000, None)
+            except GLib.Error as e:
+                print("lucid-bluetooth:", m, e, file=sys.stderr)
+
+    # ---------------------------------------------------------------- keep connected + speaker
+    def set_speaker(self, mac):
+        want = "bluez_output." + mac.replace(":", "_")
+        for _ in range(10):
+            out = subprocess.run(["pactl", "list", "short", "sinks"], capture_output=True, text=True).stdout
+            sink = next((l.split("\t")[1] for l in out.splitlines() if "\t" in l and l.split("\t")[1].startswith(want)), None)
+            if sink:
+                subprocess.run(["pactl", "set-default-sink", sink], capture_output=True)
+                return
+            time.sleep(1)
+
+    def on_props(self, conn, sender, path, iface, signal, params):
+        changed_iface, changed, _ = params.unpack()
+        if changed_iface == "org.bluez.Device1" and "Connected" in changed:
+            mac = mac_of(path)
+            c = cfg()
+            if changed["Connected"]:
+                self.retry.pop(mac, None)
+                if c.get("speaker") == mac:
+                    GLib.timeout_add_seconds(2, lambda: (self.set_speaker(mac), False)[1])
+            elif mac in c.get("keep", []):
+                self.retry[mac] = (time.time() + 2, 2)  # try again in 2 seconds, then back off
+        if changed_iface == "org.bluez.Adapter1" and changed.get("Powered"):
+            self.connect_all(soon=True)
+
+    def connect_all(self, soon=False):
+        now = time.time()
+        for mac in cfg().get("keep", []):
+            if mac not in self.retry:
+                self.retry[mac] = (now + (1 if soon else 0), 2)
+
+    def tick(self):
+        if not self.retry or not self.powered():
+            return True
+        objs = self.objects()
+        now = time.time()
+        for mac, (when, wait) in list(self.retry.items()):
+            if mac not in cfg().get("keep", []):
+                self.retry.pop(mac, None)
+                continue
+            path = next((p for p in objs if p.endswith("dev_" + mac.replace(":", "_"))), None)
+            dev = objs.get(path, {}).get("org.bluez.Device1", {}) if path else {}
+            if dev.get("Connected"):
+                self.retry.pop(mac, None)
+                continue
+            if not path or not dev.get("Paired"):
+                continue
+            if now >= when:
+                ok = self.device_call(path, "Connect", 20000)
+                if ok is True:
+                    self.retry.pop(mac, None)
+                else:
+                    wait = min(wait * 2, 60)  # 2, 4, 8 … up to a minute, then every minute
+                    self.retry[mac] = (time.time() + wait, wait)
+        return True
+
+    def periodic(self):
+        # devices marked "Keep connected" that aren't connected get another try every 30 seconds
+        objs = self.objects()
+        for mac in cfg().get("keep", []):
+            path = next((p for p in objs if p.endswith("dev_" + mac.replace(":", "_"))), None)
+            if path and not objs[path].get("org.bluez.Device1", {}).get("Connected") and mac not in self.retry:
+                self.retry[mac] = (time.time(), 30)
+        return True
+
+    def on_resume(self, conn, sender, path, iface, signal, params):
+        if not params.unpack()[0]:      # PrepareForSleep(false) = just woke up
+            GLib.timeout_add_seconds(3, lambda: (self.connect_all(soon=True), False)[1])
+
+    def run(self):
+        s = socket.socket(socket.AF_UNIX)
+        try:
+            s.bind("\0lucid-bluetooth-%d" % os.getuid())
+        except OSError:
+            return 0
+        self.register_agent()
+        self.bus.signal_subscribe("org.bluez", "org.freedesktop.DBus.Properties", "PropertiesChanged", None, None,
+                                  Gio.DBusSignalFlags.NONE, self.on_props)
+        self.bus.signal_subscribe("org.freedesktop.login1", "org.freedesktop.login1.Manager", "PrepareForSleep",
+                                  "/org/freedesktop/login1", None, Gio.DBusSignalFlags.NONE, self.on_resume)
+        # BlueZ restarted: register again
+        self.bus.signal_subscribe("org.freedesktop.DBus", "org.freedesktop.DBus", "NameOwnerChanged", "/org/freedesktop/DBus", "org.bluez",
+                                  Gio.DBusSignalFlags.NONE, lambda *a: a[5].unpack()[2] and GLib.timeout_add_seconds(1, lambda: (self.register_agent(), self.connect_all(soon=True), False)[2]))
+        self.connect_all()
+        GLib.timeout_add_seconds(1, self.tick)
+        GLib.timeout_add_seconds(30, self.periodic)
+        GLib.MainLoop().run()
+
+
+if __name__ == "__main__":
+    sys.exit(Helper().run())

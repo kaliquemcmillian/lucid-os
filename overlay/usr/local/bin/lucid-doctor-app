@@ -69,7 +69,7 @@ class Doctor(Adw.Application):
             self.title.set_text("Everything looks good")
             self.sub.set_text("No problems found. Lucid checks again whenever you open this.")
             self.fixall.set_visible(False)
-            self.list.append(ui.card(ui.label("✓  Drivers, sound, network, storage, apps and restore points all checked.", "lucid-ok lucid-big")))
+            self.list.append(ui.card(ui.label("✓  Drivers, sound, network, storage, apps, restore points and speed all checked.", "lucid-ok lucid-big")))
             return
         self.title.set_text("%d thing%s to fix" % (len(probs), "" if len(probs) == 1 else "s"))
         self.sub.set_text("A restore point is made first, so every fix can be undone.")
@@ -77,7 +77,9 @@ class Doctor(Adw.Application):
         for p in probs:
             c = ui.card(ui.label(p["title"], "lucid-big lucid-warn"), ui.label(p["detail"], "lucid-sub"))
             row = Gtk.Box(spacing=10, halign=Gtk.Align.END)
-            if p["id"] in self.tried:
+            if p.get("scope") == "info":
+                pass  # good to know; nothing for Lucid to fix
+            elif p["id"] in self.tried:
                 c.append(ui.label("Lucid tried to fix this but it's still happening. Send a report so it can be fixed for you.", "lucid-sub"))
                 row.append(ui.button("Ask Claude", cb=lambda p=p: self.ask_claude([p])))
                 row.append(ui.button("Send report", True, lambda p=p: self.send_report([p])))
@@ -122,7 +124,7 @@ class Doctor(Adw.Application):
         subprocess.Popen(["lucid-claude", "--ask", body], start_new_session=True)
 
     def fix_all(self):
-        self.fix([p["id"] for p in self.probs])
+        self.fix([p["id"] for p in self.probs if p.get("scope") != "info"])
 
 
 if __name__ == "__main__":

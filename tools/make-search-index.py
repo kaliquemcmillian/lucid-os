@@ -122,8 +122,14 @@ def place_entries():
     ]
 
 
+def onetap_entries():
+    d = json.load(open(os.path.join(O, "usr/share/lucid/apps.json")))
+    return [{"name": a["name"], "sub": "One tap to get it · " + a["desc"], "kw": a.get("kw", "") + " app install get",
+             "icon": a.get("icon", "system-software-install"), "cmd": "lucid-get --open " + a["id"], "kind": "app"} for a in d["apps"]]
+
+
 def main():
-    items = place_entries() + settings_entries() + welcome_entries() + look_entries() + feature_entries()
+    items = place_entries() + onetap_entries() + settings_entries() + welcome_entries() + look_entries() + feature_entries()
     seen, uniq = set(), []
     for it in items:
         k = (it["name"].lower(), it["cmd"])

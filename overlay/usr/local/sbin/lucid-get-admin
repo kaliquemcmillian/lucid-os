@@ -1,0 +1,65 @@
+#!/usr/bin/python3
+"""Lucid one-tap apps, admin side (run through pkexec).
+
+  lucid-get-admin install-deb ID PATH
+
+Installs a downloaded .deb only when all of these hold:
+  - ID is an ArtCraft app in /usr/share/lucid/apps.json
+  - PATH is in the calling person's ~/.cache/lucid-get/, owned by them, and ends in .deb
+  - the package inside is named after that app (so the file can't be swapped for something else)
+lucid-get checked the file's SHA-256 against the publisher's checksum before calling this.
+"""
+import json, os, pwd, re, subprocess, sys
+
+CAT = "/usr/share/lucid/apps.json"
+STATE = "/var/lib/lucid/onetap.json"
+
+
+def die(msg, code=1):
+    print("ERROR " + msg, file=sys.stderr)
+    sys.exit(code)
+
+
+def main(a):
+    if os.geteuid() != 0:
+        die("Run this through pkexec.")
+    if len(a) != 3 or a[0] != "install-deb":
+        die("usage: lucid-get-admin install-deb ID PATH", 2)
+    app_id, path = a[1], a[2]
+    apps = {x["id"]: x for x in json.load(open(CAT))["apps"] if x.get("source") == "artcraft"}
+    if app_id not in apps:
+        die("Not a Lucid one-tap app: " + app_id)
+    uid = int(os.environ.get("PKEXEC_UID", "-1"))
+    if uid < 1000:
+        die("Couldn't tell who asked.")
+    home = pwd.getpwuid(uid).pw_dir
+    cache = os.path.realpath(os.path.join(home, ".cache", "lucid-get"))
+    real = os.path.realpath(path)
+    if not real.startswith(cache + os.sep) or not real.endswith(".deb") or not os.path.isfile(real):
+        die("That file isn't a Lucid download.")
+    st = os.stat(real)
+    if st.st_uid != uid or os.path.islink(path):
+        die("That file isn't yours.")
+    pkg = subprocess.run(["dpkg-deb", "-f", real, "Package"], capture_output=True, text=True).stdout.strip()
+    if not re.fullmatch(r"%s([-.][a-z0-9.+-]*)?" % re.escape(app_id), pkg):
+        die("The package inside (%s) isn't %s." % (pkg or "unknown", apps[app_id]["name"]))
+    env = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
+    p = subprocess.run(["apt-get", "install", "-y", "-q", real], env=env)
+    if p.returncode != 0:
+        die("The install didn't finish.", p.returncode)
+    try:
+        state = json.load(open(STATE))
+    except Exception:
+        state = {}
+    state[app_id] = pkg
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    with open(STATE + ".new", "w") as f:
+        json.dump(state, f, indent=1)
+    os.chmod(STATE + ".new", 0o644)
+    os.replace(STATE + ".new", STATE)
+    print("DONE " + pkg)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,6 +1,23 @@
 {
   "updates": [
     {
+      "id": 29,
+      "date": "Dec 11, 2026",
+      "title": "Faster Lucid, Lucid Bluetooth and one-tap apps",
+      "items": [
+        "Speed: open apps faster, smooth under load, Settings and Welcome ready instantly, compressed memory, smoother games. Each one has its own switch in Settings › System › Speed.",
+        "Background: see everything Lucid runs on its own and turn any of it off. Settings › System › Background.",
+        "Lucid Bluetooth: a new Bluetooth page with Keep connected (reconnects in seconds), Use as my speaker, battery levels and easy pairing for old and new devices.",
+        "Bluetooth stays connected: no power saving on the Bluetooth chip, no fighting with Wi-Fi, and speakers stay on music-quality sound.",
+        "Bluetooth security: hidden except while you add a device, nothing pairs unless you say yes, a private changing address, and an optional Strict security switch.",
+        "Display: everything is in Settings › Display now, including rotating screens, where each screen sits, mirroring and the main screen.",
+        "Lighter download: creative apps are now one tap away in Welcome › Your Apps. PhotoCraft, VectorCraft, FilmCraft, LightCraft and PdfCraft from ArtCraft, plus OBS, Audacity, Krita, Blender, Shotcut and HandBrake.",
+        "Welcome: Next and Back walk you through every page, and Claude is first in Your Apps.",
+        "Lucid Doctor checks speed too: memory, power mode, startup time and programs using a lot of the processor.",
+        "Fixed: Task Manager didn't open."
+      ]
+    },
+    {
       "id": 28,
       "date": "Dec 11, 2026",
       "title": "Claude in Lucid",
@@ -346,6 +363,26 @@
           "Claude in Lucid",
           "The Claude app, connected to your Lucid tools. It fixes things with your OK.",
           "lucid-claude"
+        ],
+        [
+          "Speed",
+          "Each speed boost has its own switch.",
+          "lucid-settings --page speed"
+        ],
+        [
+          "Background",
+          "Everything Lucid runs on its own, with a switch for each.",
+          "lucid-settings --page background"
+        ],
+        [
+          "Lucid Bluetooth",
+          "Keep connected, use as my speaker, strong and secure.",
+          "lucid-settings --page bluetooth"
+        ],
+        [
+          "One-tap apps",
+          "Creative apps, one tap away.",
+          "lucid-welcome --page apps"
         ]
       ]
     },

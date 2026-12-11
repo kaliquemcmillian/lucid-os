@@ -436,6 +436,64 @@ def t_launch_options(a):
         if done else "Couldn't find the game's settings block; nothing was changed."
 
 
+def t_speed(a):
+    key, on = a.get("key"), a.get("on")
+    names = {"preload": "Open apps faster", "snappy": "Smooth under load", "zram": "Compressed memory", "games": "Smoother games",
+             "bt_stable": "Bluetooth: strong, steady connection", "bt_strict": "Bluetooth: strict security"}
+    if key is None:
+        _, sp = run(["/usr/local/sbin/lucid-speed-admin", "status"], 30)
+        _, bt = run(["/usr/local/sbin/lucid-bt-admin", "status"], 30)
+        return "Speed and background:\n" + sp + "\n\nBluetooth:\n" + bt
+    if key not in names:
+        return "key must be one of: " + ", ".join(names)
+    on = on if isinstance(on, bool) else str(on).lower() in ("true", "on", "yes", "1")
+    confirm("Turn %s \"%s\" (needs your password)." % ("on" if on else "off", names[key]))
+    if key.startswith("bt_"):
+        c, out = run(["pkexec", "/usr/local/sbin/lucid-bt-admin", key[3:], "on" if on else "off"], 120)
+    else:
+        c, out = run(["pkexec", "/usr/local/sbin/lucid-speed-admin", "set", key, "on" if on else "off"], 120)
+    return ("Done: %s is %s." % (names[key], "on" if on else "off")) if c == 0 else "Nothing was changed (%s)." % out[-200:]
+
+
+def t_keep_connected(a):
+    mac, on = (a.get("address") or "").upper(), a.get("on", True)
+    if not MAC.match(mac):
+        return "Give the device's address (see lucid_devices)."
+    on = on if isinstance(on, bool) else str(on).lower() in ("true", "on", "yes", "1")
+    confirm("%s keep the Bluetooth device %s connected." % ("Always" if on else "Stop trying to", mac))
+    p = os.path.join(CFG, "lucid", "bluetooth.json")
+    c = jload(p, {}) or {}
+    keep = [x for x in c.get("keep", []) if x != mac] + ([mac] if on else [])
+    c["keep"] = keep
+    jsave(p, c)
+    if on:
+        run(["bluetoothctl", "trust", mac], 10)
+        run(["bluetoothctl", "connect", mac], 30)
+    return "Done. Lucid %s." % ("keeps it connected and reconnects it within seconds if it drops" if on else "won't reconnect it on its own")
+
+
+def t_apps(_a):
+    sys.path.insert(0, "/usr/lib/lucid")
+    import onetap
+    st = onetap.statuses()
+    return "\n".join("%s (%s) · %s · %s" % (a["name"], a["id"], "installed" if st.get(a["id"]) else "not installed", a["desc"])
+                     for a in onetap.catalog()["apps"])
+
+
+def t_install_app(a):
+    sys.path.insert(0, "/usr/lib/lucid")
+    import onetap
+    app = onetap.app(a.get("id", ""))
+    if not app:
+        return "Unknown app. See lucid_apps for the list."
+    if onetap.installed(app):
+        return "%s is already installed." % app["name"]
+    confirm("Install %s (%s)." % (app["name"], "from ArtCraft's GitHub, checked against its checksum" if app["source"] == "artcraft"
+                                  else "from Flathub, just for you"))
+    subprocess.Popen(["lucid-get", app["id"]], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return "Lucid is installing %s now; a small window on the screen shows the progress." % app["name"]
+
+
 # ------------------------------------------------------------------ tool list
 def tool(name, desc, props, fn, change=False, required=None):
     return {"name": name, "description": desc + (" Shows the person a confirm box on Lucid's screen first." if change else ""),
@@ -461,6 +519,12 @@ TOOLS = [
     tool("lucid_whats_new", "The three latest Lucid updates and what they added.", {}, t_whats_new),
     tool("lucid_open_settings", "Open a Settings page on the person's screen (e.g. bluetooth, display, notifications, personalize, vpn, network).",
          {"page": S}, t_open, required=["page"]),
+    tool("lucid_speed", "Without key: show Lucid's speed, background and Bluetooth switches. With key (preload, snappy, zram, games, "
+         "bt_stable, bt_strict) and on (true/false): turn one on or off.", {"key": S, "on": {}}, t_speed, change=True),
+    tool("lucid_keep_connected", "Mark a paired Bluetooth device to stay connected (Lucid reconnects it within seconds if it drops), or stop.",
+         {"address": S, "on": {"type": "boolean"}}, t_keep_connected, change=True, required=["address"]),
+    tool("lucid_apps", "Lucid's one-tap apps (creative apps like PhotoCraft, FilmCraft, OBS) and whether each is installed.", {}, t_apps),
+    tool("lucid_install_app", "Install one of Lucid's one-tap apps by its id (see lucid_apps).", {"id": S}, t_install_app, change=True, required=["id"]),
     tool("lucid_set_setting", "Change one Lucid setting. key: look, animations, see_through_menu, display_style, desktop_icons, desktop_computer, desktop_home, desktop_trash, desktop_drives, desktop_network, do_not_disturb, notification_seconds, notification_history.",
          {"key": {"type": "string", "enum": list(NAMES)}, "value": {}}, t_set_setting, change=True, required=["key", "value"]),
     tool("lucid_bluetooth", "Bluetooth actions: power_on, power_off, pair (pair, trust and connect), connect, disconnect, remove. pair/connect/disconnect/remove need the device address.",

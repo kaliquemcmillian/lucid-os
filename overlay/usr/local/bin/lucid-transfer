@@ -31,7 +31,7 @@ progressbar progress { background-color: #8F7BFF; }
 entry.ltr-code { font-size: 16pt; letter-spacing: 4px; }
 """
 
-KIND_TEXT = {"macbox": "Runs in Lucid's Mac box", "builtin": "Already in Lucid", "flatpak": "Get the Lucid version", "web": "Use it in the browser",
+KIND_TEXT = {"macbox": "Runs in Lucid's Mac box", "builtin": "Already in Lucid", "onetap": "One tap to get it on Lucid", "flatpak": "Get the Lucid version", "web": "Use it in the browser",
              "windows": "Run the Windows version", "winbox": "Runs in Lucid's Windows", "none": "Not needed"}
 
 
@@ -289,7 +289,7 @@ class Transfer:
                 allb = btn("Get all %d Lucid versions" % len(ids), True, lambda ids=ids: self.get_flatpaks(ids))
                 allb.set_halign(Gtk.Align.START)
                 pc.append(allb)
-            order = {"flatpak": 0, "winbox": 1, "macbox": 1, "windows": 2, "web": 3, "builtin": 4, "none": 5}
+            order = {"flatpak": 0, "onetap": 0, "winbox": 1, "macbox": 1, "windows": 2, "web": 3, "builtin": 4, "none": 5}
             shown = sorted(apps, key=lambda a: (order[tr.match_app(a["name"])["kind"]], a["name"].lower()))
             for a in shown[:150]:
                 pc.append(self.app_row(a))
@@ -321,6 +321,8 @@ class Transfer:
                 row.append(lab("Installed", "ltr-ok", wrap=False))
             else:
                 row.append(btn("Get", cb=lambda t=t: self.get_flatpaks([t])))
+        elif k == "onetap":
+            row.append(btn("Get", cb=lambda t=t: subprocess.Popen(["lucid-get", "--open", t], start_new_session=True)))
         elif k == "web":
             row.append(btn("Open", cb=lambda t=t: subprocess.Popen(["xdg-open", t], start_new_session=True)))
         elif k == "windows" and t:

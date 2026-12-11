@@ -24,7 +24,6 @@ network-manager-gnome
 network-manager-openvpn-gnome
 wpasupplicant
 bluez
-blueman
 cups
 system-config-printer
 printer-driver-all
@@ -77,7 +76,6 @@ gnome-disk-utility
 gparted
 file-roller
 eog
-evince
 gedit
 timeshift
 yaru-theme-gtk
@@ -117,17 +115,7 @@ gstreamer1.0-libav
 gstreamer1.0-vaapi
 
 # ---- creator ----
-kdenlive
-shotcut
-obs-studio
-audacity
 ardour
-gimp
-inkscape
-krita
-blender
-darktable
-handbrake
 ffmpeg
 mediainfo-gui
 
@@ -187,3 +175,6 @@ lsp-plugins-lv2 lsp-plugins-vst3 x42-plugins calf-plugins zam-plugins dragonfly-
 nethogs maim slop xdotool
 python3-opencv v4l-utils
 libnotify-bin python3-cryptography libsecret-tools ddcutil colord wireguard-tools miniupnpc network-manager-openvpn
+
+preload
+systemd-zram-generator

@@ -1,0 +1,41 @@
+{
+  "note": "One-tap apps: not in the Lucid download, installed when someone taps Get. Read by lucid-get, Welcome, Lucid Transfer, search and the Lucid MCP server.",
+  "groups": [
+    {"id": "creative", "title": "Creative apps", "sub": "Free and open source. Tap Get and Lucid installs it."}
+  ],
+  "apps": [
+    {"id": "photocraft", "name": "PhotoCraft", "group": "creative", "icon": "applications-graphics",
+     "desc": "Photo editing with layers, masks and real PSD files. An ArtCraft app, like Photoshop.",
+     "kw": "photoshop gimp image editor photo psd layers", "source": "artcraft", "repo": "storytold/photocraft"},
+    {"id": "vectorcraft", "name": "VectorCraft", "group": "creative", "icon": "applications-graphics",
+     "desc": "Vector drawing for logos and illustrations. An ArtCraft app, like Illustrator.",
+     "kw": "illustrator inkscape vector svg logo drawing", "source": "artcraft", "repo": "storytold/vectorcraft"},
+    {"id": "filmcraft", "name": "FilmCraft", "group": "creative", "icon": "applications-multimedia",
+     "desc": "Video editing. An ArtCraft app, like Premiere Pro.",
+     "kw": "premiere kdenlive video editor editing film", "source": "artcraft", "repo": "storytold/filmcraft"},
+    {"id": "lightcraft", "name": "LightCraft", "group": "creative", "icon": "applications-graphics",
+     "desc": "Photo library and raw photo developing. An ArtCraft app, like Lightroom.",
+     "kw": "lightroom darktable raw photos library", "source": "artcraft", "repo": "storytold/lightcraft"},
+    {"id": "pdfcraft", "name": "PdfCraft", "group": "creative", "icon": "x-office-document",
+     "desc": "Read, combine, split and secure PDFs. An ArtCraft app, like Acrobat. (Until you get it, PDFs open in your web browser.)",
+     "kw": "pdf acrobat reader viewer evince documents", "source": "artcraft", "repo": "storytold/pdfcraft", "pdf": true},
+    {"id": "shotcut", "name": "Shotcut", "group": "creative", "icon": "applications-multimedia",
+     "desc": "Simple, quick video editing.", "kw": "video editor", "source": "flatpak", "flatpak": "org.shotcut.Shotcut",
+     "native": ["org.shotcut.Shotcut.desktop", "shotcut.desktop"]},
+    {"id": "obs", "name": "OBS Studio", "group": "creative", "icon": "applications-multimedia",
+     "desc": "Live streaming and screen recording.", "kw": "obs stream streaming record twitch youtube", "source": "flatpak",
+     "flatpak": "com.obsproject.Studio", "native": ["com.obsproject.Studio.desktop"]},
+    {"id": "audacity", "name": "Audacity", "group": "creative", "icon": "audio-x-generic",
+     "desc": "Record and edit audio.", "kw": "audio recording editor sound podcast", "source": "flatpak",
+     "flatpak": "org.audacityteam.Audacity", "native": ["audacity.desktop"]},
+    {"id": "krita", "name": "Krita", "group": "creative", "icon": "applications-graphics",
+     "desc": "Digital painting and drawing.", "kw": "paint drawing art painting tablet", "source": "flatpak",
+     "flatpak": "org.kde.krita", "native": ["org.kde.krita.desktop"]},
+    {"id": "blender", "name": "Blender", "group": "creative", "icon": "applications-graphics",
+     "desc": "3D modeling, animation and effects.", "kw": "3d modeling animation render", "source": "flatpak",
+     "flatpak": "org.blender.Blender", "native": ["blender.desktop"]},
+    {"id": "handbrake", "name": "HandBrake", "group": "creative", "icon": "applications-multimedia",
+     "desc": "Convert videos to other formats and sizes.", "kw": "convert video encoder transcode", "source": "flatpak",
+     "flatpak": "fr.handbrake.ghb", "native": ["fr.handbrake.ghb.desktop"]}
+  ]
+}

@@ -1,7 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Lucid Transfer drive watcher
+Comment=Notices when a Lucid Transfer drive is plugged in
 Exec=/usr/local/bin/lucid-transfer --watch
 NoDisplay=true
-X-GNOME-Autostart-Delay=20
+X-GNOME-Autostart-Delay=40
 OnlyShowIn=X-Cinnamon;

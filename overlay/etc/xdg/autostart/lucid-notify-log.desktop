@@ -1,6 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Lucid notification history
+Comment=Keeps your notification history so you can find missed ones (only on this computer)
 Exec=/usr/local/bin/lucid-notify-log
 NoDisplay=true
 X-GNOME-Autostart-Phase=Applications

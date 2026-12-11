@@ -152,7 +152,7 @@ def deep_keywords():
 # ----------------------------------------------------------------- the window
 PAGES = [
     # key, title, icon, keywords
-    ("system", "System", "computer-symbolic", "display screen sound volume notifications power battery storage graphics gpu about"),
+    ("system", "System", "computer-symbolic", "display screen sound volume notifications power battery storage graphics gpu about speed fast faster performance background services helpers"),
     ("bluetooth", "Bluetooth & devices", "bluetooth-active-symbolic", "bluetooth mouse touchpad keyboard printer devices"),
     ("network", "Network & internet", "network-wireless-symbolic", "wifi wi-fi ethernet internet airplane vpn home tunnel wireguard openvpn"),
     ("personalize", "Personalization", "applications-graphics-symbolic", "look style color wallpaper background sounds size theme windows fit"),
@@ -167,7 +167,7 @@ PAGES = [
 ]
 SUB = {"display": "system", "sound": "system", "notifications": "system", "power": "system", "storage": "system",
        "graphics": "system", "about": "system", "mouse": "bluetooth", "keyboard": "bluetooth", "printers": "bluetooth",
-       "startup": "apps", "defaults": "apps", "signin": "accounts", "transfer": "accounts", "hotkeys": "help", "captures": "gaming", "thunderbolt": "bluetooth", "vpn": "network"}
+       "startup": "apps", "defaults": "apps", "signin": "accounts", "transfer": "accounts", "hotkeys": "help", "captures": "gaming", "thunderbolt": "bluetooth", "vpn": "network", "speed": "system", "background": "system", "btadd": "bluetooth"}
 
 
 class Settings(Adw.Application):
@@ -177,6 +177,13 @@ class Settings(Adw.Application):
 
     def do_command_line(self, cl):
         args = cl.get_arguments()[1:]
+        if "--background" in args:
+            # Settings › System › Speed › "Keep Settings and Welcome ready": build now, open instantly later
+            if not self.win and ui.speed_get("keep_ready"):
+                self.hold()
+                self.ensure()
+                self.win.set_hide_on_close(True)
+            return 0
         page = args[args.index("--page") + 1] if "--page" in args and args.index("--page") + 1 < len(args) else None
         self.find_text = args[args.index("--find") + 1] if "--find" in args and args.index("--find") + 1 < len(args) else None
         self.ensure()
@@ -295,7 +302,7 @@ class Settings(Adw.Application):
         names = {"display": "Display", "sound": "Sound", "notifications": "Notifications", "power": "Power & battery",
                  "storage": "Storage", "graphics": "Graphics", "about": "About", "mouse": "Mouse & touchpad",
                  "keyboard": "Keyboard", "printers": "Printers", "startup": "Startup apps", "defaults": "Default apps",
-                 "signin": "Sign-in options", "transfer": "Lucid Transfer", "hotkeys": "Lucid hotkeys", "captures": "Captures", "thunderbolt": "USB4 & Thunderbolt", "vpn": "VPN & Home Tunnel"}
+                 "signin": "Sign-in options", "transfer": "Lucid Transfer", "hotkeys": "Lucid hotkeys", "captures": "Captures", "thunderbolt": "USB4 & Thunderbolt", "vpn": "VPN & Home Tunnel", "speed": "Speed", "background": "Background", "btadd": "Add a device"}
         title = names.get(key, title)
         sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
         clamp = Adw.Clamp(maximum_size=860)
@@ -355,17 +362,134 @@ class Settings(Adw.Application):
                                   ("power", "Power & battery", "Power mode, screen and sleep", "battery-good-symbolic"),
                                   ("storage", "Storage", "Space used and free", "drive-harddisk-symbolic"),
                                   ("graphics", "Graphics", "Built-in graphics, power, sharper games, eGPU", "lucid-egpu"),
+                                  ("speed", "Speed", "Open apps faster, smooth under load, memory, games", "power-profile-performance-symbolic"),
+                                  ("background", "Background", "Everything Lucid runs on its own, with a switch for each", "system-run-symbolic"),
                                   ("about", "About", "This computer and Lucid", "help-about-symbolic")):
             box.append(row(t, sub, icon=icon, on_click=lambda k=key: self.show(k)))
+
+    # ---- speed
+    def speed_status(self):
+        code, out = sh(["/usr/local/sbin/lucid-speed-admin", "status"], 20)
+        try:
+            return json.loads(out)
+        except Exception:
+            return {"speed": {}, "services": {}}
+
+    def page_speed(self, box):
+        st = self.speed_status()
+        sp = st.get("speed", {})
+        box.append(row("Lucid speed", "%s GB of memory. Each switch is yours: Lucid only does what's turned on here." % st.get("ram_gb", "?"),
+                       icon="power-profile-performance-symbolic"))
+
+        def admin_switch(key, title, sub):
+            sw = Gtk.Switch(active=bool(sp.get(key)), valign=Gtk.Align.CENTER)
+
+            def flip(w, _p):
+                v = w.get_active()
+                if v == bool(sp.get(key)):
+                    return
+                ui.run_bg(lambda: sh(["pkexec", "/usr/local/sbin/lucid-speed-admin", "set", key, "on" if v else "off"], 120),
+                          lambda r: (self.toast(("%s is on" if v else "%s is off") % title) if not isinstance(r, Exception) and r[0] == 0
+                                     else self.toast("Nothing was changed"), self.show("speed")))
+            sw.connect("notify::active", flip)
+            box.append(row(title, sub, sw))
+
+        box.append(group("Every day"))
+        admin_switch("preload", "Open apps faster",
+                     "Lucid learns the apps you use most and loads them into spare memory early, so they open almost instantly. "
+                     "Best with 12 GB of memory or more." + ("" if st.get("preload_installed", True) else " (Comes with the next Lucid update.)"))
+        admin_switch("snappy", "Smooth under load",
+                     "Keeps the mouse, typing and the app you're using smooth while something heavy runs, like an export or a download.")
+        ready = Gtk.Switch(active=bool(ui.speed_get("keep_ready")), valign=Gtk.Align.CENTER)
+        ready.connect("notify::active", lambda w, _p: (ui.speed_set("keep_ready", w.get_active()),
+                                                       self.toast("Settings and Welcome stay ready from your next sign-in" if w.get_active()
+                                                                  else "Settings and Welcome start fresh each time from your next sign-in")))
+        box.append(row("Keep Settings and Welcome ready", "They wait in the background after you sign in, so they open instantly. "
+                       "Uses about 150 MB of memory.", ready))
+        box.append(group("Memory and games"))
+        admin_switch("zram", "Compressed memory",
+                     "Squeezes memory instead of slowing down by using the drive when memory runs low. Best for computers with "
+                     "16 GB of memory or less.")
+        admin_switch("games", "Smoother games",
+                     "A bigger store of prepared game graphics, so games stutter less after the first time you play, and a weekly SSD "
+                     "clean-up that keeps the drive fast. Games pick this up after you sign out and back in.")
+        box.append(group("More"))
+        box.append(row("Speed check", "Lucid Doctor looks for what's slowing this computer down and fixes it", icon="lucid-doctor",
+                       on_click=lambda: launch(["lucid-doctor-app"])))
+        box.append(row("Everything Lucid runs in the background", "See it all and turn any of it off", icon="system-run-symbolic",
+                       on_click=lambda: self.show("background")))
+
+    def page_background(self, box):
+        box.append(row("Nothing hidden", "This is everything Lucid runs on its own. Turn off anything you don't want. "
+                       "Turning off something Lucid needs shows a note first.", icon="system-run-symbolic"))
+        box.append(group("Starts when you sign in"))
+        ovr = os.path.join(GLib.get_user_config_dir(), "autostart")
+        for path in sorted(glob.glob("/etc/xdg/autostart/lucid-*.desktop")):
+            kf = GLib.KeyFile()
+            try:
+                kf.load_from_file(path, GLib.KeyFileFlags.NONE)
+                name = kf.get_string("Desktop Entry", "Name")
+            except Exception:
+                continue
+            try:
+                what = kf.get_string("Desktop Entry", "Comment")
+            except Exception:
+                what = ""
+            mine = os.path.join(ovr, os.path.basename(path))
+            on = True
+            if os.path.exists(mine):
+                t = open(mine, errors="replace").read()
+                on = "Hidden=true" not in t and "X-GNOME-Autostart-enabled=false" not in t
+            sw = Gtk.Switch(active=on, valign=Gtk.Align.CENTER)
+
+            def flip(w, _p, path=path, mine=mine, name=name):
+                os.makedirs(os.path.dirname(mine), exist_ok=True)
+                if w.get_active():
+                    if os.path.exists(mine):
+                        os.remove(mine)
+                else:
+                    with open(mine, "w") as f:
+                        f.write(open(path).read().rstrip() + "\nHidden=true\n")
+                self.toast("%s %s from your next sign-in" % (name, "starts" if w.get_active() else "won't start"))
+            sw.connect("notify::active", flip)
+            box.append(row(name, what or None, sw))
+        box.append(group("Lucid services (for everyone on this computer)"))
+        st = self.speed_status()
+        for unit, info in st.get("services", {}).items():
+            on = info.get("enabled") in ("enabled", "static", "alias", "indirect") or info.get("active") == "active"
+            sw = Gtk.Switch(active=on, valign=Gtk.Align.CENTER)
+
+            def flip(w, _p, unit=unit, info=info, was=on):
+                v = w.get_active()
+                if v == was:
+                    return
+
+                def go():
+                    ui.run_bg(lambda: sh(["pkexec", "/usr/local/sbin/lucid-speed-admin", "service", unit, "on" if v else "off"], 120),
+                              lambda r: (self.toast("Done" if not isinstance(r, Exception) and r[0] == 0 else "Nothing was changed"),
+                                         self.show("background")))
+                if not v and unit in ("lucid-boot-ok.service", "lucid-hardware.service", "lucid-power.service"):
+                    d = Adw.AlertDialog(heading="Turn this off?", body=info["what"] + ".\n\nLucid works better with this on. "
+                                        "You can turn it back on here anytime.")
+                    d.add_response("cancel", "Keep it on"); d.add_response("ok", "Turn off")
+                    d.set_response_appearance("ok", Adw.ResponseAppearance.DESTRUCTIVE)
+                    d.connect("response", lambda _d, r: go() if r == "ok" else w.set_active(True))
+                    d.present(self.win)
+                else:
+                    go()
+            sw.connect("notify::active", flip)
+            box.append(row(info["what"], unit.replace(".service", "").replace(".timer", " (scheduled)") +
+                           (" · running" if info.get("active") == "active" else ""), sw))
 
     # ---- display
     def outputs(self):
         code, q = sh(["xrandr", "--query"])
         outs, cur = [], None
         for line in q.splitlines():
-            m = re.match(r"^(\S+) connected( primary)?", line)
+            m = re.match(r"^(\S+) connected( primary)?(?: \d+x\d+\+\d+\+\d+)?(?: (normal|left|right|inverted))?", line)
             if m:
-                cur = {"name": m.group(1), "modes": [], "mode": None, "rate": None}
+                cur = {"name": m.group(1), "modes": [], "mode": None, "rate": None, "primary": bool(m.group(2)),
+                       "rotate": m.group(3) or "normal"}
                 outs.append(cur); continue
             if re.match(r"^\S", line):
                 cur = None; continue
@@ -777,6 +901,24 @@ class Settings(Adw.Application):
             rates = next((r for m, r in o["modes"] if m == o["mode"]), [])
             box.append(row("Refresh rate", "Higher is smoother", combo([(r, "%.0f Hz" % float(r)) for r in rates], o["rate"],
                            lambda v, o=o: self.set_mode(o, o["mode"], v))))
+            lay = self.layout().get(o["name"], {})
+            box.append(row("Turn the picture", "For screens on their side or upside down",
+                           combo([("normal", "Normal"), ("left", "Turned left"), ("right", "Turned right"), ("inverted", "Upside down")],
+                                 o.get("rotate", "normal"), lambda v, o=o: self.arrange(o, "rotate", v))))
+            if len(outs) > 1:
+                others = [x["name"] for x in outs if x["name"] != o["name"]]
+                cur = lay.get("pos") or ["", ""]
+                opts = [("", "Lucid picks")]
+                for other in others:
+                    nice = self.screen_label(other)
+                    opts += [("right-of " + other, "Right of " + nice), ("left-of " + other, "Left of " + nice),
+                             ("above " + other, "Above " + nice), ("below " + other, "Below " + nice),
+                             ("same-as " + other, "Mirror " + nice + " (same picture)")]
+                box.append(row("Where this screen sits", "So your mouse moves across the screens the way they sit on your desk",
+                               combo(opts, " ".join(cur).strip(), lambda v, o=o: self.arrange(o, "pos", v))))
+                prim = Gtk.Switch(active=o.get("primary", False), valign=Gtk.Align.CENTER)
+                prim.connect("notify::active", lambda w, _p, o=o: w.get_active() and self.arrange(o, "primary", True))
+                box.append(row("Main screen", "The panel and new windows go here", prim))
         box.append(group("Screen size"))
         _, out = sh(["/usr/local/bin/lucid-screen-size", "status"])
         try:
@@ -871,8 +1013,6 @@ class Settings(Adw.Application):
         box.append(row("10-bit color", "Over a billion colors for smoother gradients when editing. Some apps (like Steam and some browsers) "
                        "can show wrong colors in this mode. Applies after you sign out and back in.", ten))
         self.monitor_controls(box)
-        box.append(row("More display options", "Arrange screens, rotate, mirror", icon="preferences-desktop-display-symbolic",
-                       on_click=lambda: launch([CS, "display"])))
 
     # ------------------------------------------------------------- color profiles (colord)
     def color_devices(self):
@@ -999,6 +1139,60 @@ class Settings(Adw.Application):
                                   lambda v, mon=mon: ui.run_bg(lambda: sh(["ddcutil", "-d", mon["n"], "setvcp", "14", v], 10),
                                                                lambda r: self.toast("Done" if isinstance(r, tuple) and r[0] == 0 else "Your monitor doesn't have that mode")))))
         ui.run_bg(detect, show)
+
+    def screen_label(self, name):
+        return "the built-in screen" if name.startswith(("eDP", "LVDS", "DSI")) else name
+
+    def layout(self):
+        try:
+            return json.load(open(os.path.join(GLib.get_user_config_dir(), "lucid", "display.json"))).get("layout", {})
+        except Exception:
+            return {}
+
+    def save_layout(self, name, key, value):
+        p = os.path.join(GLib.get_user_config_dir(), "lucid", "display.json")
+        try:
+            d = json.load(open(p))
+        except Exception:
+            d = {"auto_refresh": True, "set": {}, "user_choice": []}
+        lay = d.setdefault("layout", {})
+        if key == "primary":
+            for k in lay:
+                lay[k].pop("primary", None)
+        if value in (None, "", []):
+            lay.setdefault(name, {}).pop(key, None)
+        else:
+            lay.setdefault(name, {})[key] = value
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        json.dump(d, open(p, "w"), indent=2)
+
+    def arrange(self, o, key, value):
+        """Rotate, position, mirror or make main: try it, ask to keep it, and remember it for next time."""
+        before = self.outputs()
+        if key == "rotate":
+            cmd = ["xrandr", "--output", o["name"], "--rotate", value]
+        elif key == "primary":
+            cmd = ["xrandr", "--output", o["name"], "--primary"]
+        elif key == "pos":
+            if not value:
+                self.save_layout(o["name"], "pos", None); self.toast("Lucid places this screen"); return
+            how, other = value.split(" ", 1)
+            cmd = ["xrandr", "--output", o["name"], "--auto", "--" + how, other]
+        else:
+            return
+        sh(cmd)
+
+        def undo():
+            for b in before:
+                if b["name"] == o["name"]:
+                    sh(["xrandr", "--output", b["name"], "--rotate", b.get("rotate", "normal")])
+                    if key == "pos":
+                        sh(["xrandr", "--output", b["name"], "--auto"])
+                if b.get("primary"):
+                    sh(["xrandr", "--output", b["name"], "--primary"])
+            self.show("display")
+        self.keep_dialog("Keep this?", lambda: (self.save_layout(o["name"], key, value.split(" ", 1) if key == "pos" else value),
+                                                self.show("display")), undo)
 
     def set_mode(self, o, mode, rate):
         prev = (o["mode"], o["rate"])
@@ -1267,31 +1461,202 @@ class Settings(Adw.Application):
         box.append(btn("Copy", cb=lambda: (report.copy("\n".join("%s: %s" % x for x in items)), self.toast("Copied"))))
 
     # ================================================================== BLUETOOTH & DEVICES
+    # ---- Lucid Bluetooth
+    def bt_cfg(self):
+        try:
+            return json.load(open(os.path.join(GLib.get_user_config_dir(), "lucid", "bluetooth.json")))
+        except Exception:
+            return {"keep": [], "speaker": None}
+
+    def bt_save(self, c):
+        p = os.path.join(GLib.get_user_config_dir(), "lucid", "bluetooth.json")
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        json.dump(c, open(p, "w"), indent=1)
+
+    def bt_devices(self, which="Paired"):
+        _, out = sh(["bluetoothctl", "devices"] + ([which] if which else []), 8)
+        devs = []
+        for line in out.splitlines():
+            p = line.split(" ", 2)
+            if len(p) == 3 and p[0] == "Device":
+                _, info = sh(["bluetoothctl", "info", p[1]], 8)
+                bat = re.search(r"Battery Percentage: \S+ \((\d+)\)", info)
+                icon = (re.search(r"Icon: (\S+)", info) or [None, "bluetooth-symbolic"])[1]
+                devs.append({"mac": p[1], "name": p[2], "connected": "Connected: yes" in info, "paired": "Paired: yes" in info,
+                             "battery": bat.group(1) if bat else None, "icon": icon,
+                             "audio": "Audio Sink" in info or icon.startswith("audio")})
+        return devs
+
     def page_bluetooth(self, box):
         code, out = sh(["bluetoothctl", "show"], 8)
         has = code == 0 and "Controller" in out
         powered = "Powered: yes" in out
-        sw = Gtk.Switch(active=powered, sensitive=has)
-        sw.connect("notify::active", lambda w, _p: (sh(["bluetoothctl", "power", "on" if w.get_active() else "off"], 8),
-                                                     GLib.timeout_add(800, lambda: (self.show("bluetooth"), False)[1])))
-        box.append(row("Bluetooth", "On" if powered else ("Off" if has else "No Bluetooth on this computer"), sw, icon="bluetooth-active-symbolic"))
+        _, bst = sh(["/usr/local/sbin/lucid-bt-admin", "status"], 15)
+        try:
+            bst = json.loads(bst)
+        except Exception:
+            bst = {"stable": True, "strict": False}
+        sw = Gtk.Switch(active=powered, sensitive=has, valign=Gtk.Align.CENTER)
+        sw.connect("notify::active", lambda w, _p: ui.run_bg(lambda: sh(["bluetoothctl", "power", "on" if w.get_active() else "off"], 10),
+                                                             lambda r: GLib.timeout_add(600, lambda: (self.show("bluetooth"), False)[1])))
+        ver = (" · Bluetooth " + bst["version"]) if bst.get("version") else ""
+        box.append(row("Bluetooth", ("On" + ver) if powered else ("Off" if has else "No Bluetooth on this computer"), sw, icon="bluetooth-active-symbolic"))
         if has and powered:
-            code, devs = sh(["bluetoothctl", "devices", "Paired"], 8)
-            for line in devs.splitlines():
-                p = line.split(" ", 2)
-                if len(p) == 3:
-                    _, info = sh(["bluetoothctl", "info", p[1]], 8)
-                    conn = "Connected: yes" in info
-                    b = btn("Disconnect" if conn else "Connect",
-                            cb=lambda mac=p[1], c=conn: ui.run_bg(lambda: sh(["bluetoothctl", "disconnect" if c else "connect", mac], 20),
-                                                                  lambda r: self.show("bluetooth")))
-                    box.append(row(p[2], "Connected" if conn else "Paired", b, icon="bluetooth-symbolic"))
-            box.append(btn("Add a device", True, lambda: launch(["blueman-manager"])))
+            c = self.bt_cfg()
+            box.append(group("Your devices"))
+            devs = self.bt_devices("Paired")
+            if not devs:
+                box.append(row("No devices yet", "Tap Add a device, then put your speaker, headphones, mouse or keyboard in pairing mode.",
+                               icon="bluetooth-symbolic"))
+            for d in devs:
+                status = ("Connected" if d["connected"] else "Not connected") + (" · battery %s%%" % d["battery"] if d["battery"] else "")
+                if c.get("speaker") == d["mac"]:
+                    status += " · your speaker"
+                right = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
+                b = btn("Disconnect" if d["connected"] else "Connect",
+                        cb=lambda d=d: ui.run_bg(lambda: sh(["bluetoothctl", "disconnect" if d["connected"] else "connect", d["mac"]], 25),
+                                                 lambda r: self.show("bluetooth")))
+                right.append(b)
+                menu = Gtk.MenuButton(icon_name="view-more-symbolic", css_classes=["flat"], tooltip_text="More")
+                pop = Gtk.Popover()
+                pb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+                for m in ("top", "bottom", "start", "end"):
+                    getattr(pb, "set_margin_" + m)(10)
+                keep = Gtk.Switch(active=d["mac"] in c.get("keep", []), valign=Gtk.Align.CENTER)
+
+                def set_keep(w, _p, d=d):
+                    cc = self.bt_cfg()
+                    k = [x for x in cc.get("keep", []) if x != d["mac"]] + ([d["mac"]] if w.get_active() else [])
+                    cc["keep"] = k
+                    self.bt_save(cc)
+                    if w.get_active():
+                        ui.run_bg(lambda: (sh(["bluetoothctl", "trust", d["mac"]], 10), sh(["bluetoothctl", "connect", d["mac"]], 25)))
+                    self.toast(("Lucid keeps %s connected" if w.get_active() else "%s connects only when you tap Connect") % d["name"])
+                keep.connect("notify::active", set_keep)
+                kr = Gtk.Box(spacing=10)
+                kl = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+                kl.append(Gtk.Label(label="Keep connected", xalign=0, css_classes=["set-row-title"]))
+                kl.append(Gtk.Label(label="Reconnects in seconds if it drops", xalign=0, css_classes=["set-row-sub"]))
+                kr.append(kl); kr.append(keep)
+                pb.append(kr)
+                if d["audio"]:
+                    def speaker(d=d):
+                        cc = self.bt_cfg(); cc["speaker"] = None if cc.get("speaker") == d["mac"] else d["mac"]; self.bt_save(cc)
+                        if cc["speaker"]:
+                            sink = "bluez_output." + d["mac"].replace(":", "_")
+                            _, sinks = sh(["pactl", "list", "short", "sinks"], 8)
+                            for l in sinks.splitlines():
+                                if sink in l:
+                                    sh(["pactl", "set-default-sink", l.split("\t")[1]], 8)
+                        self.toast(("Sound goes to %s whenever it's connected" if cc["speaker"] else "%s is no longer your speaker") % d["name"])
+                        self.show("bluetooth")
+                    pb.append(btn("Stop using as my speaker" if c.get("speaker") == d["mac"] else "Use as my speaker", cb=speaker))
+
+                def forget(d=d):
+                    dd = Adw.AlertDialog(heading="Forget %s?" % d["name"], body="To use it again, you'll pair it again.")
+                    dd.add_response("cancel", "Cancel"); dd.add_response("ok", "Forget")
+                    dd.set_response_appearance("ok", Adw.ResponseAppearance.DESTRUCTIVE)
+
+                    def resp(_d, r):
+                        if r == "ok":
+                            cc = self.bt_cfg(); cc["keep"] = [x for x in cc.get("keep", []) if x != d["mac"]]
+                            if cc.get("speaker") == d["mac"]:
+                                cc["speaker"] = None
+                            self.bt_save(cc)
+                            ui.run_bg(lambda: sh(["bluetoothctl", "remove", d["mac"]], 15), lambda r: self.show("bluetooth"))
+                    dd.connect("response", resp)
+                    dd.present(self.win)
+                pb.append(btn("Forget this device", cb=forget))
+                pop.set_child(pb)
+                menu.set_popover(pop)
+                right.append(menu)
+                box.append(row(d["name"], status, right, icon=d["icon"] + ("-symbolic" if not d["icon"].endswith("-symbolic") else "")))
+            box.append(btn("Add a device", True, lambda: self.show("btadd")))
+
+        if has:
+            box.append(group("Stays connected"))
+            st_sw = Gtk.Switch(active=bool(bst.get("stable", True)), valign=Gtk.Align.CENTER)
+            st_sw.connect("notify::active", lambda w, _p: w.get_active() != bool(bst.get("stable", True)) and ui.run_bg(
+                lambda: sh(["pkexec", "/usr/local/sbin/lucid-bt-admin", "stable", "on" if w.get_active() else "off"], 60),
+                lambda r: (self.toast("Done. Bluetooth restarted." if not isinstance(r, Exception) and r[0] == 0 else "Nothing was changed"),
+                           self.show("bluetooth"))))
+            box.append(row("Strong, steady connection",
+                           "Keeps the Bluetooth chip from powering down, turns off Wi-Fi power saving (they share an antenna), "
+                           "reconnects faster, and keeps speakers on music-quality sound instead of flipping to phone-call mode.", st_sw))
+            box.append(group("Security"))
+            sc_sw = Gtk.Switch(active=bool(bst.get("strict")), valign=Gtk.Align.CENTER)
+            sc_sw.connect("notify::active", lambda w, _p: w.get_active() != bool(bst.get("strict")) and ui.run_bg(
+                lambda: sh(["pkexec", "/usr/local/sbin/lucid-bt-admin", "strict", "on" if w.get_active() else "off"], 60),
+                lambda r: (self.toast("Done. Bluetooth restarted." if not isinstance(r, Exception) and r[0] == 0 else "Nothing was changed"),
+                           self.show("bluetooth"))))
+            box.append(row("Strict security", "Only modern, fully encrypted pairing. Blocks very old devices (from before about 2014) "
+                           "that can only use older, weaker pairing.", sc_sw))
+            box.append(row("Always on", "Hidden from other devices except while you're adding one. Nothing pairs unless you start it "
+                           "and say yes. A device can't quietly pretend to be one you already paired. This computer uses a changing "
+                           "private address, so it can't be tracked.", icon="security-high-symbolic"))
+
         box.append(group("Devices"))
         box.append(row("Mouse & touchpad", "Speed, scrolling, tap to click", icon="input-mouse-symbolic", on_click=lambda: self.show("mouse")))
         box.append(row("Keyboard", "Typing and shortcuts", icon="input-keyboard-symbolic", on_click=lambda: self.show("keyboard")))
         box.append(row("Printers", None, icon="printer-symbolic", on_click=lambda: self.show("printers")))
         box.append(row("USB4 & Thunderbolt", "Docks, fast drives, displays and eGPUs", icon="thunderbolt-symbolic", on_click=lambda: self.show("thunderbolt")))
+
+    def page_btadd(self, box):
+        box.append(row("Put your device in pairing mode", "Usually: hold its Bluetooth or power button until a light blinks. "
+                       "For an Echo, say \"Alexa, pair\". Lucid is looking now.", icon="bluetooth-active-symbolic"))
+        lst = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        box.append(lst)
+        spin = Gtk.Spinner(spinning=True, halign=Gtk.Align.START)
+        box.append(spin)
+        state = {"busy": False, "seen": None}
+        subprocess.Popen(["bluetoothctl", "--timeout", "60", "scan", "on"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
+
+        def pair(d):
+            state["busy"] = True
+            self.toast("Pairing %s… answer any question Lucid shows" % d["name"])
+
+            def work():
+                out = []
+                for step in (["pair", d["mac"]], ["trust", d["mac"]], ["connect", d["mac"]]):
+                    out.append(sh(["bluetoothctl", "--timeout", "40"] + step, 60))
+                return out
+
+            def done(r):
+                state["busy"] = False
+                ok = not isinstance(r, Exception) and "Connection successful" in (r[2][1] if len(r) > 2 else "")
+                if ok:
+                    cc = self.bt_cfg()
+                    if d["mac"] not in cc.get("keep", []):
+                        cc.setdefault("keep", []).append(d["mac"]); self.bt_save(cc)
+                    self.toast("%s is connected. Lucid keeps it connected." % d["name"])
+                    self.show("bluetooth")
+                else:
+                    self.toast("%s didn't pair. Make sure it's in pairing mode, then try again." % d["name"])
+            ui.run_bg(work, done)
+
+        def refresh():
+            if state["busy"]:
+                return
+            def got(devs):
+                if isinstance(devs, Exception):
+                    return
+                new = [d for d in devs if not d["paired"] and not re.fullmatch(r"([0-9A-F]{2}-){5}[0-9A-F]{2}", d["name"])]
+                key = tuple((d["mac"], d["name"]) for d in new)
+                if key == state["seen"]:
+                    return
+                state["seen"] = key
+                while lst.get_first_child():
+                    lst.remove(lst.get_first_child())
+                for d in new:
+                    lst.append(row(d["name"], d["mac"], btn("Pair", True, lambda d=d: pair(d)),
+                                   icon=d["icon"] + ("-symbolic" if not d["icon"].endswith("-symbolic") else "")))
+                if not new:
+                    lst.append(row("Looking…", "Nearby devices in pairing mode show up here", icon="bluetooth-symbolic"))
+            ui.run_bg(lambda: self.bt_devices(None), got)
+        refresh()
+        self.every(2, refresh)
+
 
     def page_mouse(self, box):
         m, t = "org.cinnamon.desktop.peripherals.mouse", "org.cinnamon.desktop.peripherals.touchpad"

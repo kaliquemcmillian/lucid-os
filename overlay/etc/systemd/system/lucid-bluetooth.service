@@ -1,0 +1,11 @@
+[Unit]
+Description=Lucid Bluetooth: keep the Bluetooth chip awake (Settings › Bluetooth)
+After=bluetooth.service sys-kernel-debug.mount
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lucid-bt-admin boot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,6 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Lucid Games
+Comment=Finds your games and keeps the Games library up to date
 Exec=/usr/local/bin/lucid-games
 NoDisplay=true
 OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-Delay=30

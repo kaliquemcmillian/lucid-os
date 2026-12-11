@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Bluetooth
+Comment=Shows pairing codes, keeps the devices you choose connected, and switches sound to your speaker
+Exec=/usr/local/bin/lucid-bluetooth
+NoDisplay=true
+OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-Delay=3

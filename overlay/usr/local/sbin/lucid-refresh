@@ -40,6 +40,11 @@ GTK=Yaru-purple-dark; ICONS=Yaru-purple-dark
 [ -d /usr/share/icons/$ICONS ] || ICONS=Yaru
 BROWSER=org.gnome.Epiphany.desktop
 [ -f /usr/share/applications/firefox.desktop ] && BROWSER=firefox.desktop
+# PDFs open in the web browser until PdfCraft is installed (one tap in Welcome › Your Apps).
+mkdir -p /etc/xdg
+if ! grep -q '^application/pdf=' /etc/xdg/mimeapps.list 2>/dev/null; then
+  { grep -q '^\[Default Applications\]' /etc/xdg/mimeapps.list 2>/dev/null || echo '[Default Applications]'; echo "application/pdf=${BROWSER}"; } >> /etc/xdg/mimeapps.list
+fi
 cat > /usr/share/glib-2.0/schemas/90_lucid.gschema.override <<EOF
 [org.cinnamon.desktop.background]
 picture-uri='file:///usr/share/backgrounds/lucid/lucid-default.jpg'
@@ -77,7 +82,7 @@ document-font-name='Inter 9.5'
 
 [org.cinnamon]
 enabled-extensions=['lucid-fit@lucid', 'lucid-widgets@lucid', 'lucid-capture@lucid']
-favorite-apps=['${BROWSER}', 'org.gnome.Software.desktop', 'nemo.desktop', 'org.kde.kdenlive.desktop', 'steam.desktop', 'lucid-resolve-setup.desktop', 'org.gnome.Terminal.desktop']
+favorite-apps=['${BROWSER}', 'org.gnome.Software.desktop', 'nemo.desktop', 'steam.desktop', 'lucid-resolve-setup.desktop', 'org.gnome.Terminal.desktop']
 EOF
 glib-compile-schemas /usr/share/glib-2.0/schemas
 
@@ -116,6 +121,11 @@ systemctl enable lucid-hardware.service || true
 systemctl enable lucid-power.service || true
 systemctl enable lucid-watch.timer || true
 systemctl enable lucid-10bit-guard.service || true
+systemctl enable lucid-speed.service || true
+systemctl enable lucid-bluetooth.service || true
+# Lucid Bluetooth replaces Blueman: its pairing helper would fight Lucid's.
+if dpkg -s blueman >/dev/null 2>&1; then DEBIAN_FRONTEND=noninteractive apt-get purge -y -q blueman || true; fi
+/usr/local/sbin/lucid-bt-admin defaults || true
 systemctl enable systemd-timesyncd.service || true
 systemctl enable lucid-boot-ok.service || true
 systemctl enable systemd-resolved.service
@@ -145,7 +155,9 @@ if [ -x /usr/local/bin/lucid-settings ]; then
            /usr/share/applications/blueman-manager.desktop /usr/share/applications/nm-connection-editor.desktop \
            /usr/share/applications/system-config-printer.desktop /usr/share/applications/timeshift-gtk.desktop \
            /usr/share/applications/org.gnome.PowerStats.desktop /usr/share/applications/pavucontrol.desktop \
-           /usr/share/applications/cinnamon-onscreen-keyboard.desktop; do
+           /usr/share/applications/cinnamon-onscreen-keyboard.desktop \
+           /usr/share/applications/cinnamon-display-panel.desktop /usr/share/applications/cinnamon-color-panel.desktop \
+           /usr/share/applications/cinnamon-network-panel.desktop; do
     [ -f "$f" ] || continue
     o=/usr/local/share/applications/$(basename "$f")
     grep -v '^NoDisplay=' "$f" | sed '0,/^\[Desktop Entry\]/s//[Desktop Entry]\nNoDisplay=true/' > "$o"

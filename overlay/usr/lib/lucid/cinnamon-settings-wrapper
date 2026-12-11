@@ -16,5 +16,6 @@ case "$1" in
   accessibility)              exec /usr/local/bin/lucid-settings --page accessibility ;;
   screensaver|privacy)        exec /usr/local/bin/lucid-settings --page privacy ;;
   bluetooth|blueberry)        exec /usr/local/bin/lucid-settings --page bluetooth ;;
+  display|color|nightlight)   exec /usr/local/bin/lucid-settings --page display ;;
 esac
 exec "$REAL" "$@"

@@ -18,6 +18,7 @@ XDG = {"Desktop": "DESKTOP", "Documents": "DOCUMENTS", "Downloads": "DOWNLOAD", 
 # ------------------------------------------------------------------ Windows program -> Lucid
 # kind: builtin (already in Lucid) | flatpak (one-click install) | web (use it in the browser)
 #       windows (run the Windows version: get its installer, double-click it) | winbox (needs real Windows)
+#       onetap (a Lucid one-tap install from /usr/share/lucid/apps.json: target is its id)
 #       none (not needed on Lucid)
 APPS = [
     (r"^google chrome", "flatpak", "com.google.Chrome", "Sign in to get your bookmarks and passwords back."),
@@ -46,16 +47,17 @@ APPS = [
     (r"^plex", "flatpak", "tv.plex.PlexDesktop", ""),
     (r"^kodi", "flatpak", "tv.kodi.Kodi", ""),
     (r"^(vlc|videolan)", "builtin", "VLC", ""),
-    (r"^obs studio", "builtin", "OBS Studio", "Bring your OBS scenes over from its settings."),
-    (r"^streamlabs", "builtin", "OBS Studio", "Streamlabs is built on OBS."),
+    (r"^obs studio", "onetap", "obs", "Bring your OBS scenes over from its settings."),
+    (r"^streamlabs", "onetap", "obs", "Streamlabs is built on OBS."),
     (r"^(elgato )?stream deck", "flatpak", "com.core447.StreamController", "Works with your Stream Deck."),
-    (r"^audacity", "builtin", "Audacity", ""),
-    (r"^(gimp|gnu image)", "builtin", "GIMP", ""),
-    (r"^inkscape", "builtin", "Inkscape", ""),
-    (r"^krita", "builtin", "Krita", ""),
-    (r"^blender", "builtin", "Blender", ""),
-    (r"^handbrake", "builtin", "HandBrake", ""),
-    (r"^(kdenlive|shotcut)", "builtin", "Kdenlive and Shotcut", ""),
+    (r"^audacity", "onetap", "audacity", ""),
+    (r"^(gimp|gnu image)", "onetap", "photocraft", "PhotoCraft does what GIMP does."),
+    (r"^inkscape", "onetap", "vectorcraft", "VectorCraft does what Inkscape does."),
+    (r"^krita", "onetap", "krita", ""),
+    (r"^blender", "onetap", "blender", ""),
+    (r"^handbrake", "onetap", "handbrake", ""),
+    (r"^kdenlive", "onetap", "filmcraft", "FilmCraft does what Kdenlive does."),
+    (r"^shotcut", "onetap", "shotcut", ""),
     (r"^davinci resolve", "builtin", "DaVinci Resolve setup", "Lucid sets up the Linux version of Resolve."),
     (r"^reaper", "flatpak", "fm.reaper.Reaper", "Your licence works on Linux too."),
     (r"^bitwig", "flatpak", "com.bitwig.BitwigStudio", "Your licence works on Linux too."),

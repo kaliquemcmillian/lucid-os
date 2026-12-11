@@ -1,0 +1,174 @@
+#!/usr/bin/python3
+"""Lucid speed switches and background services, admin side.
+
+  lucid-speed-admin status                 JSON: each speed switch and each Lucid service, on or off
+  lucid-speed-admin set KEY on|off         preload | snappy | zram | games   (through pkexec)
+  lucid-speed-admin service UNIT on|off    turn one of Lucid's own services on or off (through pkexec)
+  lucid-speed-admin boot                   at startup: first time, pick defaults for this computer; then apply
+
+Everything here can be turned off in Settings › System › Speed and Settings › System › Background.
+"""
+import glob, json, os, subprocess, sys
+
+STATE = "/etc/lucid/speed.json"
+ZRAM = "/etc/systemd/zram-generator.conf"
+GAMES = "/etc/environment.d/60-lucid-games.conf"
+SNAPPY_SYSCTL = "/etc/sysctl.d/60-lucid-snappy.conf"
+
+# Lucid's own services people can see and switch (name: what it does, in plain words)
+SERVICES = {
+    "lucid-power.service": "Power mode: full speed when plugged in, balanced on battery",
+    "lucid-hardware.service": "Checks your graphics and screens at startup and sets them up",
+    "lucid-watch.timer": "Watches for problems Lucid Doctor can fix",
+    "lucid-10bit-guard.service": "Turns 10-bit color back off if it stops the screen from starting",
+    "lucid-boot-ok.service": "Marks a startup as good, so a broken update can be rolled back",
+    "lucid-speed.service": "Applies your Speed choices at startup",
+    "lucid-tunnel-nat.service": "Home Tunnel: shares this computer's internet with your devices",
+    "preload.service": "Open apps faster: learns your apps and loads them early",
+    "fstrim.timer": "Keeps your SSD fast (weekly clean-up of deleted space)",
+    "systemd-timesyncd.service": "Keeps the clock right",
+    "bluetooth.service": "Bluetooth",
+    "cups.service": "Printing",
+}
+
+
+def run(*a):
+    p = subprocess.run(list(a), capture_output=True, text=True)
+    return p.returncode, (p.stdout + p.stderr).strip()
+
+
+def ram_gb():
+    with open("/proc/meminfo") as f:
+        return int(f.readline().split()[1]) / 1048576
+
+
+def load():
+    try:
+        return json.load(open(STATE))
+    except Exception:
+        return None
+
+
+def save(st):
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    with open(STATE + ".new", "w") as f:
+        json.dump(st, f, indent=1)
+    os.chmod(STATE + ".new", 0o644)
+    os.replace(STATE + ".new", STATE)
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        f.write(text)
+
+
+def rm(path):
+    try:
+        os.remove(path)
+    except FileNotFoundError:
+        pass
+
+
+def unit_state(u):
+    _, en = run("systemctl", "is-enabled", u)
+    _, ac = run("systemctl", "is-active", u)
+    return {"enabled": en.splitlines()[0] if en else "", "active": ac.splitlines()[0] if ac else ""}
+
+
+def apply(key, on):
+    if key == "preload":
+        if os.path.exists("/usr/sbin/preload"):
+            run("systemctl", "enable" if on else "disable", "--now", "preload.service")
+    elif key == "snappy":
+        # Shorter turns for each program, so the app you're using gets the processor back sooner,
+        # and programs started from your desktop are grouped, so one busy program can't crowd out the rest.
+        if on:
+            write(SNAPPY_SYSCTL, "# Lucid: snappy under load (Settings › System › Speed)\nkernel.sched_autogroup_enabled = 1\n")
+            run("sysctl", "-p", SNAPPY_SYSCTL)
+            for p in ("/sys/kernel/debug/sched/base_slice_ns",):
+                if os.path.exists(p):
+                    write(p, "1500000")
+        else:
+            rm(SNAPPY_SYSCTL)
+            for p in ("/sys/kernel/debug/sched/base_slice_ns",):
+                if os.path.exists(p):
+                    write(p, "3000000")
+    elif key == "zram":
+        if on:
+            write(ZRAM, "# Lucid: compressed memory (Settings › System › Speed)\n[zram0]\nzram-size = min(ram / 2, 8192)\n"
+                        "compression-algorithm = zstd\nswap-priority = 100\n")
+            run("systemctl", "daemon-reload")
+            run("systemctl", "start", "systemd-zram-setup@zram0.service")
+        else:
+            run("swapoff", "/dev/zram0")
+            run("systemctl", "stop", "systemd-zram-setup@zram0.service")
+            rm(ZRAM)
+            run("systemctl", "daemon-reload")
+    elif key == "games":
+        if on:
+            write(GAMES, "# Lucid: smoother games (Settings › System › Speed). A bigger graphics shader cache means\n"
+                         "# less stutter the second time you play something.\nMESA_SHADER_CACHE_MAX_SIZE=10G\n")
+            run("systemctl", "enable", "--now", "fstrim.timer")
+        else:
+            rm(GAMES)
+
+
+KEYS = ("preload", "snappy", "zram", "games")
+
+
+def defaults():
+    ram = ram_gb()
+    return {"preload": ram >= 12, "snappy": True, "zram": ram <= 16, "games": True}
+
+
+def status():
+    st = load() or defaults()
+    zram_on = os.path.exists("/dev/zram0") and "zram0" in open("/proc/swaps").read()
+    out = {"speed": st, "ram_gb": round(ram_gb(), 1), "zram_active": zram_on,
+           "preload_installed": os.path.exists("/usr/sbin/preload"), "services": {}}
+    for u, what in SERVICES.items():
+        s = unit_state(u)
+        if s["enabled"] in ("", "not-found") and s["active"] in ("inactive", "") and not glob.glob("/usr/lib/systemd/system/" + u) \
+                and not glob.glob("/etc/systemd/system/" + u) and not glob.glob("/lib/systemd/system/" + u):
+            continue
+        out["services"][u] = {"what": what, **s}
+    return out
+
+
+def main(a):
+    cmd = a[0] if a else "status"
+    if cmd == "status":
+        print(json.dumps(status()))
+        return 0
+    if os.geteuid() != 0:
+        print("Run this through pkexec.", file=sys.stderr)
+        return 1
+    if cmd == "boot":
+        st = load()
+        if st is None:
+            st = defaults()
+            save(st)
+        for k in KEYS:
+            apply(k, st.get(k, False))
+        return 0
+    if cmd == "set" and len(a) == 3 and a[1] in KEYS and a[2] in ("on", "off"):
+        st = load() or defaults()
+        st[a[1]] = a[2] == "on"
+        save(st)
+        apply(a[1], st[a[1]])
+        print(json.dumps(status()))
+        return 0
+    if cmd == "service" and len(a) == 3 and a[1] in SERVICES and a[2] in ("on", "off"):
+        if a[2] == "on":
+            run("systemctl", "enable", "--now", a[1])
+        else:
+            run("systemctl", "disable", "--now", a[1])
+        print(json.dumps(status()))
+        return 0
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

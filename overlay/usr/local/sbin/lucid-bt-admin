@@ -1,0 +1,192 @@
+#!/usr/bin/python3
+"""Lucid Bluetooth, system side (Settings › Bluetooth & devices; changes go through pkexec).
+
+  lucid-bt-admin status            JSON of the switches
+  lucid-bt-admin stable on|off     the "stays connected" fixes
+  lucid-bt-admin strict on|off     strict security (modern encrypted pairing only; very old devices can't pair)
+  lucid-bt-admin defaults          first setup: stable on, strict off, safety settings on (no restart)
+  lucid-bt-admin boot              at startup: no power saving on the Bluetooth chip right now (when stable is on)
+
+Always on (safety): hidden from other devices except while you're adding one (3 minutes), nobody can pair
+with this computer unless you start it, a device that "forgot" this computer can't quietly re-pair as the
+same device, and this computer uses a changing private address so it can't be tracked.
+"""
+import glob, json, os, re, subprocess, sys
+
+MAIN = "/etc/bluetooth/main.conf"
+STATE = "/etc/lucid/bluetooth.json"
+MODPROBE = "/etc/modprobe.d/60-lucid-bluetooth.conf"
+NM = "/etc/NetworkManager/conf.d/60-lucid-wifi-powersave.conf"
+WP = "/etc/wireplumber/wireplumber.conf.d/60-lucid-bluetooth.conf"
+
+SAFE = {("General", "DiscoverableTimeout"): "180", ("General", "PairableTimeout"): "180",
+        ("General", "JustWorksRepairing"): "never", ("General", "Privacy"): "device"}
+STABLE = {("General", "FastConnectable"): "true", ("Policy", "ReconnectAttempts"): "10",
+          ("Policy", "ReconnectIntervals"): "1,2,4,8,16,32,64,64,64,64", ("Policy", "AutoEnable"): "true"}
+
+
+def run(*a):
+    p = subprocess.run(list(a), capture_output=True, text=True)
+    return p.returncode, (p.stdout + p.stderr).strip()
+
+
+def load():
+    try:
+        return json.load(open(STATE))
+    except Exception:
+        return {"stable": True, "strict": False}
+
+
+def save(st):
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    with open(STATE, "w") as f:
+        json.dump(st, f, indent=1)
+    os.chmod(STATE, 0o644)
+
+
+def set_ini(path, values, remove=()):
+    """Set keys in main.conf, keeping everything else (comments included) as it was."""
+    try:
+        lines = open(path).read().splitlines()
+    except FileNotFoundError:
+        lines = []
+    todo = dict(values)
+    sec = None
+    out = []
+    for line in lines:
+        m = re.match(r"^\s*\[([^\]]+)\]", line)
+        if m:
+            for (s, k), v in list(todo.items()):
+                if s == sec:
+                    out.append("%s = %s" % (k, v))
+                    todo.pop((s, k))
+            sec = m.group(1)
+            out.append(line)
+            continue
+        m = re.match(r"^\s*#?\s*([A-Za-z]+)\s*=", line)
+        if m and (sec, m.group(1)) in todo:
+            out.append("%s = %s" % (m.group(1), todo.pop((sec, m.group(1)))))
+            continue
+        if m and (sec, m.group(1)) in remove and not line.lstrip().startswith("#"):
+            out.append("#" + line)
+            continue
+        out.append(line)
+    for (s, k), v in list(todo.items()):
+        if s == sec:
+            out.append("%s = %s" % (k, v))
+            todo.pop((s, k))
+    for s in sorted({s for s, _ in todo}):
+        out += ["", "[%s]" % s] + ["%s = %s" % (k, v) for (ss, k), v in todo.items() if ss == s]
+    new = "\n".join(out) + "\n"
+    old = "\n".join(lines) + "\n"
+    if new != old:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            f.write(new)
+        return True
+    return False
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        f.write(text)
+
+
+def rm(path):
+    try:
+        os.remove(path)
+    except FileNotFoundError:
+        pass
+
+
+def no_power_saving_now():
+    """Keep the Bluetooth chip awake right now (the setting file covers the next startups)."""
+    p = "/sys/module/btusb/parameters/enable_autosuspend"
+    if os.path.exists(p):
+        try:
+            write(p, "N")
+        except OSError:
+            pass
+    for d in glob.glob("/sys/class/bluetooth/hci*/device"):
+        usb = os.path.realpath(d)
+        while usb != "/" and not os.path.exists(os.path.join(usb, "power", "control")):
+            usb = os.path.dirname(usb)
+        try:
+            write(os.path.join(usb, "power", "control"), "on")
+        except OSError:
+            pass
+    st = load()
+    for hci in glob.glob("/sys/kernel/debug/bluetooth/hci*/min_encrypt_key_size"):
+        try:
+            write(hci, "16" if st.get("strict") else "7")
+        except OSError:
+            pass
+
+
+def apply(st, live=True):
+    changed = set_ini(MAIN, SAFE)
+    if st.get("stable", True):
+        changed |= set_ini(MAIN, STABLE)
+        write(MODPROBE, "# Lucid Bluetooth: no power saving on the Bluetooth chip, so it doesn't drop connections\n"
+                        "options btusb enable_autosuspend=0\n")
+        write(NM, "# Lucid Bluetooth: Wi-Fi power saving off. Wi-Fi and Bluetooth often share one antenna,\n"
+                  "# and Wi-Fi power saving starves Bluetooth of airtime.\n[connection]\nwifi.powersave = 2\n")
+        write(WP, "# Lucid Bluetooth: stay on music-quality sound; don't flip speakers into phone-call mode.\n"
+                  "wireplumber.settings = {\n  bluetooth.autoswitch-to-headset-profile = false\n}\n")
+    else:
+        changed |= set_ini(MAIN, {}, remove=tuple(STABLE))
+        for f in (MODPROBE, NM, WP):
+            rm(f)
+    changed |= set_ini(MAIN, {("General", "SecureConnections"): "only" if st.get("strict") else "on"})
+    if live:
+        if st.get("stable", True):
+            no_power_saving_now()
+        run("systemctl", "reload-or-restart", "NetworkManager") if os.path.exists("/run/NetworkManager") else None
+        if changed:
+            run("systemctl", "restart", "bluetooth")
+    return changed
+
+
+def status():
+    st = load()
+    st["adapter"] = ""
+    code, out = run("btmgmt", "info")
+    m = re.search(r"version (\d+)", out)
+    if m:
+        v = int(m.group(1))
+        st["version"] = {6: "4.0", 7: "4.1", 8: "4.2", 9: "5.0", 10: "5.1", 11: "5.2", 12: "5.3", 13: "5.4", 14: "6.0", 15: "6.1"}.get(v, "")
+    return st
+
+
+def main(a):
+    cmd = a[0] if a else "status"
+    if cmd == "status":
+        print(json.dumps(status()))
+        return 0
+    if os.geteuid() != 0:
+        print("Run this through pkexec.", file=sys.stderr)
+        return 1
+    if cmd == "defaults":
+        if not os.path.exists(STATE):
+            save({"stable": True, "strict": False})
+        apply(load(), live=False)
+        return 0
+    if cmd == "boot":
+        st = load()
+        if st.get("stable", True):
+            no_power_saving_now()
+        return 0
+    if cmd in ("stable", "strict") and len(a) == 2 and a[1] in ("on", "off"):
+        st = load()
+        st[cmd] = a[1] == "on"
+        save(st)
+        apply(st)
+        print(json.dumps(status()))
+        return 0
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

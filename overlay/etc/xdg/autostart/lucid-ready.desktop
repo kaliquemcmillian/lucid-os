@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Ready
+Comment=Keeps Settings and Welcome ready so they open instantly (Settings › System › Speed)
+Exec=/usr/local/bin/lucid-ready
+NoDisplay=true
+OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-Delay=25

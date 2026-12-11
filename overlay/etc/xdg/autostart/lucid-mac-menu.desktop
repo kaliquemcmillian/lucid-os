@@ -1,6 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Lucid Mac box menu entry
+Comment=Shows the Mac box in the menu, only on Apple computers
 Exec=/usr/local/bin/lucid-mac --menu
 NoDisplay=true
 OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-Delay=45

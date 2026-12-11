@@ -8,7 +8,7 @@
 Every system fix first makes a restore point (if restore points are on),
 so any fix can be undone from Timeshift.
 """
-import json, os, shutil, subprocess, sys
+import glob, json, os, re, shutil, subprocess, sys
 
 HW = "/var/lib/lucid/hardware.json"
 LOG = "/var/log/lucid-doctor.log"
@@ -140,6 +140,71 @@ def chk_audio():
 CHECKS = [chk_space, chk_packages, chk_services, chk_network, chk_gpu, chk_restore, chk_flatpak, chk_clock, chk_audio]
 
 
+# ---------- speed checks ----------
+def _ram_gb():
+    return int(open("/proc/meminfo").readline().split()[1]) / 1048576
+
+
+def _speed():
+    try:
+        return json.load(open("/etc/lucid/speed.json"))
+    except Exception:
+        return {}
+
+
+def chk_memory():
+    """Memory nearly full and nothing to squeeze it: the computer slows down by using the drive."""
+    mi = dict(l.split(":", 1) for l in open("/proc/meminfo").read().splitlines() if ":" in l)
+    avail = int(mi["MemAvailable"].split()[0]) / 1048576
+    total = int(mi["MemTotal"].split()[0]) / 1048576
+    zram = "zram" in open("/proc/swaps").read()
+    if avail < max(0.8, total * 0.1) and not zram:
+        return {"id": "memory", "scope": "system", "title": "Memory is almost full",
+                "detail": "%.1f GB of %.0f GB free. Lucid can turn on compressed memory so things stay quick instead of using the drive." % (avail, total)}
+
+
+def chk_power():
+    """Plugged in but stuck on power saver: everything runs slower than it should."""
+    rc, prof = sh("powerprofilesctl get")
+    online = any(open(p).read().strip() == "1" for p in glob.glob("/sys/class/power_supply/*/online")
+                 if "Mains" in open(os.path.join(os.path.dirname(p), "type")).read())
+    batteries = glob.glob("/sys/class/power_supply/BAT*")
+    if rc == 0 and prof.strip() == "power-saver" and (online or not batteries):
+        return {"id": "power", "scope": "system", "title": "Running on power saver while plugged in",
+                "detail": "Everything runs slower on power saver. Lucid can switch to full speed (it switches back on battery)."}
+
+
+def chk_preload():
+    if _ram_gb() >= 12 and os.path.exists("/usr/sbin/preload") and _speed().get("preload") is not False:
+        rc, out = sh("systemctl is-active preload")
+        if out.strip() != "active":
+            return {"id": "preload", "scope": "system", "title": "\"Open apps faster\" isn't running",
+                    "detail": "This computer has plenty of memory to load your apps early. Lucid can start it."}
+
+
+def chk_startup():
+    rc, out = sh("systemd-analyze time", 20)
+    m = re.search(r"=\s*(?:(\d+)min )?([\d.]+)s", out)
+    if m:
+        secs = int(m.group(1) or 0) * 60 + float(m.group(2))
+        if secs > 60:
+            rc, blame = sh("systemd-analyze blame --no-pager | head -3", 20)
+            slow = ", ".join(l.split()[-1] for l in blame.splitlines()[:3])
+            return {"id": "startup", "scope": "info", "title": "Startup takes %d seconds" % secs,
+                    "detail": "The slowest parts: %s. Settings › System › Background shows what starts with Lucid, and you can turn things off there." % slow}
+
+
+def chk_busy():
+    rc, out = sh("ps -eo pcpu,comm --sort=-pcpu --no-headers | head -3")
+    hogs = [l.split(None, 1) for l in out.splitlines() if l.split() and float(l.split()[0]) > 80]
+    if hogs:
+        return {"id": "busy", "scope": "info", "title": "%s is using a lot of the processor" % hogs[0][1].strip(),
+                "detail": "It's using %s%% right now. If you're not using it, close it, or end it in Task Manager." % hogs[0][0]}
+
+
+CHECKS += [chk_memory, chk_power, chk_preload, chk_startup, chk_busy]
+
+
 def check():
     found = []
     for c in CHECKS:
@@ -224,13 +289,25 @@ def fix_audio():
     sh("systemctl --user restart pipewire pipewire-pulse wireplumber", 30)
 
 
-FIXES = {"space": fix_space, "packages": fix_packages, "services": fix_services, "network": fix_network,
+def fix_memory():
+    sh("/usr/local/sbin/lucid-speed-admin set zram on", 120)
+
+
+def fix_power():
+    sh("powerprofilesctl set performance")
+
+
+def fix_preload():
+    sh("/usr/local/sbin/lucid-speed-admin set preload on", 120)
+
+
+FIXES = {"memory": fix_memory, "power": fix_power, "preload": fix_preload, "space": fix_space, "packages": fix_packages, "services": fix_services, "network": fix_network,
          "gpu": fix_gpu, "restore": fix_restore, "flatpak": fix_flatpak, "clock": fix_clock, "audio": fix_audio}
 
 
 def fix(ids):
     if ids == ["all"]:
-        ids = [p["id"] for p in check()]
+        ids = [p["id"] for p in check() if p.get("scope") != "info"]
     system = [i for i in ids if i in FIXES and i != "audio"]
     if system and os.geteuid() != 0:
         sys.exit("System fixes need admin: run with pkexec or sudo.")
