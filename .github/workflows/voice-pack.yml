@@ -1,0 +1,29 @@
+name: Lucid voice pack
+# Builds Lucid's six voices and publishes them as their own release (voices-1), which Lucid builds and updates download.
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: Build the pack
+        run: |
+          set -e
+          pip install -q piper-tts numpy onnx
+          mkdir -p /tmp/v /tmp/pack/lucid-voices
+          for v in en_US-libritts_r-medium en_US-joe-medium en_US-kristin-medium ur_PK-aegis_female-medium; do python3 -m piper.download_voices "$v" --download-dir /tmp/v; done
+          git fetch -q origin voice-make voice-john
+          git show origin/voice-make:speakers.json > /tmp/speakers.json
+          git show origin/voice-make:picked.json > /tmp/picked.json
+          git show origin/voice-john:john-picked.json > /tmp/john.json
+          python3 tools/voices/make_pack.py /tmp/v /tmp/pack/lucid-voices /tmp/speakers.json /tmp/picked.json /tmp/john.json
+          cd /tmp/pack && tar -czf /tmp/lucid-voices-1.tar.gz lucid-voices && sha256sum /tmp/lucid-voices-1.tar.gz && ls -la lucid-voices
+      - name: Publish
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          gh release delete voices-1 --yes --cleanup-tag -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+          sleep 5
+          gh release create voices-1 -R "$GITHUB_REPOSITORY" --title "Lucid voices 1" --notes "Lucid's six voices (Malik, John, Joe, Simone, Norma, Kristin). See CREDITS.txt inside." --latest=false /tmp/lucid-voices-1.tar.gz
