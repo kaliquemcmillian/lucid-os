@@ -1,0 +1,32 @@
+name: Installer voice samples
+# Makes short clips of offline voices for the installer agent, plus each voice's license, on the voice-samples branch.
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the clips
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q piper-tts
+          mkdir -p /tmp/v /tmp/out
+          TEXT="Hi. I'm here to help you install Lucid. I see you're on a Ryzen 7 with 32 gigabytes of memory, and Windows 11 on a 2 terabyte drive. You have about 840 gigabytes of files. I can pack them up and bring everything over, move your Windows into Lucid, or we can start fresh. Nothing gets erased until your stuff is safe."
+          for v in en_US-ryan-high en_US-lessac-high en_US-hfc_male-medium en_US-hfc_female-medium en_US-joe-medium en_US-john-medium en_US-norman-medium en_US-kristin-medium en_US-amy-medium en_GB-alan-medium; do
+            python3 -m piper.download_voices "$v" --download-dir /tmp/v || { echo "skip $v"; continue; }
+            python3 -m piper -m "$v" --data-dir /tmp/v -f "/tmp/$v.wav" -- "$TEXT" || continue
+            ffmpeg -loglevel error -y -i "/tmp/$v.wav" -b:a 128k "/tmp/out/$v.mp3"
+            base="${v#*-}"; base="${base%-*}"; lang="${v%%-*}"; fam="${lang%%_*}"
+            curl -sfL "https://huggingface.co/rhasspy/piper-voices/raw/main/$fam/$lang/$base/${v##*-}/MODEL_CARD" -o "/tmp/out/$v.MODEL_CARD.txt" || true
+          done
+          ls -la /tmp/out
+      - name: Save them on the voice-samples branch
+        run: |
+          git config user.name "Lucid build"; git config user.email "build@lucid-os.invalid"
+          git checkout --orphan voice-samples
+          git rm -rfq .
+          cp /tmp/out/* .
+          git add -A && git commit -qm "Installer voice samples" && git push -f origin voice-samples
