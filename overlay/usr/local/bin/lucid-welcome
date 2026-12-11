@@ -216,6 +216,28 @@ class Welcome(Adw.Application):
             box.append(ui.label(info, "lucid-sub", xalign=0.5))
         return self.scroller(box)
 
+    def open_archive(self, older):
+        w = Adw.Window(title="Update archive", transient_for=self.win, modal=True, default_width=620, default_height=560)
+        tv = Adw.ToolbarView()
+        tv.add_top_bar(Adw.HeaderBar())
+        sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(box, "set_margin_" + m)(18)
+        for u in older:
+            ex = Gtk.Expander(label="Update %s  ·  %s  ·  %s" % (u.get("id", ""), u.get("title", ""), u.get("date", "")))
+            inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            inner.set_margin_start(18)
+            inner.set_margin_top(6)
+            for it in u.get("items", []):
+                inner.append(ui.label("•  " + it, "lucid-sub"))
+            ex.set_child(inner)
+            box.append(ex)
+        sc.set_child(box)
+        tv.set_content(sc)
+        w.set_content(tv)
+        w.present()
+
     def page_whatsnew(self):
         data = whats_new()
         ups = sorted(data.get("updates", []), key=lambda u: -u.get("id", 0))
@@ -241,16 +263,14 @@ class Welcome(Adw.Application):
                 box.append(card_for(u, "Earlier"))
         older = ups[len(shown):]
         if older:
-            box.append(ui.label("Full update log", "lucid-big"))
-            for u in older:
-                ex = Gtk.Expander(label="Update %s  ·  %s  ·  %s" % (u.get("id", ""), u.get("title", ""), u.get("date", "")))
-                inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-                inner.set_margin_start(18)
-                inner.set_margin_top(6)
-                for it in u.get("items", []):
-                    inner.append(ui.label("•  " + it, "lucid-sub"))
-                ex.set_child(inner)
-                box.append(ex)
+            # Older updates live in the archive, so this page stays short.
+            r = Gtk.Box(spacing=12)
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+            col.append(ui.label("Update archive", "lucid-big"))
+            col.append(ui.label("%d older updates, from %s to %s." % (len(older), older[-1].get("date", ""), older[0].get("date", "")), "lucid-sub"))
+            r.append(col)
+            r.append(ui.button("Open archive", cb=lambda: self.open_archive(older)))
+            box.append(ui.card(r))
         feats = data.get("features", [])
         if feats:
             box.append(ui.label("Everything Lucid has", "lucid-title"))

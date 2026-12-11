@@ -262,3 +262,25 @@ def wallpaper_picture(width=None, height=None):
     if width or height:
         pic.set_size_request(width or -1, height or -1)
     return pic
+
+
+def look_get(key, default=None):
+    try:
+        with open(os.path.join(GLib.get_user_config_dir(), "lucid", "look.json")) as f:
+            return json.load(f).get(key, default)
+    except Exception:
+        return default
+
+
+def look_set(key, value):
+    p = os.path.join(GLib.get_user_config_dir(), "lucid", "look.json")
+    try:
+        with open(p) as f:
+            d = json.load(f)
+    except Exception:
+        d = {}
+    d[key] = value
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p + ".new", "w") as f:
+        json.dump(d, f, indent=1)
+    os.replace(p + ".new", p)

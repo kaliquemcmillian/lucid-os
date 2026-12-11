@@ -27,6 +27,25 @@ function readJSON(p) {
     try { return JSON.parse(imports.byteArray.toString(GLib.file_get_contents(p)[1])); } catch (e) { return null; }
 }
 
+// Everything in Lucid you can search for (built every Lucid build by tools/make-search-index.py).
+let _lucidIndex = null;
+function lucidIndex() {
+    if (_lucidIndex === null) {
+        let d = readJSON("/usr/share/lucid/search.json");
+        _lucidIndex = (d && d.items) ? d.items.filter(it => /^(lucid-[a-z-]+|gnome-software|steam|timeshift-launcher)( |$)/.test(it.cmd || "")) : [];
+    }
+    return _lucidIndex;
+}
+
+// Settings › Personalization › See-through menu: glass with a soft shadow (default), or solid.
+function sheetStyle() {
+    let solid = (readJSON(CFG) || {}).menu_solid === true;
+    return solid
+        ? "background-color: rgb(20,17,40); border: 1px solid rgba(255,255,255,0.12); border-radius: 22px; padding: 20px; spacing: 22px;"
+        : "background-color: rgba(20,17,40,0.95); border: 1px solid rgba(255,255,255,0.10); border-radius: 22px; " +
+          "padding: 20px; spacing: 22px; box-shadow: 0 20px 60px rgba(0,0,0,0.55);";
+}
+
 function accent() {
     let look = readJSON(CFG) || {}, styles = readJSON("/usr/share/lucid/looks/styles.json");
     let sid = look.style || (styles && styles.default);
@@ -72,8 +91,7 @@ class Sheet {
     build() {
         let acc = this.acc = accent();
         this.actor = new St.BoxLayout({vertical: false, reactive: true, can_focus: true,
-            style: "background-color: rgba(20,17,40,0.95); border: 1px solid rgba(255,255,255,0.10); border-radius: 22px; " +
-                   "padding: 20px; spacing: 22px; box-shadow: 0 20px 60px rgba(0,0,0,0.55);"});
+            style: sheetStyle()});
 
         // left: search, you, continue
         let left = new St.BoxLayout({vertical: true, x_expand: false, style: "spacing: 14px; width: 220px; min-width: 220px;"});
@@ -81,7 +99,10 @@ class Sheet {
             style: "border-radius: 12px; padding: 9px 12px; background-color: rgba(255,255,255,0.06); " +
                    "border: 1px solid " + acc + "; color: #ECEAF6; caret-color: " + acc + ";"});
         this.search.clutter_text.connect("text-changed", () => this.filter());
-        this.search.clutter_text.connect("activate", () => { if (this.results && this.results[0]) this.launch(this.results[0]); });
+        this.search.clutter_text.connect("activate", () => {
+            if (this.results && this.results[0]) this.launch(this.results[0]);
+            else if (this.lucidHits && this.lucidHits[0]) this.openLucid(this.lucidHits[0]);
+        });
         left.add_child(this.search);
         let me = new St.BoxLayout({vertical: false, style: "spacing: 10px;"});
         let name = GLib.get_real_name() && GLib.get_real_name() !== "Unknown" ? GLib.get_real_name() : GLib.get_user_name();
@@ -117,11 +138,18 @@ class Sheet {
             this.spacesBox.add_child(col);
         }
         this.resultsBox = new St.BoxLayout({vertical: true, x_expand: true, visible: false, style: "spacing: 8px;"});
-        this.resultsBox.add_child(this.secLabel("RESULTS"));
+        this.resultsLabel = this.secLabel("RESULTS");
+        this.resultsBox.add_child(this.resultsLabel);
         this.resultsGrid = new St.Widget({layout_manager: new Clutter.GridLayout({column_spacing: 2, row_spacing: 2}), x_expand: true});
         let rscroll = new St.ScrollView({x_expand: true, y_expand: true, hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC});
         let rholder = new St.BoxLayout({vertical: true, x_expand: true});
         rholder.add_child(this.resultsGrid);
+        // Lucid results: settings, looks, Welcome pages, features and hotkeys (from /usr/share/lucid/search.json)
+        this.lucidLabel = this.secLabel("IN LUCID");
+        this.lucidLabel.style = (this.lucidLabel.style || "") + " padding-top: 10px;";
+        this.lucidList = new St.BoxLayout({vertical: true, x_expand: true, style: "spacing: 2px;"});
+        rholder.add_child(this.lucidLabel);
+        rholder.add_child(this.lucidList);
         rscroll.add_actor(rholder);
         this.resultsBox.add_child(rscroll);
         this.empty = new St.Label({text: "Nothing found. Try another word.", visible: false, style: "color: #A9A4C7;"});
@@ -268,8 +296,55 @@ class Sheet {
         this.resultsGrid.destroy_all_children();
         let rp = this.resultsPer || 9;
         this.results.forEach((app, i) => this.resultsGrid.layout_manager.attach(this.tile(app), i % rp, Math.floor(i / rp), 1, 1));
-        this.empty.visible = this.results.length === 0;
+        this.resultsGrid.visible = this.results.length > 0;
+        this.resultsLabel.visible = this.results.length > 0;
+        // everything else in Lucid
+        let norm = t => (t || "").toLowerCase().replace(/[’']/g, "");
+        let nwords = words.map(norm);
+        let lscore = it => {
+            let name = norm(it.name), rest = norm(it.kw + " " + it.sub), s = 0;
+            for (let w of nwords) {
+                if (name.startsWith(w)) s += 90;
+                else if (name.includes(w)) s += 55;
+                else if (rest.includes(w)) s += 15;
+                else return 0;
+            }
+            if (it.kind === "settings" || it.kind === "look" || it.kind === "welcome") s += 5;
+            return s;
+        };
+        this.lucidHits = lucidIndex().map(it => [lscore(it), it]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).map(x => x[1]).slice(0, 10);
+        this.lucidList.destroy_all_children();
+        this.lucidHits.forEach(it => this.lucidList.add_child(this.lucidRow(it)));
+        this.lucidLabel.visible = this.lucidHits.length > 0;
+        this.empty.visible = this.results.length === 0 && this.lucidHits.length === 0;
         this.spacesBox.hide(); this.resultsBox.show();
+    }
+
+    lucidRow(it) {
+        let b = new St.Button({reactive: true, track_hover: true, can_focus: true, x_expand: true, x_align: Clutter.ActorAlign.FILL,
+            style: "border-radius: 10px; padding: 6px 10px;"});
+        let box = new St.BoxLayout({vertical: false, style: "spacing: 12px;"});
+        let ic = new St.Icon({icon_name: it.icon || "lucid-os", icon_size: 22, y_align: Clutter.ActorAlign.CENTER});
+        box.add_child(ic);
+        let col = new St.BoxLayout({vertical: true, x_expand: true});
+        col.add_child(new St.Label({text: it.name, style: "color: #ECEAF6; font-weight: 600;"}));
+        let sub = new St.Label({text: it.sub || "", style: "font-size: 8.5pt; color: #A9A4C7;"});
+        sub.clutter_text.ellipsize = 3;
+        col.add_child(sub);
+        box.add_child(col);
+        b.set_child(box);
+        let paint = () => b.set_style("border-radius: 10px; padding: 6px 10px;" +
+            (b.hover || b.has_key_focus() ? "background-color: rgba(143,123,255,0.16);" : ""));
+        b.connect("notify::hover", paint);
+        b.connect("key-focus-in", paint);
+        b.connect("key-focus-out", paint);
+        b.connect("clicked", () => this.openLucid(it));
+        return b;
+    }
+
+    openLucid(it) {
+        this.hide();
+        Util.spawnCommandLine(it.cmd);
     }
 
     launch(app) {
@@ -313,6 +388,7 @@ class Sheet {
         this.open = true;
         this.acc = accent();
         this.search.set_text("");
+        this.actor.set_style(sheetStyle());
         this.place();
         this.actor.remove_all_transitions();
         if (animations()) {

@@ -1,0 +1,1180 @@
+{
+ "items": [
+  {
+   "name": "System",
+   "sub": "Settings › System",
+   "kw": "display screen sound volume notifications power battery storage graphics gpu about",
+   "icon": "computer-symbolic",
+   "cmd": "lucid-settings --page system",
+   "kind": "settings"
+  },
+  {
+   "name": "Bluetooth & devices",
+   "sub": "Settings › Bluetooth & devices",
+   "kw": "bluetooth mouse touchpad keyboard printer devices",
+   "icon": "bluetooth-active-symbolic",
+   "cmd": "lucid-settings --page bluetooth",
+   "kind": "settings"
+  },
+  {
+   "name": "Network & internet",
+   "sub": "Settings › Network & internet",
+   "kw": "wifi wi-fi ethernet internet airplane vpn home tunnel wireguard openvpn",
+   "icon": "network-wireless-symbolic",
+   "cmd": "lucid-settings --page network",
+   "kind": "settings"
+  },
+  {
+   "name": "Personalization",
+   "sub": "Settings › Personalization",
+   "kw": "look style color wallpaper background sounds size theme windows fit",
+   "icon": "applications-graphics-symbolic",
+   "cmd": "lucid-settings --page personalize",
+   "kind": "settings"
+  },
+  {
+   "name": "Apps",
+   "sub": "Settings › Apps",
+   "kw": "installed uninstall startup default browser",
+   "icon": "view-app-grid-symbolic",
+   "cmd": "lucid-settings --page apps",
+   "kind": "settings"
+  },
+  {
+   "name": "Accounts",
+   "sub": "Settings › Accounts",
+   "kw": "pin face password sign-in signin login users transfer move windows migrate files",
+   "icon": "avatar-default-symbolic",
+   "cmd": "lucid-settings --page accounts",
+   "kind": "settings"
+  },
+  {
+   "name": "Time & language",
+   "sub": "Settings › Time & language",
+   "kw": "date time zone clock language region",
+   "icon": "preferences-system-time-symbolic",
+   "cmd": "lucid-settings --page time",
+   "kind": "settings"
+  },
+  {
+   "name": "Gaming",
+   "sub": "Settings › Gaming",
+   "kw": "game mode steam proton sharper fsr",
+   "icon": "input-gaming-symbolic",
+   "cmd": "lucid-settings --page gaming",
+   "kind": "settings"
+  },
+  {
+   "name": "Accessibility",
+   "sub": "Settings › Accessibility",
+   "kw": "text size cursor magnifier screen reader",
+   "icon": "preferences-desktop-accessibility-symbolic",
+   "cmd": "lucid-settings --page accessibility",
+   "kind": "settings"
+  },
+  {
+   "name": "Privacy & security",
+   "sub": "Settings › Privacy & security",
+   "kw": "lock screen restore points firewall",
+   "icon": "security-high-symbolic",
+   "cmd": "lucid-settings --page privacy",
+   "kind": "settings"
+  },
+  {
+   "name": "Lucid Update",
+   "sub": "Settings › Lucid Update",
+   "kw": "update upgrade whats new what's new changes changelog",
+   "icon": "software-update-available-symbolic",
+   "cmd": "lucid-settings --page update",
+   "kind": "settings"
+  },
+  {
+   "name": "Help",
+   "sub": "Settings › Help",
+   "kw": "doctor report problem shortcuts assistant",
+   "icon": "help-about-symbolic",
+   "cmd": "lucid-settings --page help",
+   "kind": "settings"
+  },
+  {
+   "name": "Brightness",
+   "sub": "Settings › Brightness",
+   "kw": "",
+   "icon": "lucid-settings",
+   "cmd": "lucid-settings --page 10",
+   "kind": "settings"
+  },
+  {
+   "name": "Contrast",
+   "sub": "Settings › Contrast",
+   "kw": "",
+   "icon": "lucid-settings",
+   "cmd": "lucid-settings --page 12",
+   "kind": "settings"
+  },
+  {
+   "name": "Red",
+   "sub": "Settings › Red",
+   "kw": "",
+   "icon": "lucid-settings",
+   "cmd": "lucid-settings --page 16",
+   "kind": "settings"
+  },
+  {
+   "name": "Green",
+   "sub": "Settings › Green",
+   "kw": "",
+   "icon": "lucid-settings",
+   "cmd": "lucid-settings --page 18",
+   "kind": "settings"
+  },
+  {
+   "name": "Blue",
+   "sub": "Settings › Blue",
+   "kw": "",
+   "icon": "lucid-settings",
+   "cmd": "lucid-settings --page 1A",
+   "kind": "settings"
+  },
+  {
+   "name": "Bluetooth",
+   "sub": "Settings › Bluetooth & devices",
+   "kw": "",
+   "icon": "bluetooth-active-symbolic",
+   "cmd": "lucid-settings --page bluetooth",
+   "kind": "setting"
+  },
+  {
+   "name": "Mouse & touchpad",
+   "sub": "Settings › Bluetooth & devices",
+   "kw": "Speed, scrolling, tap to click",
+   "icon": "bluetooth-active-symbolic",
+   "cmd": "lucid-settings --page bluetooth",
+   "kind": "setting"
+  },
+  {
+   "name": "Keyboard",
+   "sub": "Settings › Bluetooth & devices",
+   "kw": "Typing and shortcuts",
+   "icon": "bluetooth-active-symbolic",
+   "cmd": "lucid-settings --page bluetooth",
+   "kind": "setting"
+  },
+  {
+   "name": "Printers",
+   "sub": "Settings › Bluetooth & devices",
+   "kw": "",
+   "icon": "bluetooth-active-symbolic",
+   "cmd": "lucid-settings --page bluetooth",
+   "kind": "setting"
+  },
+  {
+   "name": "USB4 & Thunderbolt",
+   "sub": "Settings › Bluetooth & devices",
+   "kw": "Docks, fast drives, displays and eGPUs",
+   "icon": "bluetooth-active-symbolic",
+   "cmd": "lucid-settings --page bluetooth",
+   "kind": "setting"
+  },
+  {
+   "name": "Wi-Fi",
+   "sub": "Settings › Network & internet",
+   "kw": "",
+   "icon": "network-wireless-symbolic",
+   "cmd": "lucid-settings --page network",
+   "kind": "setting"
+  },
+  {
+   "name": "Airplane mode",
+   "sub": "Settings › Network & internet",
+   "kw": "Turns off Wi-Fi and Bluetooth",
+   "icon": "network-wireless-symbolic",
+   "cmd": "lucid-settings --page network",
+   "kind": "setting"
+  },
+  {
+   "name": "VPN & Home Tunnel",
+   "sub": "Settings › Network & internet",
+   "kw": "Reach home safely from anywhere, or use a VPN you have",
+   "icon": "network-wireless-symbolic",
+   "cmd": "lucid-settings --page network",
+   "kind": "setting"
+  },
+  {
+   "name": "Advanced network settings",
+   "sub": "Settings › Network & internet",
+   "kw": "",
+   "icon": "network-wireless-symbolic",
+   "cmd": "lucid-settings --page network",
+   "kind": "setting"
+  },
+  {
+   "name": "Ethernet",
+   "sub": "Settings › Network & internet",
+   "kw": "",
+   "icon": "network-wireless-symbolic",
+   "cmd": "lucid-settings --page network",
+   "kind": "setting"
+  },
+  {
+   "name": "Animations",
+   "sub": "Settings › Personalization",
+   "kw": "Windows, menus and Lucid apps move smoothly. Turn off and everything appears instantly, which feels faster on lighter laptops.",
+   "icon": "applications-graphics-symbolic",
+   "cmd": "lucid-settings --page personalize",
+   "kind": "setting"
+  },
+  {
+   "name": "See-through menu",
+   "sub": "Settings › Personalization",
+   "kw": "Lucid Spaces as glass with a soft shadow. Turn off for a solid menu.",
+   "icon": "applications-graphics-symbolic",
+   "cmd": "lucid-settings --page personalize",
+   "kind": "setting"
+  },
+  {
+   "name": "Choose a picture",
+   "sub": "Settings › Personalization",
+   "kw": "Your own photo as the background",
+   "icon": "applications-graphics-symbolic",
+   "cmd": "lucid-settings --page personalize",
+   "kind": "setting"
+  },
+  {
+   "name": "New windows fit the screen",
+   "sub": "Settings › Personalization",
+   "kw": "They open at a size that fits and always stay fully visible. Super+Z or dragging to the top shows snap layouts.",
+   "icon": "applications-graphics-symbolic",
+   "cmd": "lucid-settings --page personalize",
+   "kind": "setting"
+  },
+  {
+   "name": "Startup apps",
+   "sub": "Settings › Apps",
+   "kw": "Apps that open when you sign in",
+   "icon": "view-app-grid-symbolic",
+   "cmd": "lucid-settings --page apps",
+   "kind": "setting"
+  },
+  {
+   "name": "Default apps",
+   "sub": "Settings › Apps",
+   "kw": "Which app opens web links, email, music, videos and pictures",
+   "icon": "view-app-grid-symbolic",
+   "cmd": "lucid-settings --page apps",
+   "kind": "setting"
+  },
+  {
+   "name": "Get more apps",
+   "sub": "Settings › Apps",
+   "kw": "",
+   "icon": "view-app-grid-symbolic",
+   "cmd": "lucid-settings --page apps",
+   "kind": "setting"
+  },
+  {
+   "name": "Sign-in options",
+   "sub": "Settings › Accounts",
+   "kw": "Password, PIN and face",
+   "icon": "avatar-default-symbolic",
+   "cmd": "lucid-settings --page accounts",
+   "kind": "setting"
+  },
+  {
+   "name": "Lucid Transfer",
+   "sub": "Settings › Accounts",
+   "kw": "Bring your stuff from Windows",
+   "icon": "avatar-default-symbolic",
+   "cmd": "lucid-settings --page accounts",
+   "kind": "setting"
+  },
+  {
+   "name": "Change your picture",
+   "sub": "Settings › Accounts",
+   "kw": "",
+   "icon": "avatar-default-symbolic",
+   "cmd": "lucid-settings --page accounts",
+   "kind": "setting"
+  },
+  {
+   "name": "Change your password",
+   "sub": "Settings › Accounts",
+   "kw": "",
+   "icon": "avatar-default-symbolic",
+   "cmd": "lucid-settings --page accounts",
+   "kind": "setting"
+  },
+  {
+   "name": "Other people on this computer",
+   "sub": "Settings › Accounts",
+   "kw": "",
+   "icon": "avatar-default-symbolic",
+   "cmd": "lucid-settings --page accounts",
+   "kind": "setting"
+  },
+  {
+   "name": "Set the time automatically",
+   "sub": "Settings › Time & language",
+   "kw": "From the internet",
+   "icon": "preferences-system-time-symbolic",
+   "cmd": "lucid-settings --page time",
+   "kind": "setting"
+  },
+  {
+   "name": "24-hour clock",
+   "sub": "Settings › Time & language",
+   "kw": "",
+   "icon": "preferences-system-time-symbolic",
+   "cmd": "lucid-settings --page time",
+   "kind": "setting"
+  },
+  {
+   "name": "Language & region",
+   "sub": "Settings › Time & language",
+   "kw": "Language, formats and input",
+   "icon": "preferences-system-time-symbolic",
+   "cmd": "lucid-settings --page time",
+   "kind": "setting"
+  },
+  {
+   "name": "Time zone",
+   "sub": "Settings › Time & language",
+   "kw": "",
+   "icon": "preferences-system-time-symbolic",
+   "cmd": "lucid-settings --page time",
+   "kind": "setting"
+  },
+  {
+   "name": "Captures",
+   "sub": "Settings › Gaming",
+   "kw": "Screenshots and recordings (Print Screen, Super+G)",
+   "icon": "input-gaming-symbolic",
+   "cmd": "lucid-settings --page gaming",
+   "kind": "setting"
+  },
+  {
+   "name": "Text and Lucid size",
+   "sub": "Settings › Accessibility",
+   "kw": "Make text, title bars, the panel and buttons bigger or smaller",
+   "icon": "preferences-desktop-accessibility-symbolic",
+   "cmd": "lucid-settings --page accessibility",
+   "kind": "setting"
+  },
+  {
+   "name": "Magnifier",
+   "sub": "Settings › Accessibility",
+   "kw": "Zoom in on part of the screen",
+   "icon": "preferences-desktop-accessibility-symbolic",
+   "cmd": "lucid-settings --page accessibility",
+   "kind": "setting"
+  },
+  {
+   "name": "Screen reader",
+   "sub": "Settings › Accessibility",
+   "kw": "Reads the screen out loud",
+   "icon": "preferences-desktop-accessibility-symbolic",
+   "cmd": "lucid-settings --page accessibility",
+   "kind": "setting"
+  },
+  {
+   "name": "Sticky keys",
+   "sub": "Settings › Accessibility",
+   "kw": "Press shortcuts one key at a time",
+   "icon": "preferences-desktop-accessibility-symbolic",
+   "cmd": "lucid-settings --page accessibility",
+   "kind": "setting"
+  },
+  {
+   "name": "Mouse pointer size",
+   "sub": "Settings › Accessibility",
+   "kw": "",
+   "icon": "preferences-desktop-accessibility-symbolic",
+   "cmd": "lucid-settings --page accessibility",
+   "kind": "setting"
+  },
+  {
+   "name": "Sign-in options",
+   "sub": "Settings › Privacy & security",
+   "kw": "Password, PIN and face",
+   "icon": "security-high-symbolic",
+   "cmd": "lucid-settings --page privacy",
+   "kind": "setting"
+  },
+  {
+   "name": "Restore points",
+   "sub": "Settings › Privacy & security",
+   "kw": "Go back to an earlier day if something breaks",
+   "icon": "security-high-symbolic",
+   "cmd": "lucid-settings --page privacy",
+   "kind": "setting"
+  },
+  {
+   "name": "Lock the screen when it turns off",
+   "sub": "Settings › Privacy & security",
+   "kw": "",
+   "icon": "security-high-symbolic",
+   "cmd": "lucid-settings --page privacy",
+   "kind": "setting"
+  },
+  {
+   "name": "Lock after I'm away for",
+   "sub": "Settings › Privacy & security",
+   "kw": "Lock after Im away for",
+   "icon": "security-high-symbolic",
+   "cmd": "lucid-settings --page privacy",
+   "kind": "setting"
+  },
+  {
+   "name": "Firewall",
+   "sub": "Settings › Privacy & security",
+   "kw": "Blocks connections you didn't ask for",
+   "icon": "security-high-symbolic",
+   "cmd": "lucid-settings --page privacy",
+   "kind": "setting"
+  },
+  {
+   "name": "What's New",
+   "sub": "Settings › Lucid Update",
+   "kw": "What changed in each update, and everything Lucid has Whats New",
+   "icon": "software-update-available-symbolic",
+   "cmd": "lucid-settings --page update",
+   "kind": "setting"
+  },
+  {
+   "name": "Report a problem",
+   "sub": "Settings › Help",
+   "kw": "Your email app opens with the report filled in",
+   "icon": "help-about-symbolic",
+   "cmd": "lucid-settings --page help",
+   "kind": "setting"
+  },
+  {
+   "name": "Lucid Assistant",
+   "sub": "Settings › Help",
+   "kw": "Ask anything about your computer (Super+C)",
+   "icon": "help-about-symbolic",
+   "cmd": "lucid-settings --page help",
+   "kind": "setting"
+  },
+  {
+   "name": "Lucid hotkeys",
+   "sub": "Settings › Help",
+   "kw": "The same as Windows",
+   "icon": "help-about-symbolic",
+   "cmd": "lucid-settings --page help",
+   "kind": "setting"
+  },
+  {
+   "name": "Welcome",
+   "sub": "Welcome to Lucid › Welcome",
+   "kw": "welcome",
+   "icon": "lucid-os",
+   "cmd": "lucid-welcome --page welcome",
+   "kind": "welcome"
+  },
+  {
+   "name": "What's New",
+   "sub": "Welcome to Lucid › What's New",
+   "kw": "welcome Whats New",
+   "icon": "lucid-os",
+   "cmd": "lucid-welcome --page whatsnew",
+   "kind": "welcome"
+  },
+  {
+   "name": "Lucid Transfer",
+   "sub": "Welcome to Lucid › Lucid Transfer",
+   "kw": "welcome",
+   "icon": "lucid-os",
+   "cmd": "lucid-welcome --page transfer",
+   "kind": "welcome"
+  },
+  {
+   "name": "Your Look",
+   "sub": "Welcome to Lucid › Your Look",
+   "kw": "welcome",
+   "icon": "lucid-os",
+   "cmd": "lucid-welcome --page look",
+   "kind": "welcome"
+  },
+  {
+   "name": "Sizes",
+   "sub": "Welcome to Lucid › Sizes",
+   "kw": "welcome",
+   "icon": "lucid-os",
+   "cmd": "lucid-welcome --page sizes",
+   "kind": "welcome"
+  },
+  {
+   "name": "PIN & face",
+   "sub": "Welcome to Lucid › PIN & face",
+   "kw": "welcome",
+   "icon": "lucid-os",
+   "cmd": "lucid-welcome --page signin",
+   "kind": "welcome"
+  },
+  {
+   "name": "First Steps",
+   "sub": "Welcome to Lucid › First Steps",
+   "kw": "welcome",
+   "icon": "lucid-os",
+   "cmd": "lucid-welcome --page steps",
+   "kind": "welcome"
+  },
+  {
+   "name": "Your Apps",
+   "sub": "Welcome to Lucid › Your Apps",
+   "kw": "welcome",
+   "icon": "lucid-os",
+   "cmd": "lucid-welcome --page apps",
+   "kind": "welcome"
+  },
+  {
+   "name": "Help",
+   "sub": "Welcome to Lucid › Help",
+   "kw": "welcome",
+   "icon": "lucid-os",
+   "cmd": "lucid-welcome --page help",
+   "kind": "welcome"
+  },
+  {
+   "name": "App Store",
+   "sub": "Thousands of free apps, one click to install: Discord, Spotify, OBS, Zoom, games and more.",
+   "kw": "",
+   "icon": "org.gnome.Software",
+   "cmd": "gnome-software",
+   "kind": "welcome"
+  },
+  {
+   "name": "Update Lucid",
+   "sub": "Get new Lucid features and fixes in one click. A restore point is made first, automatically. Lucid tells you when a new one is ready.",
+   "kw": "",
+   "icon": "lucid-update",
+   "cmd": "lucid-settings --page update",
+   "kind": "welcome"
+  },
+  {
+   "name": "Graphics",
+   "sub": "Lucid already set up your graphics. Pick a power mode, make games smoother with Sharper games, and manage an eGPU.",
+   "kw": "",
+   "icon": "lucid-egpu",
+   "cmd": "lucid-settings --page graphics",
+   "kind": "welcome"
+  },
+  {
+   "name": "Restore points",
+   "sub": "Turned on for you. If an update or change ever goes wrong, roll your system back.",
+   "kw": "",
+   "icon": "timeshift",
+   "cmd": "timeshift-launcher",
+   "kind": "welcome"
+  },
+  {
+   "name": "Screens",
+   "sub": "Every screen is already at its fastest refresh rate. Press Super+P to switch between Duplicate, Extend and Omni.",
+   "kw": "",
+   "icon": "lucid-display",
+   "cmd": "lucid-display-modes",
+   "kind": "welcome"
+  },
+  {
+   "name": "Steam",
+   "sub": "Your games library, ready to sign in.",
+   "kw": "",
+   "icon": "steam",
+   "cmd": "steam",
+   "kind": "welcome"
+  },
+  {
+   "name": "DaVinci Resolve",
+   "sub": "One click to set it up for your graphics card.",
+   "kw": "",
+   "icon": "lucid-resolve",
+   "cmd": "lucid-resolve-setup",
+   "kind": "welcome"
+  },
+  {
+   "name": "Windows",
+   "sub": "Run a full Windows desktop, or Windows programs in their own windows.",
+   "kw": "",
+   "icon": "lucid-windows",
+   "cmd": "lucid-windows",
+   "kind": "welcome"
+  },
+  {
+   "name": "Lucid Assistant",
+   "sub": "Your private AI helper. Ask it anything about your computer. Super+C",
+   "kw": "",
+   "icon": "lucid-assistant",
+   "cmd": "lucid-assistant",
+   "kind": "welcome"
+  },
+  {
+   "name": "Lucid Doctor",
+   "sub": "Finds and fixes problems in one click.",
+   "kw": "",
+   "icon": "lucid-doctor",
+   "cmd": "lucid-settings --page help",
+   "kind": "welcome"
+  },
+  {
+   "name": "Lucid Spaces, the menu: Create, Play, Everyday",
+   "sub": "Hotkey: Super",
+   "kw": "shortcut hotkey keys Super",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Search",
+   "sub": "Hotkey: Super + S",
+   "kw": "shortcut hotkey keys Super + S",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Settings",
+   "sub": "Hotkey: Super + I",
+   "kw": "shortcut hotkey keys Super + I",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Files",
+   "sub": "Hotkey: Super + E",
+   "kw": "shortcut hotkey keys Super + E",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Show the desktop",
+   "sub": "Hotkey: Super + D  or  Super + M",
+   "kw": "shortcut hotkey keys Super + D  or  Super + M",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Lock the computer",
+   "sub": "Hotkey: Super + L",
+   "kw": "shortcut hotkey keys Super + L",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Widgets",
+   "sub": "Hotkey: Super + W",
+   "kw": "shortcut hotkey keys Super + W",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Snap layouts — pick where the window goes, then fill the rest",
+   "sub": "Hotkey: Super + Z",
+   "kw": "shortcut hotkey keys Super + Z",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Every tile spot, Mac style: halves, quarters, top, bottom, Fill",
+   "sub": "Hotkey: Alt while dragging a window",
+   "kw": "shortcut hotkey keys Alt while dragging a window",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Half or quarter of the screen",
+   "sub": "Hotkey: Drag to an edge or corner",
+   "kw": "shortcut hotkey keys Drag to an edge or corner",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Fill the screen",
+   "sub": "Hotkey: Double-click a title bar",
+   "kw": "shortcut hotkey keys Double-click a title bar",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Fill the screen (Mac style)",
+   "sub": "Hotkey: Super + Alt + F",
+   "kw": "shortcut hotkey keys Super + Alt + F",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Center the window",
+   "sub": "Hotkey: Super + Alt + C",
+   "kw": "shortcut hotkey keys Super + Alt + C",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Back to the size it had before",
+   "sub": "Hotkey: Super + Alt + B",
+   "kw": "shortcut hotkey keys Super + Alt + B",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Snap a window to half the screen",
+   "sub": "Hotkey: Super + ← / →",
+   "kw": "shortcut hotkey keys Super + ← / →",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Maximize / restore a window",
+   "sub": "Hotkey: Super + ↑ / ↓",
+   "kw": "shortcut hotkey keys Super + ↑ / ↓",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Move a window to the other screen",
+   "sub": "Hotkey: Super + Shift + ← / →",
+   "kw": "shortcut hotkey keys Super + Shift + ← / →",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "See all your desktops (task view)",
+   "sub": "Hotkey: Super + Tab",
+   "kw": "shortcut hotkey keys Super + Tab",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Switch desktops",
+   "sub": "Hotkey: Super + Ctrl + ← / →",
+   "kw": "shortcut hotkey keys Super + Ctrl + ← / →",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Open the app pinned at that spot on the taskbar",
+   "sub": "Hotkey: Super + 1 … 9",
+   "kw": "shortcut hotkey keys Super + 1 … 9",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Project / display modes",
+   "sub": "Hotkey: Super + P",
+   "kw": "shortcut hotkey keys Super + P",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Run a command",
+   "sub": "Hotkey: Super + R",
+   "kw": "shortcut hotkey keys Super + R",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Lucid Assistant (Copilot on Windows)",
+   "sub": "Hotkey: Super + C",
+   "kw": "shortcut hotkey keys Super + C",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Accessibility settings",
+   "sub": "Hotkey: Super + U",
+   "kw": "shortcut hotkey keys Super + U",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Quick links (Settings › System)",
+   "sub": "Hotkey: Super + X",
+   "kw": "shortcut hotkey keys Super + X",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Magnifier zoom in / out",
+   "sub": "Hotkey: Super + +  /  Super + −",
+   "kw": "shortcut hotkey keys Super + +  /  Super + −",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Screen reader on or off",
+   "sub": "Hotkey: Super + Ctrl + Enter",
+   "kw": "shortcut hotkey keys Super + Ctrl + Enter",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Screen capture bar — screenshot or record",
+   "sub": "Hotkey: Print Screen",
+   "kw": "shortcut hotkey keys Print Screen",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Snip an area (saved and copied)",
+   "sub": "Hotkey: Super + Shift + S",
+   "kw": "shortcut hotkey keys Super + Shift + S",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Start / stop recording",
+   "sub": "Hotkey: Super + Alt + R",
+   "kw": "shortcut hotkey keys Super + Alt + R",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Capture bar, ready to record (Game Bar)",
+   "sub": "Hotkey: Super + G",
+   "kw": "shortcut hotkey keys Super + G",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Lucid Task Manager",
+   "sub": "Hotkey: Ctrl + Shift + Esc",
+   "kw": "shortcut hotkey keys Ctrl + Shift + Esc",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "System monitor",
+   "sub": "Hotkey: Ctrl + Alt + Delete",
+   "kw": "shortcut hotkey keys Ctrl + Alt + Delete",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Switch windows",
+   "sub": "Hotkey: Alt + Tab",
+   "kw": "shortcut hotkey keys Alt + Tab",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Close a window",
+   "sub": "Hotkey: Alt + F4",
+   "kw": "shortcut hotkey keys Alt + F4",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Force quit — click a frozen window to close it",
+   "sub": "Hotkey: Ctrl + Alt + X",
+   "kw": "shortcut hotkey keys Ctrl + Alt + X",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Terminal",
+   "sub": "Hotkey: Ctrl + Alt + T",
+   "kw": "shortcut hotkey keys Ctrl + Alt + T",
+   "icon": "input-keyboard-symbolic",
+   "cmd": "lucid-settings --page hotkeys",
+   "kind": "hotkey"
+  },
+  {
+   "name": "Command Deck",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme command deck",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply command-deck",
+   "kind": "look"
+  },
+  {
+   "name": "Dream Deck",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme dream deck",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply dream-deck",
+   "kind": "look"
+  },
+  {
+   "name": "Night Drive",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme night drive",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply night-drive",
+   "kind": "look"
+  },
+  {
+   "name": "Obsidian",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme obsidian",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply obsidian",
+   "kind": "look"
+  },
+  {
+   "name": "Crimson Ops",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme crimson ops",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply crimson-ops",
+   "kind": "look"
+  },
+  {
+   "name": "Arctic",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme arctic",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply arctic",
+   "kind": "look"
+  },
+  {
+   "name": "Overclock",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme overclock",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply overclock",
+   "kind": "look"
+  },
+  {
+   "name": "Stealth",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme stealth",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply stealth",
+   "kind": "look"
+  },
+  {
+   "name": "Emerald",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme emerald",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply emerald",
+   "kind": "look"
+  },
+  {
+   "name": "Sage",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme sage",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply sage",
+   "kind": "look"
+  },
+  {
+   "name": "Nebula",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme nebula",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply nebula",
+   "kind": "look"
+  },
+  {
+   "name": "Lucid Mint",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme lucid mint",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply lucid-mint",
+   "kind": "look"
+  },
+  {
+   "name": "Lucid hotkeys",
+   "sub": "The same hotkeys as Windows. Full list in Help.",
+   "kw": "Getting around",
+   "icon": "lucid-os",
+   "cmd": "lucid-welcome --page help",
+   "kind": "feature"
+  },
+  {
+   "name": "Widgets",
+   "sub": "Super+W, or pin them to the desktop.",
+   "kw": "Getting around",
+   "icon": "lucid-os",
+   "cmd": "lucid-widgets",
+   "kind": "feature"
+  },
+  {
+   "name": "Lucid size and Screen size",
+   "sub": "Make everything bigger or fit more on screen.",
+   "kw": "Getting around",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page personalize",
+   "kind": "feature"
+  },
+  {
+   "name": "Animations switch",
+   "sub": "Turn animations off for an instant feel. Settings › Personalization.",
+   "kw": "Getting around",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page personalize",
+   "kind": "feature"
+  },
+  {
+   "name": "Lucid Transfer",
+   "sub": "Bring your files, Wi-Fi, wallpaper, games and programs from Windows or a Mac.",
+   "kw": "Moving in",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page transfer",
+   "kind": "feature"
+  },
+  {
+   "name": "PIN and face sign-in",
+   "sub": "For the sign-in screen, lock screen and admin prompts.",
+   "kw": "Security and privacy",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page signin",
+   "kind": "feature"
+  },
+  {
+   "name": "Saved passwords, sealed",
+   "sub": "Your computer's security chip keeps them safe and unlocks them with your PIN or face.",
+   "kw": "Security and privacy",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page signin",
+   "kind": "feature"
+  },
+  {
+   "name": "Firewall and lock screen",
+   "sub": "In Privacy & security.",
+   "kw": "Security and privacy",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page privacy",
+   "kind": "feature"
+  },
+  {
+   "name": "Thunderbolt protection",
+   "sub": "New Thunderbolt devices ask first.",
+   "kw": "Security and privacy",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page thunderbolt",
+   "kind": "feature"
+  },
+  {
+   "name": "Home Tunnel",
+   "sub": "A locked tunnel from your devices to your home internet. You own both ends.",
+   "kw": "Security and privacy",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page vpn",
+   "kind": "feature"
+  },
+  {
+   "name": "VPNs",
+   "sub": "Add any VPN from its file and turn it on with one switch.",
+   "kw": "Security and privacy",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page vpn",
+   "kind": "feature"
+  },
+  {
+   "name": "Windows box",
+   "sub": "A full Windows desktop in a Lucid window, or Windows programs in their own windows.",
+   "kw": "Apps, Windows and Mac",
+   "icon": "lucid-os",
+   "cmd": "lucid-windows",
+   "kind": "feature"
+  },
+  {
+   "name": "Steam with automatic Proton",
+   "sub": "Each game gets the version that works best.",
+   "kw": "Gaming",
+   "icon": "lucid-os",
+   "cmd": "steam",
+   "kind": "feature"
+  },
+  {
+   "name": "Graphics and Sharper games",
+   "sub": "Power modes, built-in graphics memory and FSR.",
+   "kw": "Gaming",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page graphics",
+   "kind": "feature"
+  },
+  {
+   "name": "Game Ready Check",
+   "sub": "Checks your computer for gaming.",
+   "kw": "Gaming",
+   "icon": "lucid-os",
+   "cmd": "lucid-games",
+   "kind": "feature"
+  },
+  {
+   "name": "Lucid Task Manager",
+   "sub": "Ctrl+Shift+Esc.",
+   "kw": "Help and care",
+   "icon": "lucid-os",
+   "cmd": "lucid-task-manager",
+   "kind": "feature"
+  },
+  {
+   "name": "Report a problem",
+   "sub": "Opens your email with the details filled in.",
+   "kw": "Help and care",
+   "icon": "lucid-os",
+   "cmd": "lucid-report-problem",
+   "kind": "feature"
+  },
+  {
+   "name": "Display Modes",
+   "sub": "Super+P: Duplicate, Extend, Omni or one screen. Three looks to pick from.",
+   "kw": "Your computer",
+   "icon": "lucid-os",
+   "cmd": "lucid-display-modes",
+   "kind": "feature"
+  },
+  {
+   "name": "USB4 and Thunderbolt",
+   "sub": "Fast drives and DisplayPort screens.",
+   "kw": "Your computer",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page thunderbolt",
+   "kind": "feature"
+  },
+  {
+   "name": "eGPU",
+   "sub": "External graphics cards.",
+   "kw": "Your computer",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page graphics",
+   "kind": "feature"
+  },
+  {
+   "name": "Display controls",
+   "sub": "Fastest refresh rate, Adaptive-Sync, 10-bit color, color profiles and monitor controls.",
+   "kw": "Your computer",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page display",
+   "kind": "feature"
+  }
+ ]
+}

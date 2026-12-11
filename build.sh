@@ -49,6 +49,7 @@ fi
 
 # 3. Lucid OS files + branding
 step "Lucid OS branding and tools"
+python3 "$HERE/tools/make-search-index.py" || { echo "search index failed"; exit 1; }
 cp -a "$HERE/overlay/." "$CH/"
 # Build stamp: Update Lucid compares this with the newest release.
 # What's New must be valid, or Welcome can't show it.

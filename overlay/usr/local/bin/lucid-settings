@@ -134,6 +134,21 @@ def btn(label, primary=False, cb=None):
     return ui.button(label, primary, cb)
 
 
+def deep_keywords():
+    """Every setting, look and sub-page name, filed under the Settings page that has it (from search.json)."""
+    out = {}
+    try:
+        items = json.load(open("/usr/share/lucid/search.json"))["items"]
+    except Exception:
+        return out
+    for it in items:
+        m = re.match(r"^lucid-settings --page (\w+)", it.get("cmd", ""))
+        key = SUB.get(m.group(1), m.group(1)) if m else ("personalize" if it.get("kind") == "look" else None)
+        if key:
+            out[key] = out.get(key, "") + " " + it["name"] + " " + it.get("kw", "")
+    return out
+
+
 # ----------------------------------------------------------------- the window
 PAGES = [
     # key, title, icon, keywords
@@ -216,7 +231,7 @@ class Settings(Adw.Application):
             b = Gtk.Box(spacing=12)
             b.append(Gtk.Image(icon_name=icon, pixel_size=18))
             b.append(Gtk.Label(label=title, xalign=0))
-            r.set_child(b); r.key = key; r.kw = (title + " " + kw).lower()
+            r.set_child(b); r.key = key; r.kw = (title + " " + kw + " " + deep_keywords().get(key, "")).lower().replace("'", "")
             self.nav.append(r); self.rows[key] = r
         self.nav.connect("row-selected", lambda lb, r: r and not getattr(self, "_syncing", False) and self.show(r.key))
         sc = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
@@ -245,7 +260,7 @@ class Settings(Adw.Application):
         q = e.get_text().strip().lower()
         first = None
         for key, r in self.rows.items():
-            vis = not q or all(w in r.kw for w in q.split())
+            vis = not q or all(w in r.kw for w in q.replace("'", "").split())
             r.set_visible(vis)
             if vis and first is None:
                 first = r
@@ -1727,6 +1742,11 @@ class Settings(Adw.Application):
         sw.connect("notify::active", set_anim)
         box.append(row("Animations", "Windows, menus and Lucid apps move smoothly. Turn off and everything appears "
                        "instantly, which feels faster on lighter laptops.", sw, icon="preferences-desktop-effects-symbolic"))
+        glass = Gtk.Switch(active=not ui.look_get("menu_solid", False))
+        glass.connect("notify::active", lambda w, _p: (ui.look_set("menu_solid", not w.get_active()),
+                                                       self.toast("Lucid Spaces is see-through" if w.get_active() else "Lucid Spaces is solid")))
+        box.append(row("See-through menu", "Lucid Spaces as glass with a soft shadow. Turn off for a solid menu.", glass,
+                       icon="lucid-os-symbolic"))
         box.append(lookpage.LookPage(lambda: self.win))
         box.append(group("Background"))
         box.append(row("Choose a picture", "Your own photo as the background", icon="preferences-desktop-wallpaper-symbolic", on_click=self.pick_wallpaper))

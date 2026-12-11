@@ -1,6 +1,17 @@
 {
   "updates": [
     {
+      "id": 26,
+      "date": "Dec 10, 2026",
+      "title": "Search everything, a solid menu choice and a shorter What's New",
+      "items": [
+        "Search finds everything in Lucid: every setting, every look, every Welcome page, features and hotkeys. Type in Lucid Spaces or in Settings.",
+        "Pick a look from search: type its name, like Command Deck, and choose it.",
+        "See-through menu choice in Settings › Personalization: glass with a soft shadow, or solid.",
+        "What's New shows the newest update and the two before it. Older ones move to the Update archive."
+      ]
+    },
+    {
       "id": 25,
       "date": "Dec 10, 2026",
       "title": "Home Tunnel, VPNs, a faster menu and an Animations switch",
@@ -286,6 +297,16 @@
         [
           "Animations switch",
           "Turn animations off for an instant feel. Settings › Personalization.",
+          "lucid-settings --page personalize"
+        ],
+        [
+          "Search everything",
+          "Type in Lucid Spaces or Settings to find any setting, look, page or hotkey.",
+          ""
+        ],
+        [
+          "See-through menu",
+          "Glass or solid Lucid Spaces. Settings › Personalization.",
           "lucid-settings --page personalize"
         ]
       ]
