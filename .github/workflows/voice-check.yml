@@ -10,7 +10,6 @@ jobs:
       - name: Install and speak, the way Lucid does
         run: |
           set -e
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           python3 -m venv /tmp/env
           /tmp/env/bin/pip install -q --no-cache-dir --require-hashes --only-binary :all: -r overlay/usr/share/lucid/voice-requirements.txt
           sha=$(grep -oP 'PACK_SHA = "\K[0-9a-f]+' overlay/usr/local/sbin/lucid-voices-admin)
@@ -20,7 +19,7 @@ jobs:
           mkdir -p /tmp/out
           for v in malik john joe simone norma kristin; do
             /tmp/env/bin/python3 overlay/usr/lib/lucid/voice.py say --voice $v --out /tmp/out/$v.wav "Hi, I'm here to help you install Lucid. I can pack up your files and bring everything over, or we can start fresh."
-            ffmpeg -loglevel error -y -i /tmp/out/$v.wav -b:a 128k /tmp/out/$v.mp3; ls -la /tmp/out/$v.wav
+            ls -la /tmp/out/$v.wav
           done
       - uses: actions/upload-artifact@v4
-        with: {name: voices, path: /tmp/out/*.mp3}
+        with: {name: voices, path: /tmp/out/*.wav}
