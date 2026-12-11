@@ -163,7 +163,7 @@ if [ -x /usr/local/bin/lucid-settings ]; then
            /usr/share/applications/org.gnome.PowerStats.desktop /usr/share/applications/pavucontrol.desktop \
            /usr/share/applications/cinnamon-onscreen-keyboard.desktop \
            /usr/share/applications/cinnamon-display-panel.desktop /usr/share/applications/cinnamon-color-panel.desktop \
-           /usr/share/applications/cinnamon-network-panel.desktop; do
+           /usr/share/applications/cinnamon-network-panel.desktop /usr/share/applications/org.gnome.Evince.desktop; do
     [ -f "$f" ] || continue
     o=/usr/local/share/applications/$(basename "$f")
     grep -v '^NoDisplay=' "$f" | sed '0,/^\[Desktop Entry\]/s//[Desktop Entry]\nNoDisplay=true/' > "$o"

@@ -1407,6 +1407,14 @@
    "icon": "lucid-os",
    "cmd": "lucid-settings --page storage",
    "kind": "feature"
+  },
+  {
+   "name": "Lucid Reader",
+   "sub": "Read PDFs, comics and documents in Lucid's look.",
+   "kw": "Lucid Reader",
+   "icon": "lucid-os",
+   "cmd": "lucid-reader",
+   "kind": "feature"
   }
  ]
 }

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Lucid Reader: Lucid's PDF and document reader (the document viewer, in Lucid's own look).
+GTK_THEME=Lucid-Reader exec evince "$@"

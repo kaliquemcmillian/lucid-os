@@ -1,6 +1,16 @@
 {
   "updates": [
     {
+      "id": 33,
+      "date": "Dec 11, 2026",
+      "title": "Lucid Reader",
+      "items": [
+        "The PDF viewer is now Lucid Reader, in Lucid's own midnight and violet look, with its own icon.",
+        "It reads PDFs, comics (CBZ, CBR) and other documents. Find it in the menu, or right-click a PDF › Open With › Lucid Reader.",
+        "PDFs still open in your browser when you double-click them."
+      ]
+    },
+    {
       "id": 32,
       "date": "Dec 11, 2026",
       "title": "Lucid cleans up after itself",
@@ -632,6 +642,16 @@
           "Clean up after every update",
           "Removes what Lucid no longer needs after each update, and shows what it cleaned.",
           "lucid-settings --page storage"
+        ]
+      ]
+    },
+    {
+      "group": "Lucid Reader",
+      "items": [
+        [
+          "Lucid Reader",
+          "Read PDFs, comics and documents in Lucid's look.",
+          "lucid-reader"
         ]
       ]
     }
