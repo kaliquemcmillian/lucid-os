@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Lucid Transfer
-Comment=Bring your files, Wi-Fi, wallpaper, games and programs from Windows
+Comment=Bring your files, Wi-Fi, wallpaper, games and programs from Windows, Mac or another Linux
 Exec=lucid-settings --page transfer
 Icon=lucid-transfer
 Terminal=false
 Categories=Settings;System;
-Keywords=transfer;move;migrate;windows;import;files;backup;restore;old pc;
+Keywords=transfer;move;migrate;windows;mac;linux;mint;ubuntu;pop os;fedora;import;files;backup;restore;old pc;

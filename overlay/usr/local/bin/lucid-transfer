@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Lucid Transfer — bring your files, Wi-Fi, wallpaper, Steam games and programs over from Windows.
+"""Lucid Transfer — bring your files, Wi-Fi, wallpaper, Steam games and programs over from Windows, Mac or another Linux.
 
 Part of Lucid Settings (Accounts › Lucid Transfer) and the Welcome screen.
   lucid-transfer          open it (in Settings)
@@ -93,7 +93,7 @@ class Transfer:
             return
         self.src = None
         self.clear()
-        self.box.append(lab("Bring your stuff from Windows or Mac", "ltr-big"))
+        self.box.append(lab("Bring your stuff from Windows, Mac or Linux", "ltr-big"))
         self.box.append(lab("Lucid copies your files, Wi-Fi, wallpaper and Steam games, and shows how to get each program back. "
                             "Nothing is overwritten, and nothing on your old computer is changed.", "ltr-dim"))
         wait = Gtk.Box(spacing=8)
@@ -101,21 +101,27 @@ class Transfer:
         wait.append(sp)
         wait.append(lab("Looking for your stuff…", "ltr-dim"))
         self.box.append(wait)
-        ui.run_bg(lambda: (tr.sources(), tr.windows_partitions(), tr.load_state()), self.show_sources)
+        ui.run_bg(lambda: (tr.sources(), tr.windows_partitions(), tr.load_state(), tr.linux_partitions()), self.show_sources)
 
     def show_sources(self, r):
         if isinstance(r, Exception):
-            r = ([], [], {})
-        found, parts, state = r
+            r = ([], [], {}, [])
+        found, parts, state, lparts = r
         self.clear()
-        self.box.append(lab("Bring your stuff from Windows or Mac", "ltr-big"))
+        self.box.append(lab("Bring your stuff from Windows, Mac or Linux", "ltr-big"))
         self.box.append(lab("Lucid copies your files, Wi-Fi, wallpaper and Steam games, and shows how to get each program back. "
                             "Nothing is overwritten, and nothing on your old computer is changed.", "ltr-dim"))
         for s in found:
             m = s["man"]
             if s["type"] == "pack":
                 title = "Lucid Transfer pack on %s" % s["drive"]
-                sub = "From %s, packed %s" % (m.get("computer") or ("your Mac" if m.get("from") == "Mac" else "your Windows PC"), m.get("made", "").split(" ")[0])
+                old = {"Mac": "your Mac", "Linux": "your Linux computer"}.get(m.get("from"), "your Windows PC")
+                sub = "From %s, packed %s" % (m.get("computer") or old, m.get("made", "").split(" ")[0])
+                if m.get("from") == "Linux" and m.get("distro"):
+                    sub += " (%s)" % m["distro"]
+            elif s["type"] == "linux":
+                title = "%s: %s" % (m.get("distro") or "Linux", s["user"])
+                sub = "Your stuff is still on your old Linux (%s). Lucid only reads it." % s["drive"]
             else:
                 title = "Windows drive: %s" % s["user"]
                 sub = "Your files are still on your old Windows (%s)" % s["drive"]
@@ -133,6 +139,7 @@ class Transfer:
         if not found:
             self.box.append(card(lab("Plug in your Lucid Transfer drive", "ltr-h"),
                                  lab("Made one yet? On Windows, open Get Lucid OS and choose Lucid Transfer. On a Mac, open Lucid Transfer for Mac. "
+                                     "On another Linux, install Lucid Transfer for Linux. "
                                      "It packs your stuff onto a USB or external drive.", "ltr-dim")))
         for p in parts:
             row = Gtk.Box(spacing=12)
@@ -140,6 +147,16 @@ class Transfer:
             col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
             col.append(lab("Look on %s (%s)" % (p["label"] or "a Windows drive", gb(p["size"])), "ltr-h"))
             col.append(lab("If Windows is still on this computer, Lucid can bring your stuff straight from it. Read-only.", "ltr-dim"))
+            row.append(col)
+            row.append(btn("Look", cb=lambda p=p: self.mount(p)))
+            self.box.append(card(row))
+        for p in lparts:
+            row = Gtk.Box(spacing=12)
+            row.append(Gtk.Image(icon_name="drive-harddisk-symbolic", pixel_size=28))
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+            col.append(lab("Look on %s (%s, %s)" % (p["label"] or "a Linux drive", gb(p["size"]), p["fs"]), "ltr-h"))
+            col.append(lab("If your old Linux (Mint, Ubuntu, Pop!_OS, Fedora…) is still on this computer, Lucid can bring everything "
+                           "straight from it. Read-only: your old Linux isn't changed.", "ltr-dim"))
             row.append(col)
             row.append(btn("Look", cb=lambda p=p: self.mount(p)))
             self.box.append(card(row))
@@ -184,6 +201,32 @@ class Transfer:
         if self.fchecks:
             self.box.append(fc)
 
+        # Other folders in the old home folder (Linux)
+        self.xchecks = {}
+        extra = m.get("extra") or {}
+        if extra:
+            xc = card(lab("YOUR OTHER FOLDERS", "ltr-sec"),
+                      lab("Folders you made yourself in your home folder. Each one comes over with the same name.", "ltr-dim"))
+            for name in extra:
+                p = tr.extra_path(s, name)
+                if not p or not os.path.isdir(p):
+                    continue
+                row = Gtk.Box(spacing=10)
+                cb = Gtk.CheckButton(active=True)
+                row.append(cb)
+                row.append(lab(name, "ltr-h"))
+                size = lab("…", "ltr-dim", wrap=False)
+                size.set_hexpand(True)
+                size.set_xalign(1)
+                row.append(size)
+                xc.append(row)
+                key = "x:" + name
+                self.fchecks[key] = [cb, 0]
+                self.xchecks[name] = key
+                ui.run_bg(lambda p=p: tr.tree_size(p), lambda r, key=key, size=size: self.got_size(key, size, r))
+            if self.xchecks:
+                self.box.append(xc)
+
         # Your Windows (slim clone)
         self.clone_cb = None
         vhdx, info = tr.clone_info(s)
@@ -223,7 +266,7 @@ class Transfer:
             row.append(self.wifi_cb)
             col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, spacing=6)
             col.append(lab("Wi-Fi networks (%d)" % m.get("wifi_count", 0), "ltr-h"))
-            col.append(lab("Type the Wi-Fi code Lucid Transfer showed you on Windows.", "ltr-dim"))
+            col.append(lab("Type the code Lucid Transfer showed you" + (" (it unlocks your keys too)." if m.get("keys_file") else "."), "ltr-dim"))
             self.code = Gtk.Entry(placeholder_text="XXXX-XXXX", max_length=12)
             self.code.add_css_class("ltr-code")
             col.append(self.code)
@@ -231,6 +274,56 @@ class Transfer:
             sc.append(row)
         elif m.get("windows_drive"):
             sc.append(lab("Wi-Fi passwords can't be read from a Windows drive. Pick your network from the panel once.", "ltr-dim"))
+        elif s["type"] == "linux":
+            row = Gtk.Box(spacing=10)
+            self.wifi_cb = Gtk.CheckButton(active=True)
+            row.append(self.wifi_cb)
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+            col.append(lab("Wi-Fi networks", "ltr-h"))
+            col.append(lab("Your old Linux keeps Wi-Fi passwords locked to admins, so Lucid asks for your password once to read them.", "ltr-dim"))
+            row.append(col)
+            sc.append(row)
+
+        # App settings, browsers, Flatpak app data (Linux)
+        self.set_cb = None
+        self.set_items = m.get("settings") or []
+        self.set_size = 0
+        if self.set_items:
+            row = Gtk.Box(spacing=10)
+            self.set_cb = Gtk.CheckButton(active=True)
+            row.append(self.set_cb)
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+            col.append(lab("Your app settings", "ltr-h"))
+            br = (" Browsers: %s, with bookmarks, saved passwords, history and open tabs." % ", ".join(m["browsers"])) if m.get("browsers") else ""
+            col.append(lab("Each app opens the way you left it: themes, fonts, editors, launchers, mail and game saves." + br +
+                           " Where Lucid already had a setting, Lucid's copy is kept beside yours.", "ltr-dim"))
+            row.append(col)
+            ssz = lab("…", "ltr-dim", wrap=False)
+            row.append(ssz)
+            sc.append(row)
+
+            def got(r, ssz=ssz):
+                self.set_size = 0 if isinstance(r, Exception) else r[0]
+                ssz.set_text(gb(self.set_size))
+            ui.run_bg(lambda: tr.settings_size(s, self.set_items), got)
+
+        # Keys (off unless you turn it on)
+        self.key_cb = self.key_code = None
+        if m.get("keys") or m.get("keys_file"):
+            row = Gtk.Box(spacing=10)
+            self.key_cb = Gtk.CheckButton(active=False)
+            row.append(self.key_cb)
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, spacing=6)
+            col.append(lab("Your keys and saved passwords", "ltr-h"))
+            col.append(lab("SSH keys, GPG keys and the login keyring (passwords apps saved). Off unless you want them. "
+                           "Only you can read them on Lucid.", "ltr-dim"))
+            if m.get("keys_file") and self.code is None:
+                col.append(lab("Type the code Lucid Transfer showed you.", "ltr-dim"))
+                self.key_code = Gtk.Entry(placeholder_text="XXXX-XXXX", max_length=12)
+                self.key_code.add_css_class("ltr-code")
+                col.append(self.key_code)
+            row.append(col)
+            sc.append(row)
         self.wall_cb = self.wall_use = None
         if tr.wallpaper_path(s) and os.path.isfile(tr.wallpaper_path(s)):
             row = Gtk.Box(spacing=10)
@@ -246,7 +339,7 @@ class Transfer:
             sw_box.append(self.wall_use)
             row.append(sw_box)
             sc.append(row)
-        if m.get("browsers"):
+        if m.get("browsers") and not self.set_items:
             sc.append(lab("Browser passwords and bookmarks (%s) come back when you sign in to your browser." % ", ".join(m["browsers"]), "ltr-dim"))
         if sc.get_first_child().get_next_sibling():
             self.box.append(sc)
@@ -278,6 +371,13 @@ class Transfer:
         go.append(btn("Bring it in", True, self.start))
         self.box.append(go)
 
+        # Apps from the old Linux: get them back from Lucid's app sources
+        if m.get("pkgs") or m.get("flatpaks"):
+            ac = card(lab("YOUR APPS", "ltr-sec"), lab("Checking which of your apps Lucid already has…", "ltr-dim"))
+            self.box.append(ac)
+            ui.run_bg(lambda: (tr.missing_packages(m.get("pkgs") or []), sorted(set(m.get("flatpaks") or []) - tr.flatpak_installed())),
+                      lambda r, ac=ac: self.show_linux_apps(ac, r))
+
         # Programs (each has its own button; doesn't need the Bring button)
         apps = m.get("apps") or []
         if apps:
@@ -294,6 +394,46 @@ class Transfer:
             for a in shown[:150]:
                 pc.append(self.app_row(a))
             self.box.append(pc)
+
+    def show_linux_apps(self, ac, r):
+        while ac.get_first_child():
+            ac.remove(ac.get_first_child())
+        ac.append(lab("YOUR APPS", "ltr-sec"))
+        if isinstance(r, Exception):
+            ac.append(lab("Couldn't check your apps right now.", "ltr-dim"))
+            return
+        (can, cant), flats = r
+        if not can and not flats:
+            ac.append(lab("✓ Lucid already has every app from your old Linux." if not cant else
+                          "Lucid already has the rest of your apps.", "ltr-ok"))
+        else:
+            ac.append(lab("Apps don't copy over, but your settings do. Get your apps back here and they open with your settings.", "ltr-dim"))
+            n = len(can) + len(flats)
+            allb = btn("Get all %d" % n, True, lambda: self.get_linux_apps(can, flats))
+            allb.set_halign(Gtk.Align.START)
+            ac.append(allb)
+            names = can + flats
+            ac.append(lab(", ".join(names[:150]) + (" and %d more" % (len(names) - 150) if len(names) > 150 else ""), "ltr-dim"))
+        if cant:
+            ac.append(lab("Not in Lucid's app sources (get these from their makers' sites): " + ", ".join(cant[:80]), "ltr-warn"))
+
+    def get_linux_apps(self, pkgs, flats):
+        self.toast("Getting your apps… Lucid asks for your password once")
+        if self.spin:
+            self.spin.set_spinning(True)
+
+        def work():
+            ok = tr.install_packages(pkgs) if pkgs else True
+            bad = [i for i in flats if not tr.flatpak_install(i)]
+            return ok and not bad
+
+        def done(ok):
+            if self.spin:
+                self.spin.set_spinning(False)
+            self.toast("Done: your apps are in the menu" if ok is True else "Some apps didn't install. Check your internet and try again.")
+            if self.src and not self.running:
+                self.choose(self.src)
+        ui.run_bg(work, done)
 
     def got_size(self, fid, label, r):
         if isinstance(r, Exception):
@@ -355,10 +495,19 @@ class Transfer:
     # ------------------------------------------------------------ 3. bringing it in
     def start(self):
         s = self.src
-        folders = [fid for fid, (cb, _) in self.fchecks.items() if cb.get_active()]
+        folders = [fid for fid, (cb, _) in self.fchecks.items() if cb.get_active() and not fid.startswith("x:")]
+        extras = [n for n, k in self.xchecks.items() if self.fchecks[k][0].get_active()]
         games = [g for cb, g in self.gchecks if cb.get_active()]
+        settings = self.set_items if self.set_cb and self.set_cb.get_active() else []
+        keys = bool(self.key_cb and self.key_cb.get_active())
+        code_box = self.key_code or (self.code if s["man"].get("keys_file") else None)
+        key_code = code_box.get_text().strip() if code_box else None
+        if keys and code_box is not None and not key_code:
+            self.toast("Type your code, or untick your keys")
+            return
         nets = None
-        if self.wifi_cb and self.wifi_cb.get_active():
+        linux_wifi = s["type"] == "linux" and self.wifi_cb and self.wifi_cb.get_active()
+        if self.wifi_cb and self.wifi_cb.get_active() and not linux_wifi:
             code = self.code.get_text().strip()
             if not code:
                 self.toast("Type your Wi-Fi code, or untick Wi-Fi")
@@ -379,7 +528,8 @@ class Transfer:
             return
         wall = bool(self.wall_cb and self.wall_cb.get_active())
         use_wall = bool(self.wall_use and self.wall_use.get_active())
-        total = sum(self.fchecks[f][1] for f in folders) + sum(g.get("size") or 0 for g in games)
+        total = sum(self.fchecks[f][1] for f in folders) + sum(g.get("size") or 0 for g in games) \
+            + sum(self.fchecks[self.xchecks[n]][1] for n in extras) + (self.set_size if settings else 0)
         if clone:
             total += tr.clone_info(s)[1].get("bytes") or 0
         dest_free = os.statvfs(os.path.expanduser("~"))
@@ -416,11 +566,17 @@ class Transfer:
                                        name and self.now.set_text(name), False)[3])
 
         def work():
-            res = {"skipped": [], "wifi": None, "wall": None, "files": [], "games": []}
+            res = {"skipped": [], "wifi": None, "wall": None, "files": [], "games": [], "settings": None, "keys": None}
             cancel = self.cancel.is_set
-            if nets:
+            nets_now = nets
+            if linux_wifi:
                 try:
-                    res["wifi"] = tr.add_wifi(nets)
+                    nets_now = tr.linux_wifi(s)
+                except Exception:
+                    res["wifi_failed"] = True
+            if nets_now:
+                try:
+                    res["wifi"] = tr.add_wifi(nets_now)
                 except Exception:
                     res["wifi_failed"] = True
             if wall:
@@ -431,13 +587,32 @@ class Transfer:
             for fid in folders:
                 if cancel():
                     break
-                if tr.copy_tree(tr.folder_path(s, fid), tr.user_dir(fid), progress, cancel, res["skipped"]):
+                if tr.copy_tree(tr.folder_path(s, fid), tr.user_dir(fid), progress, cancel, res["skipped"], tag=tr.from_name(s)):
                     res["files"].append(fid)
+            for n in extras:
+                if cancel():
+                    break
+                if tr.copy_tree(tr.extra_path(s, n), os.path.join(os.path.expanduser("~"), n), progress, cancel, res["skipped"],
+                                tag=tr.from_name(s), keep_mode=True):
+                    res["files"].append(n)
+            if settings and not cancel():
+                GLib.idle_add(lambda: (self.now.set_text("Your app settings…"), False)[1])
+                res["settings"] = len(tr.bring_settings(s, settings, progress, cancel, res["skipped"]))
+            if keys and not cancel():
+                try:
+                    tr.bring_keys(s, key_code, progress, cancel, res["skipped"])
+                    res["keys"] = True
+                except tr.WrongCode:
+                    res["keys"] = "code"
+                except Exception:
+                    res["keys"] = False
             for g in games:
                 if cancel():
                     break
                 if tr.bring_game(s, g, progress, cancel, res["skipped"]):
                     res["games"].append(g["name"])
+            if games and not cancel():
+                tr.bring_steam_userdata(s, progress, cancel, res["skipped"])
             if clone and not cancel():
                 GLib.idle_add(lambda: (self.now.set_text("Setting up your Windows…"), False)[1])
                 res["clone_err"] = tr.bring_windows(s, progress, cancel)
@@ -469,6 +644,14 @@ class Transfer:
             lines.append("! Wi-Fi couldn't be saved right now. Press Bring it in again later to retry.")
         if r["wall"]:
             lines.append("✓ Wallpaper saved in Pictures › Wallpapers")
+        if r.get("settings"):
+            lines.append("✓ App settings: %d apps. Sign out and back in once so everything picks them up." % r["settings"])
+        if r.get("keys") is True:
+            lines.append("✓ Your keys and saved passwords are in, readable only by you")
+        elif r.get("keys") == "code":
+            lines.append("! Keys: that code doesn't match. Check it and press Bring it in again.")
+        elif r.get("keys") is False:
+            lines.append("! Your keys couldn't be brought in. Press Bring it in again to retry.")
         if r["games"]:
             lines.append("✓ Steam games: " + ", ".join(r["games"]) + ". Open Steam and they show up as installed.")
         if r.get("clone"):
@@ -521,7 +704,7 @@ def watch():
                 told.add(s["id"])
                 r = subprocess.run(["notify-send", "--app-name=Lucid", "-i", "lucid-transfer", "--wait",
                                     "-A", "open=Bring it in", "Your Lucid Transfer drive is here",
-                                    "Bring in your files, Wi-Fi and games from Windows."],
+                                    "Bring in your files, settings, Wi-Fi and games from your old computer."],
                                    capture_output=True, text=True, timeout=3600)
                 if r.stdout.strip() == "open":
                     subprocess.Popen(["lucid-settings", "--page", "transfer"], start_new_session=True)

@@ -2351,7 +2351,7 @@ class Settings(Adw.Application):
         name = USER.pw_gecos.split(",")[0] or USER.pw_name
         box.append(row(name, "Local account · " + USER.pw_name, icon="avatar-default-symbolic"))
         box.append(row("Sign-in options", "Password, PIN and face", icon="lucid-signin", on_click=lambda: self.show("signin")))
-        box.append(row("Lucid Transfer", "Bring your stuff from Windows", icon="lucid-transfer", on_click=lambda: self.show("transfer")))
+        box.append(row("Lucid Transfer", "Bring your stuff from Windows, Mac or Linux", icon="lucid-transfer", on_click=lambda: self.show("transfer")))
         box.append(row("Change your picture", None, icon="camera-photo-symbolic", on_click=self.pick_face))
         box.append(row("Change your password", None, icon="dialog-password-symbolic", on_click=lambda: launch([CS, "user"])))
         box.append(row("Other people on this computer", None, icon="system-users-symbolic", on_click=lambda: launch([CS, "users"])))

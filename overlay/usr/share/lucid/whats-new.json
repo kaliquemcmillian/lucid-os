@@ -1,6 +1,20 @@
 {
   "updates": [
     {
+      "id": 30,
+      "date": "Dec 11, 2026",
+      "title": "Move in from another Linux",
+      "items": [
+        "Lucid Transfer now brings everything over from Linux Mint, Ubuntu, Pop!_OS, Debian or Fedora.",
+        "Same computer: if your old Linux is on another drive, Lucid finds it and brings everything straight over. It only reads, so your old Linux isn't changed.",
+        "Another computer: Lucid Transfer for Linux (a .deb for Mint, Ubuntu, Pop!_OS and Debian, an .rpm for Fedora) packs everything onto a USB or external drive.",
+        "Comes over: your folders, the other folders you made, app settings, browsers with bookmarks, passwords and open tabs, Steam games with their Proton saves, Wi-Fi and wallpaper.",
+        "Your apps: Lucid checks your old app list and gets back the ones it doesn't have yet in one tap.",
+        "Your keys (SSH, GPG and saved passwords) only come if you turn them on, and are locked with a code on the drive.",
+        "Nothing is lost: where Lucid already had a file or setting, its copy is kept beside yours."
+      ]
+    },
+    {
       "id": 29,
       "date": "Dec 11, 2026",
       "title": "Faster Lucid, Lucid Bluetooth and one-tap apps",
@@ -391,7 +405,7 @@
       "items": [
         [
           "Lucid Transfer",
-          "Bring your files, Wi-Fi, wallpaper, games and programs from Windows or a Mac.",
+          "Bring your files, Wi-Fi, wallpaper, games and programs from Windows, a Mac or another Linux (Mint, Ubuntu, Pop!_OS, Fedora). From Linux it brings your app settings too.",
           "lucid-settings --page transfer"
         ]
       ]

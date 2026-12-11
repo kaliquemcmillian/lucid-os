@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Transfer
+GenericName=Move to Lucid
+Comment=Pack your files, app settings, games and Wi-Fi onto a drive for Lucid
+Exec=lucid-transfer-for-linux
+Icon=lucid-transfer-for-linux
+Terminal=false
+Categories=Utility;System;
+Keywords=lucid;transfer;move;migrate;backup;

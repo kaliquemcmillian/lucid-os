@@ -1,0 +1,70 @@
+#!/usr/bin/python3
+"""Lucid Transfer, admin side (run through pkexec). Only two jobs, both for moving in from another Linux:
+
+  lucid-transfer-admin wifi MOUNTPOINT     print the saved Wi-Fi networks of an old Linux on a drive Lucid opened
+                                           (read-only: only NetworkManager's Wi-Fi files are read, nothing is changed)
+  lucid-transfer-admin install PKG...      install your old apps from Lucid's own app sources (apt)
+"""
+import json, os, re, subprocess, sys
+
+sys.path.insert(0, "/usr/lib/lucid")
+import linuxmove as lm  # noqa: E402
+
+
+def die(msg, code=1):
+    print("ERROR " + msg, file=sys.stderr)
+    sys.exit(code)
+
+
+def opened_drives():
+    """Drives opened by Lucid (udisks mounts them under /media or /run/media)."""
+    out = set()
+    for l in open("/proc/self/mounts"):
+        mp = l.split()[1].replace("\\040", " ")
+        if mp.startswith(("/media/", "/run/media/")):
+            out.add(mp)
+    return out
+
+
+def wifi(mp):
+    real = os.path.realpath(mp)
+    if real not in opened_drives():
+        die("That isn't a drive Lucid opened.")
+    files = []
+    for base in ("etc", "@/etc", "root/etc"):
+        d = os.path.join(real, base, "NetworkManager", "system-connections")
+        if os.path.isdir(d) and not os.path.islink(d):
+            for f in sorted(os.listdir(d)):
+                p = os.path.join(d, f)
+                if os.path.isfile(p) and not os.path.islink(p) and os.path.realpath(p).startswith(real + os.sep):
+                    files.append(p)
+            break
+    print(json.dumps(lm.nm_wifi_from_files(files)))
+
+
+def install(names):
+    if not names or len(names) > 400:
+        die("Nothing to install.")
+    for n in names:
+        if not re.match(r"^[a-z0-9][a-z0-9+.-]{0,80}$", n):
+            die("Not a package name: " + n)
+    env = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
+    subprocess.run(["apt-get", "update"], env=env)
+    # One by one isn't needed; --no-remove makes sure installing never takes anything away.
+    r = subprocess.run(["apt-get", "install", "-y", "--no-remove", "--"] + names, env=env)
+    sys.exit(r.returncode)
+
+
+def main(a):
+    if os.geteuid() != 0:
+        die("Run this through pkexec.")
+    if len(a) == 2 and a[0] == "wifi":
+        wifi(a[1])
+    elif len(a) >= 2 and a[0] == "install":
+        install(a[1:])
+    else:
+        die("usage: lucid-transfer-admin wifi MOUNTPOINT | install PKG...", 2)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

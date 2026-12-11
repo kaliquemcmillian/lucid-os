@@ -7,7 +7,9 @@ Two places it can read from:
 Everything is copied, never moved. Files that already exist are skipped, and a different file with
 the same name is kept beside yours as "name (from Windows).ext" — nothing gets overwritten.
 """
-import glob, hashlib, json, os, re, shutil, subprocess, time, uuid
+import glob, hashlib, json, os, re, shutil, stat, subprocess, tarfile, time, uuid
+
+import linuxmove as lm
 
 PACK = "Lucid Transfer"
 STATE = os.path.expanduser("~/.local/share/lucid/transfer.json")
@@ -284,8 +286,57 @@ def read_games(lib):
     return sorted(games, key=lambda g: g["name"].lower())
 
 
+LINUX_FS = ("ext4", "ext3", "btrfs", "xfs", "f2fs", "jfs")
+
+
+def linux_partitions():
+    """Linux partitions that aren't mounted yet (an old Mint, Ubuntu, Fedora... or its separate home partition)."""
+    try:
+        r = subprocess.run(["lsblk", "-J", "-b", "-o", "NAME,PATH,FSTYPE,LABEL,MOUNTPOINT,MOUNTPOINTS,SIZE,TYPE,RM"],
+                           capture_output=True, text=True, timeout=20)
+        tree = json.loads(r.stdout).get("blockdevices", [])
+    except Exception:
+        return []
+    out = []
+
+    def walk(nodes):
+        for n in nodes:
+            mps = [m for m in (n.get("mountpoints") or [n.get("mountpoint")]) if m]
+            if n.get("fstype") in LINUX_FS and not mps and int(n.get("size") or 0) > 8e9:
+                out.append({"path": n["path"], "label": n.get("label") or "", "size": int(n["size"]), "fs": n["fstype"]})
+            walk(n.get("children") or [])
+    walk(tree)
+    return out
+
+
+def find_linux():
+    """Old Linux systems on mounted drives: one source per person with a home folder."""
+    found = []
+    for dev, mp, fs in mounts():
+        if fs not in LINUX_FS or os.path.isfile(os.path.join(mp, PACK, "transfer.json")):
+            continue
+        for h in lm.homes(mp):
+            try:
+                man = lm.manifest(h, mp)
+            except Exception:
+                continue
+            if not man["folders"] and not man["settings"]:
+                continue
+            man["computer"] = man["distro"]
+            found.append({"type": "linux", "root": mp, "user": os.path.basename(h), "home": h, "drive": os.path.basename(mp),
+                          "man": man, "id": "linux:" + hashlib.sha1(h.encode()).hexdigest()[:12]})
+    return found
+
+
 def sources():
-    return find_packs() + find_windows()
+    return find_packs() + find_windows() + find_linux()
+
+
+def from_name(src):
+    """'Windows', 'Mac' or 'Linux': used to name copies that would clash."""
+    if src["type"] == "linux":
+        return "Linux"
+    return src["man"].get("from") or ("Windows" if src["type"] in ("windows", "pack") else "old computer")
 
 
 # ------------------------------------------------------------------ resolving a source's paths
@@ -297,6 +348,20 @@ def folder_path(src, fid):
     if src["type"] == "pack":
         return os.path.join(src["root"], p)
     return p
+
+
+def extra_path(src, name):
+    p = src["man"].get("extra", {}).get(name)
+    if not p:
+        return None
+    return os.path.join(src["root"], p) if src["type"] == "pack" else p
+
+
+def home_path(src, rel):
+    """Where an app-settings item lives on the source."""
+    if src["type"] == "pack":
+        return os.path.join(src["root"], "home", rel)
+    return os.path.join(src["home"], rel)
 
 
 def game_paths(src, g):
@@ -345,13 +410,18 @@ def user_dir(fid):
 SKIP_FILES = re.compile(r"(?i)^(desktop\.ini|thumbs\.db|\$recycle\.bin|.*\.lucidpart|ntuser\..*)$")
 
 
-def copy_tree(src, dst, progress, cancel, skipped):
-    """Copy src into dst. Same file already there: skipped. Different file, same name: kept beside it."""
+def copy_tree(src, dst, progress, cancel, skipped, mode="both", tag="Windows", keep_mode=False, skip_dirs=()):
+    """Copy src into dst. Nothing is ever lost:
+    both     same file already there: skipped; different file, same name: kept beside it as "name (from X)"
+    replace  for app settings: the old app's file wins, and Lucid's file is kept as "name.lucid-before"
+    missing  only files that aren't there yet (Steam's own files)"""
+    if os.path.isfile(src):
+        return copy_file_into(src, dst, progress, cancel, skipped, mode, tag, keep_mode)
     buf = bytearray(4 << 20)
     for root, dirs, files in os.walk(src):
         if cancel():
             return False
-        dirs[:] = [d for d in dirs if not os.path.islink(os.path.join(root, d)) and not SKIP_FILES.match(d)]
+        dirs[:] = [d for d in dirs if not os.path.islink(os.path.join(root, d)) and not SKIP_FILES.match(d) and d not in skip_dirs]
         rel = os.path.relpath(root, src)
         out_dir = dst if rel == "." else os.path.join(dst, rel)
         os.makedirs(out_dir, exist_ok=True)
@@ -367,15 +437,25 @@ def copy_tree(src, dst, progress, cancel, skipped):
                 skipped.append(sp)
                 continue
             out = os.path.join(out_dir, f)
-            if os.path.exists(out):
-                if os.path.getsize(out) == st.st_size:
+            if os.path.lexists(out):
+                if mode == "missing" or (os.path.isfile(out) and os.path.getsize(out) == st.st_size
+                                         and (mode == "both" or same_file(sp, out, st))):
                     progress(st.st_size, None)
                     continue
-                stem, ext = os.path.splitext(f)
-                out = os.path.join(out_dir, "%s (from Windows)%s" % (stem, ext))
-                if os.path.exists(out) and os.path.getsize(out) == st.st_size:
-                    progress(st.st_size, None)
-                    continue
+                if mode == "replace":
+                    before = out + ".lucid-before"
+                    if not os.path.lexists(before):
+                        try:
+                            os.replace(out, before)
+                        except OSError:
+                            skipped.append(sp)
+                            continue
+                else:
+                    stem, ext = os.path.splitext(f)
+                    out = os.path.join(out_dir, "%s (from %s)%s" % (stem, tag, ext))
+                    if os.path.exists(out) and os.path.getsize(out) == st.st_size:
+                        progress(st.st_size, None)
+                        continue
             progress(0, os.path.join(rel, f) if rel != "." else f)
             tmp = out + ".lucidpart"
             try:
@@ -388,6 +468,8 @@ def copy_tree(src, dst, progress, cancel, skipped):
                             break
                         o.write(memoryview(buf)[:n])
                         progress(n, None)
+                if keep_mode:
+                    os.chmod(tmp, stat.S_IMODE(st.st_mode))
                 os.replace(tmp, out)
                 os.utime(out, (st.st_atime, st.st_mtime))
             except InterruptedError:
@@ -403,6 +485,164 @@ def copy_tree(src, dst, progress, cancel, skipped):
                     pass
                 skipped.append(sp)
     return True
+
+
+def same_file(a, b, st):
+    """Same size and same time: treat as the same file (don't read both for a hash)."""
+    try:
+        return int(os.stat(b).st_mtime) == int(st.st_mtime)
+    except OSError:
+        return False
+
+
+def copy_file_into(sp, out, progress, cancel, skipped, mode, tag, keep_mode):
+    d = os.path.dirname(out)
+    os.makedirs(d, exist_ok=True)
+    tmpdir = out + ".lucid-one"
+    os.makedirs(tmpdir, exist_ok=True)
+    try:
+        shutil.copy2(sp, os.path.join(tmpdir, os.path.basename(out)))
+        return copy_tree(tmpdir, d, progress, cancel, skipped, mode, tag, keep_mode)
+    except OSError:
+        skipped.append(sp)
+        return True
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+
+# ------------------------------------------------------------------ from Linux: app settings, keys, apps
+
+# Where an old app's data goes on Lucid when the app came in a different way there (snap / Flatpak Firefox -> Lucid's Firefox).
+REMAP = {"snap/firefox/common/.mozilla": ".mozilla", ".var/app/org.mozilla.firefox/.mozilla": ".mozilla",
+         "snap/chromium/common/chromium": ".config/chromium"}
+
+
+def bring_settings(src, items, progress, cancel, skipped):
+    """App settings, browsers and Flatpak app data. The old app's settings win; Lucid's own copy is kept beside them."""
+    done = []
+    for rel in items:
+        if cancel():
+            break
+        sp = home_path(src, rel)
+        if not os.path.lexists(sp):
+            continue
+        dst = os.path.join(os.path.expanduser("~"), REMAP.get(rel, rel))
+        # Straight from the old drive the file permissions are real; a USB drive's aren't, so the pack lists which files run.
+        if copy_tree(sp, dst, progress, cancel, skipped, mode="replace", tag=from_name(src),
+                     keep_mode=src["type"] == "linux", skip_dirs=lm.CACHE_DIRS):
+            done.append(rel)
+    if src["type"] == "pack":
+        for e in src["man"].get("exec") or []:
+            if e.startswith("/") or ".." in e.split("/"):
+                continue
+            for old, new in REMAP.items():
+                if e == old or e.startswith(old + "/"):
+                    e = new + e[len(old):]
+            p = os.path.join(os.path.expanduser("~"), e)
+            if os.path.isfile(p) and not os.path.islink(p):
+                os.chmod(p, os.stat(p).st_mode | 0o111)
+    return done
+
+
+def steam_userdata(src):
+    """Steam's per-account folder (local saves, screenshots, controller layouts) on the old Linux."""
+    if src["type"] == "pack":
+        p = os.path.join(src["root"], "steam", "userdata")
+        return p if os.path.isdir(p) else None
+    if src["type"] != "linux":
+        return None
+    for base in (".local/share/Steam", ".steam/steam", ".steam/debian-installation", ".var/app/com.valvesoftware.Steam/.local/share/Steam"):
+        p = os.path.join(src["home"], base, "userdata")
+        if os.path.isdir(p):
+            return p
+    return None
+
+
+def bring_steam_userdata(src, progress, cancel, skipped):
+    p = steam_userdata(src)
+    if not p:
+        return False
+    return copy_tree(p, os.path.join(steam_root(), "userdata"), progress, cancel, skipped, mode="missing", keep_mode=True)
+
+
+def settings_size(src, items):
+    return lm.size_of([home_path(src, r) for r in items])
+
+
+def bring_keys(src, code, progress, cancel, skipped):
+    """SSH keys, GPG keys and saved passwords (login keyrings). Private: only you can read them afterwards."""
+    home = os.path.expanduser("~")
+    if src["type"] == "pack":
+        blob = open(os.path.join(src["root"], src["man"]["keys_file"]), "rb").read()
+        try:
+            data = lm.unseal(blob, code, b"LUCIDKEYS1")
+        except Exception:
+            raise WrongCode()
+        import io
+        with tarfile.open(fileobj=io.BytesIO(data)) as t:
+            members = []
+            for m in t.getmembers():
+                n = m.name
+                if n.startswith("/") or ".." in n.split("/") or not (m.isfile() or m.isdir()) \
+                        or not any(n == k or n.startswith(k + "/") for k in lm.KEYS):
+                    continue
+                out = os.path.join(home, n)
+                if m.isfile() and os.path.exists(out):
+                    m.name = n + " (from %s)" % from_name(src)
+                members.append(m)
+            t.extractall(home, members=members, filter="data")
+        items = list(lm.KEYS)
+    else:
+        items = src["man"].get("keys") or []
+        for rel in items:
+            copy_tree(os.path.join(src["home"], rel), os.path.join(home, rel), progress, cancel, skipped,
+                      mode="both", tag=from_name(src), keep_mode=True)
+    for rel in (".ssh", ".gnupg", ".local/share/keyrings", ".pki"):
+        p = os.path.join(home, rel)
+        if os.path.isdir(p):
+            for r, ds, fs in os.walk(p):
+                os.chmod(r, 0o700)
+                for f in fs:
+                    fp = os.path.join(r, f)
+                    if not os.path.islink(fp):
+                        os.chmod(fp, 0o600 if not f.endswith(".pub") else 0o644)
+    return True
+
+
+def linux_wifi(src, code=None):
+    """Saved Wi-Fi from the old Linux: from the pack (locked with a code) or straight off the old drive (asks for your password)."""
+    if src["type"] == "pack":
+        return open_wifi(src, code)
+    r = subprocess.run(["pkexec", "/usr/local/sbin/lucid-transfer-admin", "wifi", src["root"]], capture_output=True, text=True, timeout=300)
+    if r.returncode != 0:
+        raise PermissionError(r.stderr.strip() or "not allowed")
+    return json.loads(r.stdout or "[]")
+
+
+def missing_packages(names):
+    """The old system's apps that Lucid doesn't have yet but can get (from Lucid's own app sources)."""
+    names = [n for n in names if re.match(r"^[a-z0-9][a-z0-9+.-]+$", n)]
+    if not names:
+        return [], []
+    have = set()
+    r = subprocess.run(["dpkg-query", "-W", "-f", "${Package} ${db:Status-Abbrev}\n"] + names, capture_output=True, text=True)
+    for l in r.stdout.splitlines():
+        p = l.split()
+        if len(p) >= 2 and p[1].startswith("ii"):
+            have.add(p[0])
+    want = [n for n in names if n not in have]
+    can, cant = [], []
+    if want:
+        r = subprocess.run(["apt-cache", "policy"] + want, capture_output=True, text=True)
+        cand = dict(re.findall(r"^(\S+):\n\s+Installed: .*\n\s+Candidate: (\S+)", r.stdout, re.M))
+        for n in want:
+            (can if cand.get(n, "(none)") != "(none)" else cant).append(n)
+    return can, cant
+
+
+def install_packages(names):
+    r = subprocess.run(["pkexec", "/usr/local/sbin/lucid-transfer-admin", "install"] + names, capture_output=True, text=True, timeout=3600)
+    return r.returncode == 0
 
 
 # ------------------------------------------------------------------ Wi-Fi
@@ -487,7 +727,8 @@ def bring_wallpaper(src, use_it):
         return None
     d = os.path.join(user_dir("Pictures"), "Wallpapers")
     os.makedirs(d, exist_ok=True)
-    out = os.path.join(d, "Windows wallpaper.jpg")
+    ext = os.path.splitext(p)[1].lower() if src["type"] == "linux" or src["man"].get("from") == "Linux" else ".jpg"
+    out = os.path.join(d, "%s wallpaper%s" % (from_name(src), ext or ".jpg"))
     shutil.copyfile(p, out)
     if use_it:
         subprocess.run(["gsettings", "set", "org.cinnamon.desktop.background", "picture-uri", "file://" + out], timeout=10)
@@ -510,7 +751,16 @@ def bring_game(src, g, progress, cancel, skipped):
     folder, manifest = game_paths(src, g)
     apps = os.path.join(steam_root(), "steamapps")
     os.makedirs(os.path.join(apps, "common"), exist_ok=True)
-    ok = copy_tree(folder, os.path.join(apps, "common", g["dir"]), progress, cancel, skipped)
+    linux = src["type"] == "linux" or src["man"].get("from") == "Linux"
+    ok = copy_tree(folder, os.path.join(apps, "common", g["dir"]), progress, cancel, skipped,
+                   tag=from_name(src), keep_mode=linux)
+    if ok and g.get("compat"):
+        # Proton's copy of Windows for this game: saves and settings live here.
+        cd = os.path.join(src["root"], "steam", "compatdata", g["appid"]) if src["type"] == "pack" else \
+            os.path.join(g["lib"], "compatdata", g["appid"])
+        if os.path.isdir(cd):
+            ok = copy_tree(cd, os.path.join(apps, "compatdata", g["appid"]), progress, cancel, skipped,
+                           mode="missing", keep_mode=True)
     if ok and os.path.isfile(manifest):
         dst = os.path.join(apps, os.path.basename(manifest))
         if not os.path.exists(dst):

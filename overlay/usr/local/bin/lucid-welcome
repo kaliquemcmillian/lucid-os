@@ -214,7 +214,7 @@ class Welcome(Adw.Application):
         self.navs[self.order[max(0, i)]].set_active(True)
 
     def page_transfer(self):
-        """Moving in: bring your stuff over from Windows. Same page as Settings › Accounts › Lucid Transfer."""
+        """Moving in: bring your stuff over from Windows, Mac or another Linux. Same page as Settings › Accounts › Lucid Transfer."""
         import importlib.machinery, importlib.util
         spec = importlib.util.spec_from_loader("lucid_tr", importlib.machinery.SourceFileLoader("lucid_tr", "/usr/local/bin/lucid-transfer"))
         mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)

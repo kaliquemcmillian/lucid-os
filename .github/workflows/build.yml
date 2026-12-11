@@ -131,7 +131,7 @@ jobs:
           go-version: '1.24'
           cache: false
 
-      - name: Build Get Lucid OS (Windows) and Lucid Transfer for Mac
+      - name: Build Get Lucid OS (Windows), Lucid Transfer for Mac and Lucid Transfer for Linux
         run: |
           set -e
           cd "$GITHUB_WORKSPACE/tools/get-lucid-os"
@@ -144,6 +144,12 @@ jobs:
           chmod +x "$APP/MacOS/"*
           cd /tmp/mac && zip -qry /tmp/Lucid-Transfer-for-Mac.zip "Lucid Transfer.app"
           sudo cp /tmp/Get-Lucid-OS.exe /tmp/Lucid-Transfer-for-Mac.zip /lucid/out/
+          # Lucid Transfer for Linux: a .deb (Mint, Ubuntu, Pop!_OS, Debian) and an .rpm (Fedora)
+          cd "$GITHUB_WORKSPACE/tools/lucid-transfer-linux"
+          command -v rpmbuild >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq rpm; }
+          sh app/make-packages.sh "${{ inputs.version }}" /tmp
+          dpkg-deb -I /tmp/Lucid-Transfer-for-Linux.deb | grep -q "Package: lucid-transfer"
+          sudo cp /tmp/Lucid-Transfer-for-Linux.deb /tmp/Lucid-Transfer-for-Linux.rpm /lucid/out/
 
       - name: Publish release
         env:
@@ -162,7 +168,8 @@ jobs:
             if gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title "Lucid OS ${{ inputs.version }}" --notes-file "$GITHUB_WORKSPACE/RELEASE.md" --latest \
               Lucid-OS-amd64.manifest Lucid-OS-amd64.iso.sha256 Lucid-OS-amd64.iso.part* \
-              lucid-update.json lucid-update.tar.gz Get-Lucid-OS.exe Lucid-Transfer-for-Mac.zip; then exit 0; fi
+              lucid-update.json lucid-update.tar.gz Get-Lucid-OS.exe Lucid-Transfer-for-Mac.zip \
+              Lucid-Transfer-for-Linux.deb Lucid-Transfer-for-Linux.rpm; then exit 0; fi
             echo "Publishing didn't go through, trying again ($i)"; sleep 20
             gh release delete "$TAG" --yes --cleanup-tag -R "$GITHUB_REPOSITORY" 2>/dev/null || true
           done

@@ -435,7 +435,7 @@
   {
    "name": "Lucid Transfer",
    "sub": "Settings › Accounts",
-   "kw": "Bring your stuff from Windows",
+   "kw": "Bring your stuff from Windows, Mac or Linux",
    "icon": "avatar-default-symbolic",
    "cmd": "lucid-settings --page accounts",
    "kind": "setting"
@@ -1258,7 +1258,7 @@
   },
   {
    "name": "Lucid Transfer",
-   "sub": "Bring your files, Wi-Fi, wallpaper, games and programs from Windows or a Mac.",
+   "sub": "Bring your files, Wi-Fi, wallpaper, games and programs from Windows, a Mac or another Linux (Mint, Ubuntu, Pop!_OS, Fedora). From Linux it brings your app settings too.",
    "kw": "Moving in",
    "icon": "lucid-os",
    "cmd": "lucid-settings --page transfer",
