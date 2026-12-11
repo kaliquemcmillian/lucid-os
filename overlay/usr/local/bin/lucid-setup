@@ -1,0 +1,355 @@
+#!/usr/bin/python3
+"""Lucid Setup: Lucid's own installer, with a guide who talks you through it.
+
+The guide is whichever voice you pick (Malik, John, Joe, Simone, Norma or Kristin): pick Malik and Malik helps you.
+The guide looks at the computer, tells you what it found, and explains each choice before anything happens.
+The guide explains; Lucid's fixed safety rules do the drive work, and nothing is erased until your stuff is safe.
+
+  lucid-setup            start
+  lucid-setup --quiet    start without speaking (text only)
+"""
+import json, os, re, subprocess, sys, threading
+
+sys.path.insert(0, "/usr/lib/lucid")
+import lucidui as ui  # noqa: E402
+from lucidui import Adw, Gdk, GLib, Gtk  # noqa: E402
+
+VOICES = "/usr/share/lucid/voices/voices.json"
+SOUND = "/usr/share/sounds/lucid-nebula/stereo/desktop-login.oga"
+QUIET = "--quiet" in sys.argv
+
+CSS = b"""
+window.lset { background: #0B0918; }
+.lset-h1 { font-family: 'Michroma'; font-size: 22pt; letter-spacing: 6px; color: #F1EEFF; }
+.lset-h1 b, .lset-v { color: #8F7BFF; }
+.lset-h2 { font-family: 'Michroma'; font-size: 11pt; letter-spacing: 4px; color: #8F7BFF; }
+.lset-say { font-size: 15pt; color: #F1EEFF; }
+.lset-dim { color: #A39DC7; font-size: 10.5pt; }
+.lset-card { background: #15122B; border: 1px solid rgba(143,123,255,0.16); border-radius: 18px; padding: 18px; }
+.lset-card:hover { border-color: rgba(143,123,255,0.55); }
+.lset-card.picked { border: 2px solid #8F7BFF; background: #1C1838; }
+.lset-name { font-family: 'Michroma'; font-size: 13pt; letter-spacing: 3px; color: #F1EEFF; }
+.lset-orb { min-width: 64px; min-height: 64px; border-radius: 32px; background: radial-gradient(circle, #A595FF 0%, #6E58E6 60%, #2A2650 100%); }
+.lset-orb.talking { animation: lset-pulse 0.9s ease-in-out infinite; }
+@keyframes lset-pulse { 0% { opacity: 0.55; } 50% { opacity: 1; } 100% { opacity: 0.55; } }
+button.lset-go { background: #8F7BFF; color: #0F0D1F; font-family: 'Michroma'; letter-spacing: 3px; border-radius: 12px; padding: 12px 30px; }
+button.lset-go:hover { background: #A595FF; }
+button.lset-ghost { background: transparent; color: #F1EEFF; border: 1.5px solid #2A2650; border-radius: 12px; padding: 12px 24px; }
+button.lset-ghost:hover { border-color: #8F7BFF; }
+.lset-ok { color: #3DDC84; } .lset-warn { color: #FFC857; }
+"""
+
+
+def lab(t, cls=None, wrap=True, xalign=0):
+    l = Gtk.Label(label=t, wrap=wrap, xalign=xalign)
+    l.set_use_markup(False)
+    if cls:
+        l.add_css_class(cls)
+    return l
+
+
+def gb(n):
+    return "%.0f GB" % (n / 1e9) if n < 1e12 else ("%.1f TB" % (n / 1e12)).replace(".0 TB", " TB")
+
+
+def sh(cmd, t=20):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=t).stdout.strip()
+    except Exception:
+        return ""
+
+
+def read(p):
+    try:
+        return open(p).read().strip()
+    except OSError:
+        return ""
+
+
+# ------------------------------------------------------------------ looking at the computer (read-only)
+def scan():
+    r = {}
+    vendor, model = read("/sys/class/dmi/id/sys_vendor"), read("/sys/class/dmi/id/product_name")
+    junk = ("To Be Filled By O.E.M.", "System Product Name", "Default string", "")
+    r["computer"] = " ".join(x for x in (vendor, model) if x not in junk) or "this computer"
+    m = re.search(r"^model name\s*:\s*(.+)$", read("/proc/cpuinfo"), re.M)
+    cpu = m.group(1) if m else ""
+    cpu = re.sub(r"\(R\)|\(TM\)|CPU|Processor|\s+@.*|\d+-Core", "", cpu).strip()
+    r["cpu"] = re.sub(r"\s+", " ", cpu)
+    m = re.search(r"MemTotal:\s+(\d+)", read("/proc/meminfo"))
+    r["ram_gb"] = round(int(m.group(1)) / 1048576) if m else 0
+    gpus = [re.sub(r"^.*?: ", "", l) for l in sh(["lspci"]).splitlines() if re.search(r"VGA|3D|Display", l)]
+    def gname(g):
+        br = re.findall(r"\[([^\]]+)\]", g)           # "[AMD/ATI] Navi 44 [Radeon RX 9060 XT]" -> "Radeon RX 9060 XT"
+        br = [b for b in br if b not in ("AMD/ATI", "AMD")]
+        return br[-1] if br else re.sub(r"Corporation|\(rev .*\)", "", g).strip()
+    r["gpus"] = [gname(g) for g in gpus]
+    disks, systems = [], []
+    try:
+        tree = json.loads(sh(["lsblk", "-J", "-b", "-o", "NAME,PATH,TYPE,SIZE,MODEL,ROTA,RM,TRAN,FSTYPE,LABEL,PARTTYPENAME,FSUSED,MOUNTPOINTS"]))["blockdevices"]
+    except Exception:
+        tree = []
+    live = sh(["findmnt", "-n", "-o", "SOURCE", "/run/live/medium"]) or sh(["findmnt", "-n", "-o", "SOURCE", "/cdrom"])
+    for d in tree:
+        if d.get("type") != "disk" or d.get("path", "").startswith(("/dev/loop", "/dev/zram")) or int(d.get("size") or 0) < 8e9:
+            continue
+        parts = d.get("children") or []
+        if live and any(live.startswith(p.get("path", "~")) for p in parts):
+            continue  # the Lucid USB itself
+        kind = "NVMe SSD" if (d.get("tran") == "nvme") else ("SSD" if str(d.get("rota")) in ("0", "False", "false") else "hard drive")
+        disk = {"path": d["path"], "size": int(d.get("size") or 0), "model": (d.get("model") or "").strip(), "kind": kind,
+                "usb": d.get("tran") == "usb" or str(d.get("rm")) in ("1", "True", "true"), "systems": []}
+        for p in parts:
+            fs, ptype = (p.get("fstype") or ""), (p.get("parttypename") or "")
+            size = int(p.get("size") or 0)
+            if fs == "BitLocker":
+                disk["systems"].append({"os": "Windows", "locked": True, "part": p["path"], "size": size})
+            elif fs == "ntfs" and "Microsoft basic" in ptype and size > 30e9:
+                disk["systems"].append({"os": "Windows", "locked": False, "part": p["path"], "size": size,
+                                        "used": int(p.get("fsused") or 0)})
+            elif fs in ("ext4", "btrfs", "xfs") and size > 8e9:
+                disk["systems"].append({"os": "Linux", "part": p["path"], "size": size, "label": p.get("label") or ""})
+        disks.append(disk)
+        systems += [dict(s, disk=disk["path"]) for s in disk["systems"]]
+    # A Linux's name (Linux Mint, Ubuntu, Fedora...) when the computer can tell without opening the drive
+    probe = sh(["os-prober"], 60)
+    for l in probe.splitlines():
+        f = l.split(":")
+        for s in systems:
+            if f and s["part"] == f[0] and len(f) > 1:
+                s["name"] = f[1]
+    r["disks"], r["systems"] = disks, systems
+    r["uefi"] = os.path.isdir("/sys/firmware/efi")
+    return r
+
+
+def summary(r, guide):
+    """What the guide says about the computer, in plain words."""
+    bits = ["Hi, I'm %s. I'm here to help you install Lucid." % guide["name"]]
+    art = "an" if r["cpu"][:1].upper() in "AEIOU" else "a"
+    s = ("I see you're on %s %s with %d gigabytes of memory" % (art, r["cpu"], r["ram_gb"])) if r["cpu"] else \
+        "I see your computer has %d gigabytes of memory" % r["ram_gb"]
+    if r["gpus"]:
+        s += ", and %s graphics" % r["gpus"][-1]
+    bits.append(s + ".")
+    inside = [d for d in r["disks"] if not d["usb"]]
+    if inside:
+        bits.append("You have %s." % ", and ".join("a %s %s" % (gb(d["size"]).replace("GB", "gigabyte").replace("TB", "terabyte"),
+                                                                  "drive" if d["kind"] == "hard drive" and False else d["kind"]) for d in inside))
+    for s in r["systems"]:
+        if s["os"] == "Windows":
+            if s.get("locked"):
+                bits.append("Windows is on here, and it's locked with BitLocker. I'll show you how to unlock it first, so nothing gets lost.")
+            else:
+                bits.append("Windows is on here. I can move it into Lucid, keep it beside Lucid, or bring your stuff over.")
+        else:
+            bits.append("%s is on here too. I can bring everything over from it." % (s.get("name") or "Another Linux"))
+    if not r["systems"]:
+        bits.append("This computer is empty, so we can start fresh.")
+    bits.append("Nothing gets erased until your stuff is safe.")
+    return bits
+
+
+# ------------------------------------------------------------------ the guide's voice
+class Voice:
+    def __init__(self):
+        self.proc = None
+        self.lock = threading.Lock()
+
+    def say(self, vid, text, on_start=None, on_end=None):
+        if QUIET:
+            return
+        self.stop()
+
+        def run():
+            with self.lock:
+                try:
+                    if on_start:
+                        GLib.idle_add(on_start)
+                    self.proc = subprocess.Popen(["lucid-say", "--voice", vid, text], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    self.proc.wait()
+                except Exception:
+                    pass
+                finally:
+                    self.proc = None
+                    if on_end:
+                        GLib.idle_add(on_end)
+        threading.Thread(target=run, daemon=True).start()
+
+    def stop(self):
+        p = self.proc
+        if p and p.poll() is None:
+            p.terminate()
+
+
+class Setup(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="os.lucid.Setup")
+        self.voice = Voice()
+        self.guide = None
+        self.found = None
+
+    def do_activate(self):
+        prov = Gtk.CssProvider(); prov.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 3)
+        self.win = Adw.ApplicationWindow(application=self, title="Lucid Setup", default_width=1100, default_height=720)
+        self.win.add_css_class("lset")
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=350)
+        self.win.set_content(self.stack)
+        self.win.present()
+        if os.path.exists(SOUND):
+            subprocess.Popen(["pw-play", SOUND], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        ui.run_bg(scan, self.got_scan)
+        self.page_guides()
+
+    def got_scan(self, r):
+        self.found = r if not isinstance(r, Exception) else {"computer": "this computer", "cpu": "", "ram_gb": 0, "gpus": [],
+                                                              "disks": [], "systems": [], "uefi": True}
+
+    def frame(self, name, *kids):
+        old = self.stack.get_child_by_name(name)
+        if old:
+            self.stack.remove(old)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18, margin_top=48, margin_bottom=36, margin_start=72, margin_end=72)
+        mark = Gtk.Box(spacing=10)
+        mark.append(lab("LUCID", "lset-h1", wrap=False))
+        mark.append(lab("SETUP", "lset-h1", wrap=False))
+        mark.get_last_child().add_css_class("lset-v")
+        box.append(mark)
+        for k in kids:
+            box.append(k)
+        sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        sc.set_child(box)
+        self.stack.add_named(sc, name)
+        self.stack.set_visible_child_name(name)
+
+    # ------------------------------------------------------------ 1. pick your guide
+    def page_guides(self):
+        try:
+            vs = json.load(open(VOICES))["voices"]
+        except Exception:
+            vs = []
+        intro = lab("Pick who'll help you. Tap a name to hear them.", "lset-say")
+        if not vs:
+            intro = lab("Lucid's voices aren't on this USB, so I'll guide you with words on screen.", "lset-say")
+        grid = Gtk.FlowBox(max_children_per_line=3, min_children_per_line=3, selection_mode=Gtk.SelectionMode.NONE,
+                           column_spacing=16, row_spacing=16, homogeneous=True)
+        self.cards = {}
+        for v in vs:
+            card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+            card.add_css_class("lset-card")
+            orb = Gtk.Box(halign=Gtk.Align.START)
+            orb.add_css_class("lset-orb")
+            card.append(orb)
+            card.append(lab(v["name"].upper(), "lset-name"))
+            card.append(lab(v["about"], "lset-dim"))
+            g = Gtk.GestureClick()
+            g.connect("released", lambda *_a, v=v: self.pick(v))
+            card.add_controller(g)
+            card.set_cursor(Gdk.Cursor.new_from_name("pointer"))
+            grid.append(card)
+            self.cards[v["id"]] = (card, orb)
+        self.next_btn = Gtk.Button(label="CONTINUE", sensitive=not vs)
+        self.next_btn.add_css_class("lset-go")
+        self.next_btn.connect("clicked", lambda _b: self.page_found())
+        row = Gtk.Box(halign=Gtk.Align.END)
+        row.append(self.next_btn)
+        self.frame("guides", lab("YOUR GUIDE", "lset-h2"), intro, grid, row)
+
+    def pick(self, v):
+        self.guide = v
+        for vid, (card, orb) in self.cards.items():
+            (card.add_css_class if vid == v["id"] else card.remove_css_class)("picked")
+        orb = self.cards[v["id"]][1]
+        self.next_btn.set_label("CONTINUE WITH %s" % v["name"].upper())
+        self.next_btn.set_sensitive(True)
+        self.voice.say(v["id"], "Hi, I'm %s. Pick me, and I'll walk you through installing Lucid." % v["name"],
+                       lambda: orb.add_css_class("talking"), lambda: orb.remove_css_class("talking"))
+
+    # ------------------------------------------------------------ 2. what I found
+    def page_found(self):
+        if self.found is None:
+            GLib.timeout_add(300, lambda: (self.page_found(), False)[1])
+            return
+        g = self.guide or {"id": "", "name": "Lucid"}
+        r = self.found
+        words = summary(r, g)
+        head = Gtk.Box(spacing=18)
+        orb = Gtk.Box(valign=Gtk.Align.START)
+        orb.add_css_class("lset-orb")
+        head.append(orb)
+        col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, hexpand=True)
+        col.append(lab(g["name"].upper(), "lset-name"))
+        for w in words:
+            col.append(lab(w, "lset-say"))
+        head.append(col)
+        facts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        facts.add_css_class("lset-card")
+        facts.append(lab("WHAT %s FOUND" % g["name"].upper(), "lset-h2"))
+        facts.append(lab("Computer: %s" % r["computer"], "lset-dim"))
+        facts.append(lab("Processor: %s · Memory: %d GB" % (r["cpu"] or "unknown", r["ram_gb"]), "lset-dim"))
+        for gp in r["gpus"]:
+            facts.append(lab("Graphics: %s" % gp, "lset-dim"))
+        for d in r["disks"]:
+            facts.append(lab("%s: %s %s%s" % (d["path"], gb(d["size"]), d["kind"], (" · " + d["model"]) if d["model"] else "") +
+                             (" (USB)" if d["usb"] else ""), "lset-dim"))
+            for s in d["systems"]:
+                t = "    %s on %s" % (s.get("name") or s["os"], s["part"])
+                if s.get("locked"):
+                    t += " · locked with BitLocker"
+                elif s.get("used"):
+                    t += " · %s used" % gb(s["used"])
+                facts.append(lab(t, "lset-warn" if s.get("locked") else "lset-ok"))
+        back = Gtk.Button(label="BACK"); back.add_css_class("lset-ghost"); back.connect("clicked", lambda _b: (self.voice.stop(), self.page_guides()))
+        nxt = Gtk.Button(label="CONTINUE"); nxt.add_css_class("lset-go"); nxt.connect("clicked", lambda _b: self.page_choose())
+        row = Gtk.Box(spacing=12, halign=Gtk.Align.END); row.append(back); row.append(nxt)
+        self.frame("found", head, facts, row)
+        if g.get("id"):
+            self.voice.say(g["id"], " ".join(words), lambda: orb.add_css_class("talking"), lambda: orb.remove_css_class("talking"))
+
+    # ------------------------------------------------------------ 3. what to do
+    def page_choose(self):
+        g = self.guide or {"id": "", "name": "Lucid"}
+        r = self.found
+        win = [s for s in r["systems"] if s["os"] == "Windows"]
+        lin = [s for s in r["systems"] if s["os"] == "Linux"]
+        options = []
+        if win:
+            options += [("move", "Move Windows into Lucid", "Your whole Windows, with its apps, runs inside Lucid in its own window. "
+                         "Lucid gets the whole drive when it's done."),
+                        ("beside", "Keep Windows beside Lucid", "Pick Windows or Lucid each time you turn the computer on. Each gets part of the drive."),
+                        ("bring", "Just bring my stuff", "Your files, Wi-Fi, games and settings come over, then Windows is replaced.")]
+        if lin:
+            options += [("bring-linux", "Bring everything from %s" % (lin[0].get("name") or "my old Linux"),
+                         "Files, app settings, browsers, Steam games and Wi-Fi come over before anything is replaced.")]
+        options += [("fresh", "Start fresh", "Lucid gets the whole drive. Everything on it is erased, so only pick this if nothing on it matters.")]
+        say = "Here's what we can do. Pick one, and I'll tell you everything about it before anything happens."
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.choice = None
+        group = None
+        for oid, title, text in options:
+            rb = Gtk.CheckButton(group=group)
+            group = group or rb
+            row = Gtk.Box(spacing=14)
+            row.add_css_class("lset-card")
+            row.append(rb)
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True)
+            col.append(lab(title.upper(), "lset-name"))
+            col.append(lab(text, "lset-dim"))
+            row.append(col)
+            rb.connect("toggled", lambda b, oid=oid, title=title, text=text: b.get_active() and self.chose(oid, title, text))
+            box.append(row)
+        back = Gtk.Button(label="BACK"); back.add_css_class("lset-ghost"); back.connect("clicked", lambda _b: (self.voice.stop(), self.page_found()))
+        row = Gtk.Box(spacing=12, halign=Gtk.Align.END); row.append(back)
+        self.frame("choose", lab("WHAT WOULD YOU LIKE TO DO?", "lset-h2"), lab(say, "lset-say"), box, row)
+        if g.get("id"):
+            self.voice.say(g["id"], say)
+
+    def chose(self, oid, title, text):
+        self.choice = oid
+        if self.guide:
+            self.voice.say(self.guide["id"], "%s. %s" % (title, text))
+
+
+if __name__ == "__main__":
+    Setup().run([sys.argv[0]])
