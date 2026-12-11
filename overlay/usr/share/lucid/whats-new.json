@@ -1,6 +1,18 @@
 {
   "updates": [
     {
+      "id": 32,
+      "date": "Dec 11, 2026",
+      "title": "Lucid cleans up for you",
+      "items": [
+        "Lucid removed the creative apps it used to come with, so your computer matches a fresh Lucid: GIMP, Inkscape, Kdenlive, darktable, Shotcut, OBS, Audacity, Krita, Blender, HandBrake and the old PDF viewer.",
+        "Your files and each app's settings are kept. Only the apps are removed.",
+        "Want one back? OBS, Audacity, Krita, Blender, Shotcut and HandBrake are one tap away in Welcome › Your Apps, and PhotoCraft, VectorCraft, FilmCraft, LightCraft and PdfCraft are there too.",
+        "This happens once. If you put an app back yourself, Lucid never removes it again.",
+        "PDFs now open in your browser."
+      ]
+    },
+    {
       "id": 31,
       "date": "Dec 11, 2026",
       "title": "Lucid's voices",

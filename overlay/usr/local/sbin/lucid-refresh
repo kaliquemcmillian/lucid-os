@@ -125,6 +125,21 @@ systemctl enable lucid-speed.service || true
 systemctl enable lucid-bluetooth.service || true
 # Lucid Bluetooth replaces Blueman: its pairing helper would fight Lucid's.
 if dpkg -s blueman >/dev/null 2>&1; then DEBIAN_FRONTEND=noninteractive apt-get purge -y -q blueman || true; fi
+
+# ---- one-time cleanup (update 32): apps Lucid used to come with that are now one-tap installs or replaced.
+# Runs once per computer, so if you put one back yourself later, Lucid never removes it again.
+# Removing an app never touches your files or that app's settings in your home folder.
+CLEAN=/var/lib/lucid/cleanup-32
+if [ ! -e "$CLEAN" ] && [ ! -d /run/live ] && [ ! -e /cdrom/casper ]; then
+  gone=""
+  for p in gimp inkscape kdenlive darktable shotcut obs-studio audacity krita blender handbrake handbrake-gtk evince; do
+    dpkg -s "$p" >/dev/null 2>&1 && gone="$gone $p"
+  done
+  if [ -n "$gone" ]; then
+    DEBIAN_FRONTEND=noninteractive apt-get remove -y -q $gone && DEBIAN_FRONTEND=noninteractive apt-get autoremove -y -q || true
+  fi
+  mkdir -p /var/lib/lucid && echo "removed:$gone" > "$CLEAN"
+fi
 /usr/local/sbin/lucid-bt-admin defaults || true
 
 # ---- Lucid's voices (Malik, John, Joe, Simone, Norma, Kristin): offline, fingerprint-checked; retried next update if offline ----
