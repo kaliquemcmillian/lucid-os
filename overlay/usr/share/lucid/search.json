@@ -1415,6 +1415,14 @@
    "icon": "lucid-os",
    "cmd": "lucid-reader",
    "kind": "feature"
+  },
+  {
+   "name": "Your welcome letter",
+   "sub": "A letter from Lucid: what to know about your new computer.",
+   "kw": "Welcome letter",
+   "icon": "lucid-os",
+   "cmd": "lucid-reader /usr/share/lucid/welcome-letter.pdf",
+   "kind": "feature"
   }
  ]
 }

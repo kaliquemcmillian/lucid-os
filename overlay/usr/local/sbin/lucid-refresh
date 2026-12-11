@@ -40,11 +40,12 @@ GTK=Yaru-purple-dark; ICONS=Yaru-purple-dark
 [ -d /usr/share/icons/$ICONS ] || ICONS=Yaru
 BROWSER=org.gnome.Epiphany.desktop
 [ -f /usr/share/applications/firefox.desktop ] && BROWSER=firefox.desktop
-# PDFs open in the web browser until PdfCraft is installed (one tap in Welcome › Your Apps).
+# PDFs open in Lucid Reader (Lucid's own reader). A default you picked yourself (Open With › Always) still wins.
 mkdir -p /etc/xdg
-if ! grep -q '^application/pdf=' /etc/xdg/mimeapps.list 2>/dev/null; then
-  { grep -q '^\[Default Applications\]' /etc/xdg/mimeapps.list 2>/dev/null || echo '[Default Applications]'; echo "application/pdf=${BROWSER}"; } >> /etc/xdg/mimeapps.list
-fi
+touch /etc/xdg/mimeapps.list
+grep -q '^\[Default Applications\]' /etc/xdg/mimeapps.list || echo '[Default Applications]' >> /etc/xdg/mimeapps.list
+sed -i '/^application\/pdf=/d' /etc/xdg/mimeapps.list
+sed -i '/^\[Default Applications\]/a application/pdf=lucid-reader.desktop' /etc/xdg/mimeapps.list
 cat > /usr/share/glib-2.0/schemas/90_lucid.gschema.override <<EOF
 [org.cinnamon.desktop.background]
 picture-uri='file:///usr/share/backgrounds/lucid/lucid-default.jpg'

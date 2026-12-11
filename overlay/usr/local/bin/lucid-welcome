@@ -263,6 +263,7 @@ class Welcome(Adw.Application):
         row = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER)
         row.append(ui.button("Open App Store", True, lambda: launch(["gnome-software"])))
         row.append(ui.button("Pick your look", cb=lambda: self.navs["look"].set_active(True)))
+        row.append(ui.button("Read your welcome letter", cb=lambda: launch(["lucid-reader", "/usr/share/lucid/welcome-letter.pdf"])))
         box.append(row)
         h = ui.hardware()
         gpu = next((g["name"] for g in h.get("gpus", []) if g.get("external")), None) or \

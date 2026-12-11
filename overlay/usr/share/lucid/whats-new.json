@@ -3,11 +3,11 @@
     {
       "id": 33,
       "date": "Dec 11, 2026",
-      "title": "Lucid Reader",
+      "title": "Lucid Reader and your welcome letter",
       "items": [
         "The PDF viewer is now Lucid Reader, in Lucid's own midnight and violet look, with its own icon.",
-        "It reads PDFs, comics (CBZ, CBR) and other documents. Find it in the menu, or right-click a PDF › Open With › Lucid Reader.",
-        "PDFs still open in your browser when you double-click them."
+        "Double-click any PDF and it opens in Lucid Reader. It also reads comics (CBZ, CBR) and other documents.",
+        "Lucid wrote you a welcome letter: Welcome › Read your welcome letter. New accounts find it in Documents too."
       ]
     },
     {
@@ -652,6 +652,16 @@
           "Lucid Reader",
           "Read PDFs, comics and documents in Lucid's look.",
           "lucid-reader"
+        ]
+      ]
+    },
+    {
+      "group": "Welcome letter",
+      "items": [
+        [
+          "Your welcome letter",
+          "A letter from Lucid: what to know about your new computer.",
+          "lucid-reader /usr/share/lucid/welcome-letter.pdf"
         ]
       ]
     }
