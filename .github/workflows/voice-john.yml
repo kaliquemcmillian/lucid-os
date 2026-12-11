@@ -1,4 +1,4 @@
-name: Make John's country voice
+name: Make John's voice
 on: workflow_dispatch
 permissions:
   contents: write
@@ -7,18 +7,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - name: Make John
         run: |
           set -e
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q piper-tts numpy
+          pip install -q piper-tts numpy onnx
           mkdir -p /tmp/v /tmp/out
-          python3 -m piper.download_voices en_US-john-medium --download-dir /tmp/v
-          python3 tools/voices/drawl.py /tmp/v/en_US-john-medium.onnx /tmp/out "John A - country drawl" full
-          python3 tools/voices/drawl.py /tmp/v/en_US-john-medium.onnx /tmp/out "John B - light twang" light
+          git fetch -q origin voice-make
+          git show origin/voice-make:speakers.json > /tmp/speakers.json
+          git show origin/voice-make:picked.json > /tmp/picked.json
+          python3 -m piper.download_voices en_US-libritts_r-medium --download-dir /tmp/v
+          python3 tools/voices/john2.py /tmp/v/en_US-libritts_r-medium.onnx /tmp/speakers.json /tmp/picked.json /tmp/out
+          rm /tmp/out/john.onnx*
           cd /tmp/out && for f in *.wav; do ffmpeg -loglevel error -y -i "$f" -b:a 128k "${f%.wav}.mp3" && rm "$f"; done; ls -la
       - name: Save on the voice-john branch
         run: |
           git config user.name "Lucid build"; git config user.email "build@lucid-os.invalid"
-          git checkout --orphan voice-john; git rm -rfq .
-          cp /tmp/out/* . ; git add -A && git commit -qm "John" && git push -f origin voice-john
+          git checkout --orphan voice-john2; git rm -rfq .
+          cp /tmp/out/* . ; git add -A && git commit -qm "John" && git push -f origin voice-john2:voice-john
