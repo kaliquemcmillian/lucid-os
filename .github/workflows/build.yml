@@ -150,8 +150,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd /lucid/out
-          gh release delete "v${{ inputs.version }}" --yes --cleanup-tag -R "$GITHUB_REPOSITORY" 2>/dev/null || true
-          gh release create "v${{ inputs.version }}" -R "$GITHUB_REPOSITORY" \
-            --title "Lucid OS ${{ inputs.version }}" --notes-file "$GITHUB_WORKSPACE/RELEASE.md" --latest \
-            Lucid-OS-amd64.manifest Lucid-OS-amd64.iso.sha256 Lucid-OS-amd64.iso.part* \
-            lucid-update.json lucid-update.tar.gz Get-Lucid-OS.exe Lucid-Transfer-for-Mac.zip
+          TAG="v${{ inputs.version }}"
+          # remove the old release and tag, and wait until GitHub has really let go of them
+          for i in $(seq 1 12); do
+            gh release delete "$TAG" --yes --cleanup-tag -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" 2>/dev/null || true
+            if ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" >/dev/null 2>&1; then break; fi
+            echo "Old release still there, waiting ($i)"; sleep 10
+          done
+          for i in $(seq 1 6); do
+            if gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Lucid OS ${{ inputs.version }}" --notes-file "$GITHUB_WORKSPACE/RELEASE.md" --latest \
+              Lucid-OS-amd64.manifest Lucid-OS-amd64.iso.sha256 Lucid-OS-amd64.iso.part* \
+              lucid-update.json lucid-update.tar.gz Get-Lucid-OS.exe Lucid-Transfer-for-Mac.zip; then exit 0; fi
+            echo "Publishing didn't go through, trying again ($i)"; sleep 20
+            gh release delete "$TAG" --yes --cleanup-tag -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+          done
+          exit 1
