@@ -1,0 +1,29 @@
+name: Make Norma
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make Norma
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q piper-tts numpy
+          mkdir -p /tmp/v /tmp/out
+          curl -sfL https://huggingface.co/rhasspy/piper-voices/raw/main/voices.json -o /tmp/voices.json
+          python3 -c "import json;d=json.load(open('/tmp/voices.json'));[print(k) for k in d if k.startswith(('hi_','en_IN','ne_','ur_','pa_'))]" | tee /tmp/out/indian-voices.txt
+          for v in $(cat /tmp/out/indian-voices.txt); do
+            python3 -m piper.download_voices "$v" --download-dir /tmp/v || continue
+            lang="${v%%-*}"; rest="${v#*-}"; base="${rest%-*}"; q="${v##*-}"
+            curl -sfL "https://huggingface.co/rhasspy/piper-voices/raw/main/${lang%%_*}/$lang/$base/$q/MODEL_CARD" -o "/tmp/out/$v.MODEL_CARD.txt" || true
+            python3 tools/voices/norma.py "/tmp/v/$v.onnx" /tmp/out "$v" || echo "failed $v"
+            python3 tools/voices/norma.py "/tmp/v/$v.onnx" /tmp/out "$v soft" || true
+          done
+          cd /tmp/out && for f in *.wav; do ffmpeg -loglevel error -y -i "$f" -b:a 128k "${f%.wav}.mp3" && rm "$f"; done; ls -la; cat *.MODEL_CARD.txt
+      - name: Save on the voice-norma branch
+        run: |
+          git config user.name "Lucid build"; git config user.email "build@lucid-os.invalid"
+          git checkout --orphan voice-norma; git rm -rfq .
+          cp /tmp/out/* . ; git add -A && git commit -qm "Norma" && git push -f origin voice-norma
