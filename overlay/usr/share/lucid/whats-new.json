@@ -1,6 +1,18 @@
 {
   "updates": [
     {
+      "id": 31,
+      "date": "Dec 11, 2026",
+      "title": "Lucid's voices",
+      "items": [
+        "Lucid has its own voices: Malik, John and Joe, and Simone, Norma and Kristin.",
+        "Malik, John and Simone are brand-new voices made for Lucid. John speaks with an easy country pace, and Norma with a North Indian accent.",
+        "Pick one in Settings › Accessibility › Lucid's voice, and press Play a sample to hear it.",
+        "The voices run on this computer, with no internet. Nothing you have read out loud is sent anywhere.",
+        "Claude can change Lucid's voice for you too, after you press OK on screen."
+      ]
+    },
+    {
       "id": 30,
       "date": "Dec 11, 2026",
       "title": "Move in from another Linux",
@@ -407,6 +419,16 @@
           "Lucid Transfer",
           "Bring your files, Wi-Fi, wallpaper, games and programs from Windows, a Mac or another Linux (Mint, Ubuntu, Pop!_OS, Fedora). From Linux it brings your app settings too.",
           "lucid-settings --page transfer"
+        ]
+      ]
+    },
+    {
+      "group": "Lucid's voices",
+      "items": [
+        [
+          "Lucid's voice",
+          "Six voices that speak on this computer, no internet needed: Malik, John, Joe, Simone, Norma and Kristin.",
+          "lucid-settings --page accessibility"
         ]
       ]
     },

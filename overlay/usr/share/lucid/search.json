@@ -1265,6 +1265,14 @@
    "kind": "feature"
   },
   {
+   "name": "Lucid's voice",
+   "sub": "Six voices that speak on this computer, no internet needed: Malik, John, Joe, Simone, Norma and Kristin.",
+   "kw": "Lucid's voices Lucids voice",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page accessibility",
+   "kind": "feature"
+  },
+  {
    "name": "PIN and face sign-in",
    "sub": "For the sign-in screen, lock screen and admin prompts.",
    "kw": "Security and privacy",
