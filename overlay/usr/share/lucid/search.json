@@ -1,6 +1,22 @@
 {
  "items": [
   {
+   "name": "Trash",
+   "sub": "Deleted files · restore or empty them",
+   "kw": "recycle bin recyclebin bin deleted garbage",
+   "icon": "user-trash",
+   "cmd": "nemo trash:///",
+   "kind": "place"
+  },
+  {
+   "name": "Computer",
+   "sub": "All your drives and places",
+   "kw": "this pc my computer drives disks",
+   "icon": "computer",
+   "cmd": "nemo computer:///",
+   "kind": "place"
+  },
+  {
    "name": "System",
    "sub": "Settings › System",
    "kw": "display screen sound volume notifications power battery storage graphics gpu about",
@@ -244,6 +260,22 @@
    "name": "New windows fit the screen",
    "sub": "Settings › Personalization",
    "kw": "They open at a size that fits and always stay fully visible. Super+Z or dragging to the top shows snap layouts.",
+   "icon": "applications-graphics-symbolic",
+   "cmd": "lucid-settings --page personalize",
+   "kind": "setting"
+  },
+  {
+   "name": "Show icons on the desktop",
+   "sub": "Settings › Personalization",
+   "kw": "Files and folders you keep on your desktop",
+   "icon": "applications-graphics-symbolic",
+   "cmd": "lucid-settings --page personalize",
+   "kind": "setting"
+  },
+  {
+   "name": "Open the Trash",
+   "sub": "Settings › Personalization",
+   "kw": "See or restore deleted files",
    "icon": "applications-graphics-symbolic",
    "cmd": "lucid-settings --page personalize",
    "kind": "setting"
@@ -1035,6 +1067,22 @@
   {
    "name": "Animations switch",
    "sub": "Turn animations off for an instant feel. Settings › Personalization.",
+   "kw": "Getting around",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page personalize",
+   "kind": "feature"
+  },
+  {
+   "name": "Notification history",
+   "sub": "Search every notification you missed. Settings › System › Notifications.",
+   "kw": "Getting around",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page notifications",
+   "kind": "feature"
+  },
+  {
+   "name": "Desktop icons",
+   "sub": "Show Computer, Home, Trash, Drives and Network on the desktop.",
    "kw": "Getting around",
    "icon": "lucid-os",
    "cmd": "lucid-settings --page personalize",

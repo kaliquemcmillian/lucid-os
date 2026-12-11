@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid notification history
+Exec=/usr/local/bin/lucid-notify-log
+NoDisplay=true
+X-GNOME-Autostart-Phase=Applications
+OnlyShowIn=X-Cinnamon;

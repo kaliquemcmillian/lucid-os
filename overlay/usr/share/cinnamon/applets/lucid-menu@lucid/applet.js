@@ -32,9 +32,28 @@ let _lucidIndex = null;
 function lucidIndex() {
     if (_lucidIndex === null) {
         let d = readJSON("/usr/share/lucid/search.json");
-        _lucidIndex = (d && d.items) ? d.items.filter(it => /^(lucid-[a-z-]+|gnome-software|steam|timeshift-launcher)( |$)/.test(it.cmd || "")) : [];
+        _lucidIndex = (d && d.items) ? d.items.filter(it => /^(lucid-[a-z-]+|gnome-software|steam|timeshift-launcher|nemo)( |$)/.test(it.cmd || "")) : [];
     }
     return _lucidIndex;
+}
+
+// Notification history, newest first (written by lucid-notify-log; re-read only when it changes).
+let _notes = [], _notesStamp = -1;
+function notifications() {
+    let f = Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_data_dir(), "lucid", "notifications.json"]));
+    try {
+        let stamp = f.query_info("time::modified", 0, null).get_attribute_uint64("time::modified");
+        if (stamp !== _notesStamp) { _notesStamp = stamp; _notes = readJSON(f.get_path()) || []; }
+    } catch (e) { _notes = []; _notesStamp = -1; }
+    return _notes;
+}
+
+function ago(t) {
+    let d = Date.now() / 1000 - (t || 0);
+    if (d < 60) return "just now";
+    if (d < 3600) return Math.floor(d / 60) + " min ago";
+    if (d < 86400) return Math.floor(d / 3600) + " h ago";
+    return Math.floor(d / 86400) + " d ago";
 }
 
 // Settings › Personalization › See-through menu: glass with a soft shadow (default), or solid.
@@ -150,6 +169,11 @@ class Sheet {
         this.lucidList = new St.BoxLayout({vertical: true, x_expand: true, style: "spacing: 2px;"});
         rholder.add_child(this.lucidLabel);
         rholder.add_child(this.lucidList);
+        this.noteLabel = this.secLabel("NOTIFICATIONS");
+        this.noteLabel.style = (this.noteLabel.style || "") + " padding-top: 10px;";
+        this.noteList = new St.BoxLayout({vertical: true, x_expand: true, style: "spacing: 2px;"});
+        rholder.add_child(this.noteLabel);
+        rholder.add_child(this.noteList);
         rscroll.add_actor(rholder);
         this.resultsBox.add_child(rscroll);
         this.empty = new St.Label({text: "Nothing found. Try another word.", visible: false, style: "color: #A9A4C7;"});
@@ -316,7 +340,19 @@ class Sheet {
         this.lucidList.destroy_all_children();
         this.lucidHits.forEach(it => this.lucidList.add_child(this.lucidRow(it)));
         this.lucidLabel.visible = this.lucidHits.length > 0;
-        this.empty.visible = this.results.length === 0 && this.lucidHits.length === 0;
+        // your notifications (Settings › System › Notifications keeps the history)
+        let noteHits = notifications().filter(n => {
+            let hay = norm((n.app || "") + " " + (n.title || "") + " " + (n.body || ""));
+            return nwords.every(w => hay.includes(w));
+        }).slice(0, 5);
+        this.noteList.destroy_all_children();
+        noteHits.forEach(n => this.noteList.add_child(this.lucidRow({
+            name: (n.title || n.app || "Notification").replace(/<[^>]+>/g, ""),
+            sub: (n.app ? n.app + " · " : "") + ago(n.t) + (n.body ? " · " + n.body.replace(/<[^>]+>/g, "").replace(/\s+/g, " ") : ""),
+            icon: (n.icon && n.icon.indexOf("/") < 0) ? n.icon : "preferences-system-notifications-symbolic",
+            argv: ["lucid-settings", "--page", "notifications", "--find", this.search.get_text().trim()]})));
+        this.noteLabel.visible = noteHits.length > 0;
+        this.empty.visible = this.results.length === 0 && this.lucidHits.length === 0 && noteHits.length === 0;
         this.spacesBox.hide(); this.resultsBox.show();
     }
 
@@ -344,7 +380,8 @@ class Sheet {
 
     openLucid(it) {
         this.hide();
-        Util.spawnCommandLine(it.cmd);
+        if (it.argv) Util.spawn(it.argv);
+        else Util.spawnCommandLine(it.cmd);
     }
 
     launch(app) {

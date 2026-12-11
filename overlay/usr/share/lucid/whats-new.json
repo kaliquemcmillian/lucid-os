@@ -1,6 +1,18 @@
 {
   "updates": [
     {
+      "id": 27,
+      "date": "Dec 10, 2026",
+      "title": "Notification history and desktop icons",
+      "items": [
+        "Missed a notification? Lucid keeps a history you can search, in Settings › System › Notifications. It stays on this computer, and only you can read it.",
+        "Type in Lucid Spaces to find old notifications too.",
+        "Choose how long pop-ups stay on screen, from 4 seconds to 1 minute.",
+        "Desktop icons like Linux Mint: show Computer, Home folder, Trash, Drives and Network on your desktop. Settings › Personalization.",
+        "Search Trash or Recycle Bin to open it."
+      ]
+    },
+    {
       "id": 26,
       "date": "Dec 10, 2026",
       "title": "Search everything, a solid menu choice and a shorter What's New",
@@ -307,6 +319,16 @@
         [
           "See-through menu",
           "Glass or solid Lucid Spaces. Settings › Personalization.",
+          "lucid-settings --page personalize"
+        ],
+        [
+          "Notification history",
+          "Search every notification you missed. Settings › System › Notifications.",
+          "lucid-settings --page notifications"
+        ],
+        [
+          "Desktop icons",
+          "Show Computer, Home, Trash, Drives and Network on the desktop.",
           "lucid-settings --page personalize"
         ]
       ]

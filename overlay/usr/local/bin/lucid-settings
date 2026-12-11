@@ -178,6 +178,7 @@ class Settings(Adw.Application):
     def do_command_line(self, cl):
         args = cl.get_arguments()[1:]
         page = args[args.index("--page") + 1] if "--page" in args and args.index("--page") + 1 < len(args) else None
+        self.find_text = args[args.index("--find") + 1] if "--find" in args and args.index("--find") + 1 < len(args) else None
         self.ensure()
         if page:
             self.open(page)
@@ -1095,6 +1096,102 @@ class Settings(Adw.Application):
                               "display-notifications", invert=True))
         box.append(switch_row("Notification sounds", None, "org.cinnamon.desktop.notifications", "notification-sound-enabled")
                    if gs("org.cinnamon.desktop.notifications", "notification-sound-enabled") else row("Notification sounds", "Set in Personalization › Sounds"))
+        nd = gs("org.cinnamon.desktop.notifications", "notification-duration")
+        if nd:
+            cur = nd.get_int("notification-duration")
+            opts = [(4, "4 seconds"), (8, "8 seconds"), (15, "15 seconds"), (30, "30 seconds"), (60, "1 minute")]
+            if cur not in [v for v, _ in opts]:
+                opts.insert(0, (cur, "%d seconds" % cur))
+            box.append(row("How long pop-ups stay", "Missed one? Everything is kept in the history below.",
+                           combo(opts, cur, lambda v: nd.set_int("notification-duration", v))))
+        cfgp = os.path.join(GLib.get_user_config_dir(), "lucid", "notifications.json")
+        datap = os.path.join(GLib.get_user_data_dir(), "lucid", "notifications.json")
+        try:
+            keep = json.load(open(cfgp)).get("history", True)
+        except Exception:
+            keep = True
+        hsw = Gtk.Switch(active=keep)
+
+        def set_keep(w, _p):
+            os.makedirs(os.path.dirname(cfgp), exist_ok=True)
+            json.dump({"history": w.get_active()}, open(cfgp, "w"))
+            self.toast("Lucid keeps your notifications" if w.get_active() else "History is off. New notifications won't be kept.")
+        hsw.connect("notify::active", set_keep)
+        box.append(row("Keep a notification history", "Saved only on this computer, only you can read it. The last 500, up to 30 days.", hsw))
+
+        box.append(group("Notification history"))
+        find = Gtk.SearchEntry(placeholder_text="Search your notifications")
+        if getattr(self, "find_text", None):
+            find.set_text(self.find_text)
+            self.find_text = None
+        top = Gtk.Box(spacing=8)
+        find.set_hexpand(True)
+        top.append(find)
+
+        def clear():
+            d = Adw.AlertDialog(heading="Clear notification history?", body="Every saved notification is deleted. This can't be undone.")
+            d.add_response("cancel", "Cancel"); d.add_response("ok", "Clear")
+            d.set_response_appearance("ok", Adw.ResponseAppearance.DESTRUCTIVE)
+
+            def resp(_d, r):
+                if r == "ok":
+                    try:
+                        os.remove(datap)
+                    except FileNotFoundError:
+                        pass
+                    self.show("notifications")
+            d.connect("response", resp)
+            d.present(self.win)
+        top.append(btn("Clear history", cb=clear))
+        box.append(top)
+        lst = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        box.append(lst)
+        state = {"mtime": None, "items": []}
+
+        def when(t):
+            d = time.time() - t
+            if d < 60:
+                return "just now"
+            if d < 3600:
+                return "%d min ago" % (d // 60)
+            if time.strftime("%Y%m%d", time.localtime(t)) == time.strftime("%Y%m%d"):
+                return time.strftime("today %-I:%M %p", time.localtime(t))
+            return time.strftime("%b %-d, %-I:%M %p", time.localtime(t))
+
+        def render(*_a):
+            while lst.get_first_child():
+                lst.remove(lst.get_first_child())
+            q = [w for w in find.get_text().lower().replace("'", "").split() if w]
+            n = 0
+            for it in state["items"]:
+                hay = (it.get("app", "") + " " + it.get("title", "") + " " + it.get("body", "")).lower().replace("'", "")
+                if all(w in hay for w in q):
+                    n += 1
+                    if n > 200:
+                        break
+                    body = re.sub(r"<[^>]+>", "", it.get("body", ""))
+                    sub = (it.get("app") or "Notification") + " · " + when(it.get("t", 0)) + ("\n" + body if body else "")
+                    lst.append(row(re.sub(r"<[^>]+>", "", it.get("title", "")) or it.get("app", ""), sub,
+                                   icon=it.get("icon") if it.get("icon") and "/" not in it.get("icon") else "preferences-system-notifications-symbolic"))
+            if n == 0:
+                lst.append(row("Nothing here yet" if not q else "No notifications match", None if not q else "Try another word.",
+                               icon="preferences-system-notifications-symbolic"))
+
+        def reload():
+            try:
+                m = os.path.getmtime(datap)
+            except OSError:
+                m = 0
+            if m != state["mtime"]:
+                state["mtime"] = m
+                try:
+                    state["items"] = json.load(open(datap))
+                except Exception:
+                    state["items"] = []
+                render()
+        find.connect("search-changed", render)
+        reload()
+        self.every(3, reload)
 
     # ---- power
     def page_power(self, box):
@@ -1747,6 +1844,20 @@ class Settings(Adw.Application):
                                                        self.toast("Lucid Spaces is see-through" if w.get_active() else "Lucid Spaces is solid")))
         box.append(row("See-through menu", "Lucid Spaces as glass with a soft shadow. Turn off for a solid menu.", glass,
                        icon="lucid-os-symbolic"))
+        # Desktop icons, like Linux Mint: pick what shows on your desktop
+        if gs("org.nemo.desktop", "trash-icon-visible"):
+            box.append(group("Desktop icons"))
+            box.append(switch_row("Show icons on the desktop", "Files and folders you keep on your desktop", "org.nemo.desktop", "show-desktop-icons"))
+            for key, title, sub, ic in (("computer-icon-visible", "Computer", "All your drives and places", "computer-symbolic"),
+                                         ("home-icon-visible", "Home folder", "Your files", "user-home-symbolic"),
+                                         ("trash-icon-visible", "Trash", "Also called the Recycle Bin", "user-trash-symbolic"),
+                                         ("volumes-visible", "Drives", "USB drives, discs and other drives as they're connected", "drive-harddisk-symbolic"),
+                                         ("network-icon-visible", "Network", "Shared folders on your network", "network-workgroup-symbolic")):
+                r = switch_row(title, sub, "org.nemo.desktop", key)
+                r.prepend(Gtk.Image(icon_name=ic, pixel_size=20))
+                box.append(r)
+            box.append(row("Open the Trash", "See or restore deleted files", btn("Open", cb=lambda: launch(["nemo", "trash:///"])),
+                           icon="user-trash-symbolic"))
         box.append(lookpage.LookPage(lambda: self.win))
         box.append(group("Background"))
         box.append(row("Choose a picture", "Your own photo as the background", icon="preferences-desktop-wallpaper-symbolic", on_click=self.pick_wallpaper))

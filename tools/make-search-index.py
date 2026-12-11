@@ -112,8 +112,18 @@ def feature_entries():
     return out
 
 
+def place_entries():
+    """Places people look for by name."""
+    return [
+        {"name": "Trash", "sub": "Deleted files · restore or empty them", "kw": "recycle bin recyclebin bin deleted garbage",
+         "icon": "user-trash", "cmd": "nemo trash:///", "kind": "place"},
+        {"name": "Computer", "sub": "All your drives and places", "kw": "this pc my computer drives disks",
+         "icon": "computer", "cmd": "nemo computer:///", "kind": "place"},
+    ]
+
+
 def main():
-    items = settings_entries() + welcome_entries() + look_entries() + feature_entries()
+    items = place_entries() + settings_entries() + welcome_entries() + look_entries() + feature_entries()
     seen, uniq = set(), []
     for it in items:
         k = (it["name"].lower(), it["cmd"])

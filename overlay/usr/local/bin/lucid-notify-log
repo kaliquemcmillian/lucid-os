@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Lucid notification history (started at sign-in).
+
+Listens for notifications on your own session (read-only: it watches, it never changes or
+blocks anything) and keeps them in ~/.local/share/lucid/notifications.json, readable only by
+you. Nothing is sent anywhere. Keeps the last 500 or 30 days. Turn it off, and wipe it, in
+Settings › System › Notifications.
+"""
+import json, os, socket, sys, threading, time
+import gi
+from gi.repository import Gio, GLib
+
+DATA = os.path.join(GLib.get_user_data_dir(), "lucid", "notifications.json")
+CFG = os.path.join(GLib.get_user_config_dir(), "lucid", "notifications.json")
+KEEP, DAYS = 500, 30
+lock = threading.Lock()
+
+
+def enabled():
+    try:
+        return json.load(open(CFG)).get("history", True)
+    except Exception:
+        return True
+
+
+def load():
+    try:
+        return json.load(open(DATA))
+    except Exception:
+        return []
+
+
+def save(items):
+    os.makedirs(os.path.dirname(DATA), exist_ok=True)
+    tmp = DATA + ".new"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump(items, f, ensure_ascii=False)
+    os.replace(tmp, DATA)
+
+
+def add(app, icon, title, body):
+    if not enabled() or not (title or body):
+        return False
+    now = time.time()
+    with lock:
+        items = [i for i in load() if now - i.get("t", 0) < DAYS * 86400]
+        items.insert(0, {"t": now, "app": app or "", "icon": icon or "", "title": title or "", "body": body or ""})
+        save(items[:KEEP])
+    return False
+
+
+def on_message(_conn, msg, incoming):
+    if not incoming:
+        return msg
+    try:
+        if msg.get_message_type() == Gio.DBusMessageType.METHOD_CALL and msg.get_member() == "Notify":
+            app, _rid, icon, title, body = msg.get_body().unpack()[:5]
+            GLib.idle_add(add, app, icon, title, body)
+            return None  # watched copies stop here
+    except Exception as e:
+        print("lucid-notify-log:", e, file=sys.stderr)
+    return msg
+
+
+def main():
+    s = socket.socket(socket.AF_UNIX)
+    try:
+        s.bind("\0lucid-notify-log-%d" % os.getuid())  # one copy per person
+    except OSError:
+        return 0
+    addr = Gio.dbus_address_get_for_bus_sync(Gio.BusType.SESSION, None)
+    conn = Gio.DBusConnection.new_for_address_sync(
+        addr, Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION, None, None)
+    conn.add_filter(on_message)
+    conn.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus.Monitoring", "BecomeMonitor",
+                   GLib.Variant("(asu)", (["type='method_call',interface='org.freedesktop.Notifications',member='Notify'"], 0)),
+                   None, Gio.DBusCallFlags.NONE, -1, None)
+    GLib.MainLoop().run()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
