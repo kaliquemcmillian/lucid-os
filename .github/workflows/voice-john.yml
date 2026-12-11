@@ -19,7 +19,11 @@ jobs:
           git show origin/voice-make:picked.json > /tmp/picked.json
           python3 -m piper.download_voices en_US-libritts_r-medium --download-dir /tmp/v
           python3 tools/voices/john2.py /tmp/v/en_US-libritts_r-medium.onnx /tmp/speakers.json /tmp/picked.json /tmp/out
-          rm /tmp/out/john.onnx*
+          N=$(python3 -c "import json;print(json.load(open('/tmp/v/en_US-libritts_r-medium.onnx.json'))['num_speakers'])")
+          python3 tools/voices/cadence.py /tmp/out/john.onnx $N /tmp/out "John A - country cadence" ah
+          python3 tools/voices/cadence.py /tmp/out/john.onnx $N /tmp/out "John B - country cadence, no accent" plain
+          python3 tools/voices/cadence.py /tmp/out/john.onnx $((N+1)) /tmp/out "John C - heavier, country cadence" ah
+          rm -f /tmp/out/john.onnx* "/tmp/out/John A - hearty and heavy.wav" "/tmp/out/John B - heavier.wav" "/tmp/out/John C - closest single voice.wav"
           cd /tmp/out && for f in *.wav; do ffmpeg -loglevel error -y -i "$f" -b:a 128k "${f%.wav}.mp3" && rm "$f"; done; ls -la
       - name: Save on the voice-john branch
         run: |
