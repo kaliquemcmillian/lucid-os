@@ -1,0 +1,8 @@
+hi_IN-pratham-medium
+hi_IN-priyamvada-medium
+hi_IN-rohan-medium
+ne_NP-chitwan-medium
+ne_NP-google-medium
+ne_NP-google-x_low
+ur_PK-aegis_female-medium
+ur_PK-fasih-medium
