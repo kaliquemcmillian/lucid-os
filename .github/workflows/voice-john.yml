@@ -1,0 +1,24 @@
+name: Make John's country voice
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make John
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q piper-tts numpy
+          mkdir -p /tmp/v /tmp/out
+          python3 -m piper.download_voices en_US-john-medium --download-dir /tmp/v
+          python3 tools/voices/drawl.py /tmp/v/en_US-john-medium.onnx /tmp/out "John A - country drawl" full
+          python3 tools/voices/drawl.py /tmp/v/en_US-john-medium.onnx /tmp/out "John B - light twang" light
+          cd /tmp/out && for f in *.wav; do ffmpeg -loglevel error -y -i "$f" -b:a 128k "${f%.wav}.mp3" && rm "$f"; done; ls -la
+      - name: Save on the voice-john branch
+        run: |
+          git config user.name "Lucid build"; git config user.email "build@lucid-os.invalid"
+          git checkout --orphan voice-john; git rm -rfq .
+          cp /tmp/out/* . ; git add -A && git commit -qm "John" && git push -f origin voice-john
