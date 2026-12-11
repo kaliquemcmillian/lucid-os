@@ -1,0 +1,129 @@
+#!/usr/bin/python3
+"""Lucid cleans up after itself. Runs after every Lucid update (and from Settings › Storage › Clean up now).
+
+  lucid-tidy run         clean up now
+  lucid-tidy set on|off  clean up after every update (on by default)
+  lucid-tidy status      the switch and the last cleanup, as JSON
+
+What it does, every time:
+  1. Removes things Lucid used to come with and doesn't anymore (/usr/share/lucid/retired.json), once per computer.
+  2. Removes program parts nothing uses anymore (including old kernels, always keeping the one you're running and the one before).
+  3. Deletes downloaded install files that are already installed.
+  4. Removes Flatpak parts no app uses anymore.
+  5. Trims system logs older than 4 weeks.
+  6. Deletes Lucid's own leftover update and download files.
+Your files and your apps' settings are never touched. The result shows in Settings › Storage.
+"""
+import json, os, shutil, subprocess, sys, time
+
+CFG = "/etc/lucid/tidy.json"
+STATE = "/var/lib/lucid/tidy.json"
+RETIRED = "/usr/share/lucid/retired.json"
+ENV = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
+APT = ["apt-get", "-o", "DPkg::Lock::Timeout=300", "-y", "-q"]
+
+
+def jload(p, d):
+    try:
+        return json.load(open(p))
+    except Exception:
+        return d
+
+
+def jsave(p, d):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    tmp = p + ".tmp"
+    json.dump(d, open(tmp, "w"), indent=1)
+    os.replace(tmp, p)
+
+
+def free():
+    st = os.statvfs("/")
+    return st.f_bavail * st.f_frsize
+
+
+def installed(p):
+    return subprocess.run(["dpkg-query", "-W", "-f", "${db:Status-Abbrev}", p], capture_output=True, text=True).stdout.startswith("ii")
+
+
+def safe_to_remove(pkgs, kept):
+    """Only what can go cleanly: removing it must not install anything new or take anything else with it."""
+    ok = []
+    for p in pkgs:
+        out = subprocess.run(["apt-get", "-s", "remove", p], env=ENV, capture_output=True, text=True).stdout
+        others = [l.split()[1] for l in out.splitlines() if l.startswith("Remv ") and l.split()[1] != p]
+        if "\nInst " in "\n" + out or others:
+            kept.append(p)
+        else:
+            ok.append(p)
+    return ok
+
+
+def live():
+    try:
+        cmd = open("/proc/cmdline").read()
+    except OSError:
+        cmd = ""
+    return os.path.isdir("/run/live") or os.path.exists("/cdrom/casper") or "boot=casper" in cmd
+
+
+def run(after_update=False):
+    if live():
+        print("Lucid is running from the USB: nothing to clean up.")
+        return
+    if after_update and not jload(CFG, {}).get("after_updates", True):
+        print("Cleaning up after updates is off (Settings › Storage).")
+        return
+    st = jload(STATE, {})
+    done = set(st.get("retired_done", []))
+    before, removed, steps, kept = free(), [], [], []
+    for b in jload(RETIRED, {}).get("batches", []):
+        if b["id"] in done:
+            continue
+        gone = safe_to_remove([p for p in b.get("packages", []) if installed(p)], kept)
+        if gone and subprocess.run(APT + ["remove"] + gone, env=ENV, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0:
+            continue                       # try this batch again next time
+        removed += gone
+        done.add(b["id"])
+    if removed:
+        steps.append("Removed apps Lucid no longer comes with: " + ", ".join(removed))
+    if kept:
+        steps.append("Kept (the desktop still needs them): " + ", ".join(kept))
+    r = subprocess.run(APT + ["autoremove", "--purge"], env=ENV, capture_output=True, text=True)
+    n = r.stdout.count("\nRemoving ") + r.stdout.startswith("Removing ")
+    if n:
+        steps.append("Removed %d program part%s nothing used anymore" % (n, "" if n == 1 else "s"))
+    subprocess.run(["apt-get", "clean"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    steps.append("Deleted downloaded install files")
+    if shutil.which("flatpak"):
+        subprocess.run(["flatpak", "uninstall", "--system", "--unused", "-y", "--noninteractive"],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        steps.append("Removed unused Flatpak parts")
+    subprocess.run(["journalctl", "--vacuum-time=4weeks"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    steps.append("Trimmed system logs older than 4 weeks")
+    for d in ("/var/cache/lucid-update", "/var/tmp/lucid-update", "/var/lib/lucid/update-work"):
+        if os.path.isdir(d):
+            shutil.rmtree(d, ignore_errors=True)
+    freed = max(0, free() - before)
+    st.update({"retired_done": sorted(done), "last": {"when": time.strftime("%b %d, %Y %I:%M %p"), "freed": freed,
+                                                      "steps": steps, "removed": removed}})
+    jsave(STATE, st)
+    print("Cleaned up. Freed %.1f GB." % (freed / 1e9))
+
+
+def main(a):
+    if a[:1] == ["status"]:
+        print(json.dumps({"after_updates": jload(CFG, {}).get("after_updates", True), "last": jload(STATE, {}).get("last")}))
+        return
+    if os.geteuid() != 0:
+        raise SystemExit("Run this as admin (Settings asks for your password).")
+    if a[:1] == ["set"] and len(a) == 2 and a[1] in ("on", "off"):
+        jsave(CFG, {"after_updates": a[1] == "on"})
+    elif a[:1] == ["run"]:
+        run(after_update="--after-update" in a)
+    else:
+        print(__doc__); sys.exit(2)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

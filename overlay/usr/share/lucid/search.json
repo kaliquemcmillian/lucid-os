@@ -1399,6 +1399,14 @@
    "icon": "lucid-os",
    "cmd": "lucid-settings --page display",
    "kind": "feature"
+  },
+  {
+   "name": "Clean up after every update",
+   "sub": "Removes what Lucid no longer needs after each update, and shows what it cleaned.",
+   "kw": "Lucid cleans up after itself",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page storage",
+   "kind": "feature"
   }
  ]
 }

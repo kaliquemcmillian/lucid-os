@@ -3,13 +3,14 @@
     {
       "id": 32,
       "date": "Dec 11, 2026",
-      "title": "Lucid cleans up for you",
+      "title": "Lucid cleans up after itself",
       "items": [
-        "Lucid removed the creative apps it used to come with, so your computer matches a fresh Lucid: GIMP, Inkscape, Kdenlive, darktable, Shotcut, OBS, Audacity, Krita, Blender, HandBrake and the old PDF viewer.",
-        "Your files and each app's settings are kept. Only the apps are removed.",
-        "Want one back? OBS, Audacity, Krita, Blender, Shotcut and HandBrake are one tap away in Welcome › Your Apps, and PhotoCraft, VectorCraft, FilmCraft, LightCraft and PdfCraft are there too.",
-        "This happens once. If you put an app back yourself, Lucid never removes it again.",
-        "PDFs now open in your browser."
+        "Every Lucid update now cleans up after itself: apps Lucid no longer comes with, program parts nothing uses anymore, old kernels, downloaded install files, unused Flatpak parts and system logs older than 4 weeks.",
+        "This update removes the creative apps Lucid used to come with: GIMP, Inkscape, Kdenlive, darktable, Shotcut, OBS, Audacity, Krita, Blender and HandBrake. PDFs open in your browser.",
+        "Your files and each app's settings are never touched. Only the apps are removed.",
+        "Lucid checks each removal first: if taking an app out would pull something else in or take something else with it, the app stays and Lucid tells you which one.",
+        "Want one back? OBS, Audacity, Krita, Blender, Shotcut and HandBrake are one tap away in Welcome › Your Apps, next to PhotoCraft, VectorCraft, FilmCraft, LightCraft and PdfCraft. Anything you put back yourself stays.",
+        "See what was cleaned and how much space came back in Settings › Storage, where you can also turn this off or clean up now."
       ]
     },
     {
@@ -621,6 +622,16 @@
           "Display controls",
           "Fastest refresh rate, Adaptive-Sync, 10-bit color, color profiles and monitor controls.",
           "lucid-settings --page display"
+        ]
+      ]
+    },
+    {
+      "group": "Lucid cleans up after itself",
+      "items": [
+        [
+          "Clean up after every update",
+          "Removes what Lucid no longer needs after each update, and shows what it cleaned.",
+          "lucid-settings --page storage"
         ]
       ]
     }

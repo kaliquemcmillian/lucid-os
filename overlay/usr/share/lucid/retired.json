@@ -1,0 +1,9 @@
+{
+  "about": "Things Lucid used to come with and doesn't anymore. Every update removes each batch once per computer (never again after that, so anything you put back yourself stays). Your files and app settings are never touched.",
+  "batches": [
+    {"id": "32", "why": "Now one-tap installs or replaced by ArtCraft apps; PDFs open in the browser",
+     "packages": ["gimp", "inkscape", "kdenlive", "darktable", "shotcut", "obs-studio", "audacity", "krita", "blender",
+                  "handbrake", "handbrake-gtk", "evince"]},
+    {"id": "29", "why": "Replaced by Lucid Bluetooth", "packages": ["blueman"]}
+  ]
+}

@@ -1430,6 +1430,30 @@ class Settings(Adw.Application):
             pb = Gtk.ProgressBar(fraction=(total - free) / total); pb.add_css_class("set-bar"); pb.set_size_request(240, -1)
             box.append(row(title, "%s free of %s" % (fmt_size(free), fmt_size(total)), pb, icon="drive-harddisk-symbolic"))
         box.append(row("Free up space", "Lucid Doctor cleans old files safely", icon="edit-clear-all-symbolic", on_click=lambda: self.show("help")))
+        # Lucid cleans up after itself
+        box.append(group("Lucid cleans up after itself"))
+        code, out = sh(["/usr/local/sbin/lucid-tidy", "status"], 10)
+        try:
+            t = json.loads(out)
+        except Exception:
+            t = {"after_updates": True, "last": None}
+        sw = Gtk.Switch(active=t.get("after_updates", True), valign=Gtk.Align.CENTER)
+        sw.connect("notify::active", lambda w, _p: ui.run_bg(lambda: subprocess.run(["pkexec", "/usr/local/sbin/lucid-tidy", "set",
+                                                                                     "on" if w.get_active() else "off"]).returncode,
+                                                             lambda rc: rc != 0 and self.show("storage")))
+        box.append(row("Clean up after every update", "Removes apps Lucid no longer comes with, unused program parts, old kernels, "
+                       "install files and old logs. Your files and settings are never touched.", sw, icon="edit-clear-all-symbolic"))
+        last = t.get("last")
+        if last:
+            box.append(row("Last cleanup: %s" % last["when"], "Freed %s. %s." % (fmt_size(last.get("freed", 0)), ". ".join(last.get("steps", [])))))
+        now = Gtk.Button(label="Clean up now", valign=Gtk.Align.CENTER)
+
+        def clean(_b):
+            now.set_sensitive(False); now.set_label("Cleaning…")
+            ui.run_bg(lambda: subprocess.run(["pkexec", "/usr/local/sbin/lucid-tidy", "run"], capture_output=True).returncode,
+                      lambda rc: (self.toast("Lucid is cleaned up" if rc == 0 else "Couldn't clean up right now"), self.show("storage")))
+        now.connect("clicked", clean)
+        box.append(row("Clean up now", "Does the same cleanup right away", now))
         box.append(row("Drives and USB sticks", None, icon="drive-removable-media-symbolic", on_click=lambda: launch(["gnome-disks"])))
 
     # ---- graphics (the Graphics Center, built in)

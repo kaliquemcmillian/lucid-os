@@ -18,3 +18,6 @@
 - **Handoffs must land.** `tools/check-handoffs.py` runs in every build and stops it if any menu entry, helper,
   service, permission, page link or search result points at something that doesn't exist. Keep it passing.
 - **One-tap apps** live in `overlay/usr/share/lucid/apps.json` (read by Welcome, Transfer, search, `lucid-get` and Claude).
+- **Lucid cleans up after itself.** When Lucid stops shipping a package, add it as a new batch in
+  `overlay/usr/share/lucid/retired.json` (never edit an old batch): `lucid-tidy` removes it once per computer after the update.
+  Anything Lucid leaves behind (old files, folders, helpers) must be cleaned up by the same update.
