@@ -53,6 +53,15 @@ function greeting() {
     return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
+let _iface = null;
+function animations() {
+    // Settings › Personalization › Animations
+    try {
+        if (!_iface) _iface = new Gio.Settings({schema_id: "org.cinnamon.desktop.interface"});
+        return _iface.get_boolean("enable-animations");
+    } catch (e) { return true; }
+}
+
 class Sheet {
     constructor(applet) {
         this.applet = applet;
@@ -63,8 +72,9 @@ class Sheet {
     build() {
         let acc = this.acc = accent();
         this.actor = new St.BoxLayout({vertical: false, reactive: true, can_focus: true,
-            style: "background-color: rgba(20,17,40,0.95); border: 1px solid rgba(255,255,255,0.10); border-radius: 22px; " +
-                   "padding: 20px; spacing: 22px; box-shadow: 0 20px 60px rgba(0,0,0,0.55);"});
+            style: "background-color: rgb(20,17,40); border: 1px solid rgba(255,255,255,0.12); border-radius: 22px; " +
+                   "padding: 20px; spacing: 22px;"});
+        // No big soft shadow: redrawing it every frame is what made the menu slow on built-in graphics.
 
         // left: search, you, continue
         let left = new St.BoxLayout({vertical: true, x_expand: false, style: "spacing: 14px; width: 220px; min-width: 220px;"});
@@ -303,11 +313,19 @@ class Sheet {
         this.open = true;
         this.acc = accent();
         this.search.set_text("");
-        this.loadRecent();
         this.place();
-        this.actor.opacity = 0;
-        this.actor.show();
-        this.actor.ease({y: this.fromY, opacity: 255, duration: 180, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        this.actor.remove_all_transitions();
+        if (animations()) {
+            this.actor.opacity = 0;
+            this.actor.show();
+            this.actor.ease({y: this.fromY, opacity: 255, duration: 110, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        } else {
+            this.actor.set_position(this.actor.x, this.fromY);
+            this.actor.opacity = 255;
+            this.actor.show();
+        }
+        // recent files load after the menu is already on screen
+        Mainloop.idle_add(() => { if (this.open) this.loadRecent(); return false; });
         if (Main.pushModal(this.actor)) this.modal = true;
         global.stage.set_key_focus(this.search.clutter_text);
         this.stageId = global.stage.connect("button-press-event", (a, e) => {
@@ -323,7 +341,11 @@ class Sheet {
         this.open = false;
         if (this.stageId) { global.stage.disconnect(this.stageId); this.stageId = 0; }
         if (this.modal) { Main.popModal(this.actor); this.modal = false; }
-        this.actor.ease({opacity: 0, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD, onComplete: () => this.actor.hide()});
+        this.actor.remove_all_transitions();
+        if (animations())
+            this.actor.ease({opacity: 0, duration: 80, mode: Clutter.AnimationMode.EASE_OUT_QUAD, onComplete: () => this.actor.hide()});
+        else
+            this.actor.hide();
     }
 
     toggle() { this.open ? this.hide() : this.show(); }
@@ -342,6 +364,8 @@ class LucidMenu extends Applet.TextIconApplet {
         this.set_applet_tooltip("Lucid Spaces (Super)");
         this.updateLabel();
         this.sheet = new Sheet(this);
+        // build it ahead of time so the first open is instant
+        Mainloop.timeout_add_seconds(4, () => { try { if (!this.sheet.built) { this.sheet.acc = accent(); this.sheet.build(); } } catch (e) { global.logError(e); } return false; });
         Main.keybindingManager.addHotKey("overlay-key-" + instanceId, KEY, () => this.sheet.toggle());
         this.labelWatch = Gio.File.new_for_path(CFG).monitor_file(Gio.FileMonitorFlags.NONE, null);
         this.labelWatch.connect("changed", () => this.updateLabel());

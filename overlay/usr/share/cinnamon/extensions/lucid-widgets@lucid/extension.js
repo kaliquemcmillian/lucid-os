@@ -9,6 +9,16 @@ const Util = imports.misc.util;
 imports.searchPath.unshift("/usr/share/lucid/widgets");
 const W = imports.widgets;
 
+// Settings › Personalization › Animations: when off, everything happens instantly.
+let _lucidIface = null;
+function anim(ms) {
+    try {
+        if (!_lucidIface) _lucidIface = new imports.gi.Gio.Settings({schema_id: "org.cinnamon.desktop.interface"});
+        return _lucidIface.get_boolean("enable-animations") ? ms : 0;
+    } catch (e) { return ms; }
+}
+
+
 const WIDTH = 360;
 const TOGGLE = GLib.build_filenamev([GLib.get_user_cache_dir(), "lucid", "widgets-toggle"]);
 let board = null, mon = null, stageId = 0;
@@ -78,7 +88,7 @@ class Board {
             this.widgets.push(w);
         }
         // cards fade in one after another
-        this.widgets.forEach((w, i) => w.actor.ease({opacity: 255, duration: 220, delay: 40 * i, mode: Clutter.AnimationMode.EASE_OUT_QUAD}));
+        this.widgets.forEach((w, i) => w.actor.ease({opacity: 255, duration: anim(220), delay: anim(40 * i), mode: Clutter.AnimationMode.EASE_OUT_QUAD}));
     }
     addMenu() {
         this.extra.destroy_all_children();
@@ -123,7 +133,7 @@ class Board {
         this.fill();
         this.actor.show();
         this.open = true;
-        this.actor.ease({x: m.x, duration: 220, mode: Clutter.AnimationMode.EASE_OUT_CUBIC});
+        this.actor.ease({x: m.x, duration: anim(220), mode: Clutter.AnimationMode.EASE_OUT_CUBIC});
         this.holdMenuKey();
         if (Main.pushModal(this.actor)) this.modal = true;
         global.stage.set_key_focus(this.actor);
@@ -142,7 +152,7 @@ class Board {
         if (this.modal) { Main.popModal(this.actor); this.modal = false; }
         this.releaseMenuKey();
         let m = Main.layoutManager.primaryMonitor;
-        this.actor.ease({x: m.x - WIDTH, duration: 180, mode: Clutter.AnimationMode.EASE_IN_CUBIC,
+        this.actor.ease({x: m.x - WIDTH, duration: anim(180), mode: Clutter.AnimationMode.EASE_IN_CUBIC,
                          onComplete: () => { this.actor.hide(); this.clear(); }});
     }
     // While the board is open the Super key alone mustn't pop the Lucid menu over it.

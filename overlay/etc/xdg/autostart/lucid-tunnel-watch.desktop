@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Home Tunnel helper
+Exec=/usr/local/bin/lucid-tunnel --watch
+NoDisplay=true
+X-GNOME-Autostart-Delay=15
+OnlyShowIn=X-Cinnamon;

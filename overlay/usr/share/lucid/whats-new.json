@@ -1,6 +1,19 @@
 {
   "updates": [
     {
+      "id": 25,
+      "date": "Dec 10, 2026",
+      "title": "Home Tunnel, VPNs, a faster menu and an Animations switch",
+      "items": [
+        "Home Tunnel: a locked tunnel from your devices to your home internet. Use it on public Wi-Fi, and reach your home computer and files from anywhere. You own both ends. Settings › Network & internet › VPN & Home Tunnel.",
+        "Pair a device with a one-time code while you're on your home Wi-Fi. Each device keeps its own key and never sends it.",
+        "Home Tunnel rests by itself while you're on your home Wi-Fi and turns back on when you leave.",
+        "VPNs: add the file your VPN company gave you (.conf or .ovpn) and turn it on or off with one switch.",
+        "Lucid Spaces opens faster and smoother, especially on built-in graphics.",
+        "Animations switch in Settings › Personalization: turn it off and everything appears instantly."
+      ]
+    },
+    {
       "id": 24,
       "date": "Dec 10, 2026",
       "title": "Three styles for your display screens",
@@ -269,6 +282,11 @@
           "Lucid size and Screen size",
           "Make everything bigger or fit more on screen.",
           "lucid-settings --page personalize"
+        ],
+        [
+          "Animations switch",
+          "Turn animations off for an instant feel. Settings › Personalization.",
+          "lucid-settings --page personalize"
         ]
       ]
     },
@@ -309,6 +327,16 @@
           "Thunderbolt protection",
           "New Thunderbolt devices ask first.",
           "lucid-settings --page thunderbolt"
+        ],
+        [
+          "Home Tunnel",
+          "A locked tunnel from your devices to your home internet. You own both ends.",
+          "lucid-settings --page vpn"
+        ],
+        [
+          "VPNs",
+          "Add any VPN from its file and turn it on with one switch.",
+          "lucid-settings --page vpn"
         ]
       ]
     },

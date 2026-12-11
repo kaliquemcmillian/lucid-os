@@ -139,7 +139,7 @@ PAGES = [
     # key, title, icon, keywords
     ("system", "System", "computer-symbolic", "display screen sound volume notifications power battery storage graphics gpu about"),
     ("bluetooth", "Bluetooth & devices", "bluetooth-active-symbolic", "bluetooth mouse touchpad keyboard printer devices"),
-    ("network", "Network & internet", "network-wireless-symbolic", "wifi wi-fi ethernet internet airplane vpn"),
+    ("network", "Network & internet", "network-wireless-symbolic", "wifi wi-fi ethernet internet airplane vpn home tunnel wireguard openvpn"),
     ("personalize", "Personalization", "applications-graphics-symbolic", "look style color wallpaper background sounds size theme windows fit"),
     ("apps", "Apps", "view-app-grid-symbolic", "installed uninstall startup default browser"),
     ("accounts", "Accounts", "avatar-default-symbolic", "pin face password sign-in signin login users transfer move windows migrate files"),
@@ -152,7 +152,7 @@ PAGES = [
 ]
 SUB = {"display": "system", "sound": "system", "notifications": "system", "power": "system", "storage": "system",
        "graphics": "system", "about": "system", "mouse": "bluetooth", "keyboard": "bluetooth", "printers": "bluetooth",
-       "startup": "apps", "defaults": "apps", "signin": "accounts", "transfer": "accounts", "hotkeys": "help", "captures": "gaming", "thunderbolt": "bluetooth"}
+       "startup": "apps", "defaults": "apps", "signin": "accounts", "transfer": "accounts", "hotkeys": "help", "captures": "gaming", "thunderbolt": "bluetooth", "vpn": "network"}
 
 
 class Settings(Adw.Application):
@@ -279,7 +279,7 @@ class Settings(Adw.Application):
         names = {"display": "Display", "sound": "Sound", "notifications": "Notifications", "power": "Power & battery",
                  "storage": "Storage", "graphics": "Graphics", "about": "About", "mouse": "Mouse & touchpad",
                  "keyboard": "Keyboard", "printers": "Printers", "startup": "Startup apps", "defaults": "Default apps",
-                 "signin": "Sign-in options", "transfer": "Lucid Transfer", "hotkeys": "Lucid hotkeys", "captures": "Captures", "thunderbolt": "USB4 & Thunderbolt"}
+                 "signin": "Sign-in options", "transfer": "Lucid Transfer", "hotkeys": "Lucid hotkeys", "captures": "Captures", "thunderbolt": "USB4 & Thunderbolt", "vpn": "VPN & Home Tunnel"}
         title = names.get(key, title)
         sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
         clamp = Adw.Clamp(maximum_size=860)
@@ -1302,7 +1302,382 @@ class Settings(Adw.Application):
                                    icon="network-wireless-signal-%s-symbolic" % ("excellent" if int(p[2] or 0) > 75 else "good" if int(p[2] or 0) > 50 else "ok" if int(p[2] or 0) > 25 else "weak")))
             ui.run_bg(scan, show)
         box.append(group("More"))
-        box.append(row("VPN and advanced settings", None, icon="network-vpn-symbolic", on_click=lambda: launch(["nm-connection-editor"])))
+        box.append(row("VPN & Home Tunnel", "Reach home safely from anywhere, or use a VPN you have", icon="lucid-tunnel",
+                       on_click=lambda: self.show("vpn")))
+        box.append(row("Advanced network settings", None, icon="preferences-system-network-symbolic", on_click=lambda: launch(["nm-connection-editor"])))
+
+    # ------------------------------------------------------------------ VPN & HOME TUNNEL
+    def page_vpn(self, box):
+        sys.path.insert(0, "/usr/lib/lucid")
+        import tunnel as T
+        self.T = T
+        c = T.load()
+        box.append(group("Home Tunnel"))
+        role = c.get("role")
+        if role == "host":
+            self.tunnel_host(box, c)
+        elif role == "away":
+            self.tunnel_away(box, c)
+        else:
+            box.append(row("Home Tunnel", "A locked tunnel from your devices to your home internet. Use it on public Wi-Fi, "
+                           "and reach your home computer and files from anywhere. You own both ends, nobody sits in the middle.",
+                           icon="lucid-tunnel"))
+            b1 = btn("This computer stays home", cb=self.tunnel_make_host)
+            b2 = btn("Connect to my home", True, cb=self.tunnel_pair)
+            bb = Gtk.Box(spacing=8, halign=Gtk.Align.END); bb.append(b1); bb.append(b2)
+            box.append(bb)
+        box.append(group("VPNs"))
+        code, out = sh(["nmcli", "-t", "-f", "NAME,UUID,TYPE,ACTIVE", "connection", "show"], 8)
+        n = 0
+        for line in out.splitlines():
+            p = re.split(r"(?<!\\):", line)
+            if len(p) < 4 or p[2] not in ("vpn", "wireguard") or p[0] == "Lucid Home Tunnel":
+                continue
+            n += 1
+            name, uuid, on = p[0].replace("\\:", ":"), p[1], p[3] == "yes"
+            sw = Gtk.Switch(active=on)
+
+            def flip(w, _p, u=uuid, nm=name):
+                ui.run_bg(lambda: sh(["nmcli", "connection", "up" if w.get_active() else "down", "uuid", u], 60),
+                          lambda r: (self.toast(("Connected to " if w.get_active() else "Disconnected from ") + nm
+                                                if not isinstance(r, Exception) and r[0] == 0 else "Couldn't connect to " + nm),
+                                     self.show("vpn")))
+            sw.connect("notify::active", flip)
+            rm = Gtk.Button(icon_name="user-trash-symbolic", css_classes=["flat"], tooltip_text="Remove")
+            rm.connect("clicked", lambda *_a, u=uuid, nm=name: self.vpn_remove(u, nm))
+            right = Gtk.Box(spacing=6); right.append(sw); right.append(rm)
+            box.append(row(name, ("Connected" if on else "Off") + " · " + ("WireGuard" if p[2] == "wireguard" else "VPN"), right,
+                           icon="network-vpn-symbolic"))
+        if not n:
+            box.append(row("No VPNs yet", "Got a VPN from a company? Add the file they gave you (.conf or .ovpn).", icon="network-vpn-symbolic"))
+        bb = Gtk.Box(spacing=8, halign=Gtk.Align.END)
+        bb.append(btn("Other VPN types", cb=lambda: launch(["nm-connection-editor", "--create", "--type=vpn"])))
+        bb.append(btn("Add a VPN from a file", True, cb=self.vpn_add))
+        box.append(bb)
+
+    def vpn_add(self):
+        d = Gtk.FileDialog(title="Choose your VPN file")
+        f = Gtk.FileFilter(); f.set_name("VPN files (.conf, .ovpn)")
+        for pat in ("*.conf", "*.ovpn", "*.CONF", "*.OVPN"):
+            f.add_pattern(pat)
+        st = Gio.ListStore.new(Gtk.FileFilter); st.append(f); d.set_filters(st)
+
+        def done(dlg, res):
+            try:
+                path = dlg.open_finish(res).get_path()
+            except Exception:
+                return
+            kind = "openvpn" if path.lower().endswith(".ovpn") else "wireguard"
+            ui.run_bg(lambda: sh(["nmcli", "connection", "import", "type", kind, "file", path], 30),
+                      lambda r: (self.toast("VPN added. Turn it on below." if not isinstance(r, Exception) and r[0] == 0
+                                            else "That file didn't work. Check it's the right one from your VPN company."),
+                                 self.show("vpn")))
+        d.open(self.win, None, done)
+
+    def vpn_remove(self, uuid, name):
+        d = Adw.AlertDialog(heading="Remove %s?" % name, body="You can add it again later from its file.")
+        d.add_response("cancel", "Cancel"); d.add_response("ok", "Remove")
+        d.set_response_appearance("ok", Adw.ResponseAppearance.DESTRUCTIVE)
+        d.connect("response", lambda _d, r: r == "ok" and ui.run_bg(lambda: sh(["nmcli", "connection", "delete", "uuid", uuid], 20),
+                                                                   lambda _r: (self.toast("Removed " + name), self.show("vpn"))))
+        d.present(self.win)
+
+    def tunnel_watch(self):
+        subprocess.Popen(["/usr/local/bin/lucid-tunnel", "--watch"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
+
+    # ---- home side
+    def tunnel_make_host(self):
+        d = Adw.AlertDialog(heading="Make this your home computer?",
+                            body="Your devices will reach home through this computer. Keep it on and connected at home. "
+                                 "While Home Tunnel is on, Lucid keeps it from going to sleep.")
+        d.add_response("cancel", "Cancel"); d.add_response("ok", "Continue")
+        d.set_response_appearance("ok", Adw.ResponseAppearance.SUGGESTED)
+        d.connect("response", lambda _d, r: r == "ok" and self.tunnel_host_on())
+        d.present(self.win)
+
+    def tunnel_host_on(self):
+        T = self.T
+        self.spin.start()
+
+        def work():
+            T.helper("host-on")
+            ip, net, gw = T.lan()
+            c = T.load()
+            c.update({"role": "host", "devices": c.get("devices", []), "lan_ip": ip})
+            T.save(c)
+            return ip
+
+        def done(r):
+            self.spin.stop()
+            if isinstance(r, Exception):
+                self.toast("Home Tunnel didn't start" if str(r) != "cancelled" else "Cancelled")
+                return
+            self.tunnel_watch()
+            self.tunnel_router_ask(r)
+        ui.run_bg(work, done)
+
+    def tunnel_router_ask(self, lan_ip):
+        d = Adw.AlertDialog(heading="Open the door on your router?",
+                            body="Lucid will ask your router to let Home Tunnel in: one door (UDP 51820), only to this computer. "
+                                 "Some routers have this turned off. If so, Lucid shows you the short steps to do it yourself.")
+        d.add_response("no", "Not now"); d.add_response("ok", "Open it")
+        d.set_response_appearance("ok", Adw.ResponseAppearance.SUGGESTED)
+
+        def resp(_d, r):
+            T = self.T
+            if r != "ok":
+                c = T.load(); c["router"] = "manual"; T.save(c); self.show("vpn"); return
+            self.spin.start()
+
+            def work():
+                return T.router_open(lan_ip)
+
+            def done(res):
+                self.spin.stop()
+                c = T.load()
+                ok, addr = (False, None) if isinstance(res, Exception) else res
+                c["router"] = "auto" if ok else "manual"
+                if addr and T.address_kind(addr) == "ok":
+                    c["endpoint_ip"] = addr; c["endpoint"] = "%s:%d" % (addr, T.PORT)
+                c["shared"] = T.address_kind(addr) == "shared"
+                T.save(c)
+                self.toast("Router door is open" if ok else "Your router said no. Steps are below.")
+                self.show("vpn")
+            ui.run_bg(work, done)
+        d.connect("response", resp)
+        d.present(self.win)
+
+    def tunnel_host(self, box, c):
+        T = self.T
+        self.tunnel_watch()
+        addr = c.get("endpoint_ip")
+        if c.get("shared"):
+            box.append(row("Your internet company shares your address", "Many internet companies give several homes one outside address "
+                           "(called CGNAT). Your devices can't reach home from outside until they give you your own. Call them and ask for "
+                           "a \"public IP address\". Some charge a small fee.", icon="dialog-warning-symbolic"))
+        box.append(row("Home Tunnel is on", ("Home address " + addr) if addr else "Home address not known yet", icon="lucid-tunnel"))
+        if c.get("router") != "auto":
+            ip = c.get("lan_ip") or "this computer"
+            box.append(row("Open the door on your router", "1. Open your router's page (often 192.168.1.1 or 192.168.0.1).\n"
+                           "2. Find Port Forwarding.\n3. Forward UDP port 51820 to %s.\n4. Save." % ip, icon="network-workgroup-symbolic"))
+            again = btn("Try automatic again", cb=lambda: self.tunnel_router_ask(c.get("lan_ip") or T.lan()[0]))
+            find = btn("Find my home's address", cb=self.tunnel_find_addr)
+            bb = Gtk.Box(spacing=8, halign=Gtk.Align.END); bb.append(again); bb.append(find); box.append(bb)
+        box.append(group("Your devices"))
+        devs = c.get("devices", [])
+        if not devs:
+            box.append(row("No devices yet", "Add your laptop or another Lucid computer while it's on this Wi-Fi.", icon="computer-symbolic"))
+        for dv in devs:
+            rm = Gtk.Button(icon_name="user-trash-symbolic", css_classes=["flat"], tooltip_text="Remove")
+            rm.connect("clicked", lambda *_a, d=dv: self.tunnel_remove_dev(d))
+            box.append(row(dv["name"], "Added " + dv.get("added", ""), rm, icon="computer-symbolic"))
+        bb = Gtk.Box(spacing=8, halign=Gtk.Align.END)
+        bb.append(btn("Turn off Home Tunnel", cb=self.tunnel_host_off))
+        bb.append(btn("Add a device", True, cb=self.tunnel_show_code))
+        box.append(bb)
+
+    def tunnel_find_addr(self):
+        d = Adw.AlertDialog(heading="Find your home's address?",
+                            body="Lucid will ask api.ipify.org (a free address service) for this home's internet address. "
+                                 "It only sees that a computer asked. Or type it yourself.")
+        e = Gtk.Entry(placeholder_text="Or type it, like 203.0.113.7"); d.set_extra_child(e)
+        d.add_response("cancel", "Cancel"); d.add_response("type", "Use what I typed"); d.add_response("ok", "Find it")
+        d.set_response_appearance("ok", Adw.ResponseAppearance.SUGGESTED)
+
+        def resp(_d, r):
+            T = self.T
+            if r == "cancel":
+                return
+            typed = e.get_text().strip()
+
+            def work():
+                import ipaddress
+                a = T.lookup_address() if r == "ok" else typed
+                ipaddress.ip_address(a)
+                return a
+
+            def done(a):
+                if isinstance(a, Exception):
+                    self.toast("That isn't an address" if r == "type" else "Couldn't look it up"); return
+                c = T.load(); c["endpoint_ip"] = a; c["endpoint"] = "%s:%d" % (a, T.PORT)
+                c["shared"] = T.address_kind(a) == "shared"; T.save(c)
+                self.show("vpn")
+            ui.run_bg(work, done)
+        d.connect("response", resp)
+        d.present(self.win)
+
+    def tunnel_show_code(self):
+        T = self.T
+        c = T.load()
+        if not c.get("endpoint_ip"):
+            self.toast("Lucid needs your home's address first (see above)")
+            return
+        code = T.new_code()
+        pf = os.path.join(os.path.dirname(T._cfg_path()), "tunnel-pair.json")
+        fd = os.open(pf, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f:
+            json.dump({"code": code, "until": time.time() + 300}, f)
+        before = len(c.get("devices", []))
+        lab = Gtk.Label(label=code, css_classes=["title-1"], selectable=True)
+        d = Adw.AlertDialog(heading="Add a device",
+                            body="On the other device, on this same Wi-Fi: Settings › Network & internet › VPN & Home Tunnel › "
+                                 "Connect to my home, then type this code. It works once, for 5 minutes.")
+        d.set_extra_child(lab)
+        d.add_response("done", "Close")
+
+        def check():
+            if len(T.load().get("devices", [])) > before:
+                d.close(); self.show("vpn"); return False
+            if not os.path.exists(pf):
+                lab.set_label("Code closed"); return False
+            return True
+        t = GLib.timeout_add_seconds(2, check)
+
+        def resp(_d, _r):
+            GLib.source_remove(t) if t else None
+            try:
+                os.remove(pf)
+            except FileNotFoundError:
+                pass
+            self.show("vpn")
+        d.connect("response", resp)
+        d.present(self.win)
+
+    def tunnel_remove_dev(self, dv):
+        d = Adw.AlertDialog(heading="Remove %s?" % dv["name"], body="It won't be able to reach home anymore. You can add it again later.")
+        d.add_response("cancel", "Cancel"); d.add_response("ok", "Remove")
+        d.set_response_appearance("ok", Adw.ResponseAppearance.DESTRUCTIVE)
+
+        def resp(_d, r):
+            if r != "ok":
+                return
+            T = self.T
+
+            def work():
+                T.helper("host-remove-peer", dv["pub"])
+                c = T.load(); c["devices"] = [x for x in c.get("devices", []) if x["pub"] != dv["pub"]]; T.save(c)
+            ui.run_bg(work, lambda r: (self.toast("Removed " + dv["name"] if not isinstance(r, Exception) else "Couldn't remove it"),
+                                       self.show("vpn")))
+        d.connect("response", resp)
+        d.present(self.win)
+
+    def tunnel_host_off(self):
+        d = Adw.AlertDialog(heading="Turn off Home Tunnel?",
+                            body="Your devices won't reach home anymore, and Lucid closes the door on your router. To use it again, "
+                                 "you'll set it up and add your devices again.")
+        d.add_response("cancel", "Cancel"); d.add_response("ok", "Turn off")
+        d.set_response_appearance("ok", Adw.ResponseAppearance.DESTRUCTIVE)
+
+        def resp(_d, r):
+            if r != "ok":
+                return
+            T = self.T
+
+            def work():
+                T.helper("host-off")
+                if T.load().get("router") == "auto":
+                    T.router_close()
+                T.save({})
+            ui.run_bg(work, lambda r: (self.toast("Home Tunnel is off" if not isinstance(r, Exception) else "Couldn't turn it off"),
+                                       self.show("vpn")))
+        d.connect("response", resp)
+        d.present(self.win)
+
+    # ---- away side
+    def tunnel_pair(self):
+        d = Adw.AlertDialog(heading="Connect to my home",
+                            body="Be on your home Wi-Fi. On your home computer, open Home Tunnel and tap Add a device. Type the code it shows.")
+        bx = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        e = Gtk.Entry(placeholder_text="XXXX-XXXX", max_length=9)
+        allsw = Gtk.Switch(active=True, valign=Gtk.Align.CENTER)
+        bx.append(e)
+        bx.append(row("Send all my internet through home", "Best on public Wi-Fi. Off: only home stuff goes through.", allsw))
+        prog = Gtk.Label(label="", xalign=0, css_classes=["set-row-sub"]); bx.append(prog)
+        d.set_extra_child(bx)
+        d.add_response("cancel", "Cancel"); d.add_response("ok", "Connect")
+        d.set_response_appearance("ok", Adw.ResponseAppearance.SUGGESTED)
+        d.set_response_enabled("ok", False)
+        e.connect("changed", lambda w: d.set_response_enabled("ok", len(w.get_text().replace("-", "").strip()) == 8))
+
+        def resp(_d, r):
+            if r != "ok":
+                return
+            T = self.T
+            code, a = e.get_text().strip(), allsw.get_active()
+            self.spin.start()
+            home_conn = T.primary_conn()
+
+            def work():
+                name = T.pair_with_home(code, a, progress=lambda t: GLib.idle_add(self.toast, t))
+                c = T.load(); c["home_conn"] = home_conn; T.save(c)
+                return name
+
+            def done(r):
+                self.spin.stop()
+                if isinstance(r, T.WrongCode):
+                    self.toast("That code didn't match. Check it and try again.")
+                elif isinstance(r, Exception):
+                    msg = {"not-found": "Couldn't find your home computer. Are both on the same Wi-Fi, with Home Tunnel on?",
+                           "closed": "The code closed. Show a new one on the home computer.", "cancelled": "Cancelled"}
+                    self.toast(msg.get(str(r), "Pairing didn't finish. Try again."))
+                else:
+                    self.toast("Connected to " + r)
+                    self.tunnel_watch()
+                self.show("vpn")
+            ui.run_bg(work, done)
+        d.connect("response", resp)
+        d.present(self.win)
+
+    def tunnel_away(self, box, c):
+        T = self.T
+        self.tunnel_watch()
+        on = c.get("on", True)
+        sw = Gtk.Switch(active=on)
+        stat = Gtk.Label(label="Checking…", xalign=0, css_classes=["set-row-sub"])
+
+        def flip(w, _p):
+            v = w.get_active()
+
+            def work():
+                T.helper("away-on", "on" if v else "off")
+                cc = T.load(); cc["on"] = v; T.save(cc)
+            ui.run_bg(work, lambda r: self.show("vpn"))
+        sw.connect("notify::active", flip)
+        r1 = row("Home Tunnel", None, sw, icon="lucid-tunnel")
+        r1.get_first_child().get_next_sibling().append(stat)
+        box.append(r1)
+
+        def check():
+            if not on:
+                return "Off"
+            if T.load().get("home_conn") and T.primary_conn() == T.load().get("home_conn"):
+                return "Resting: you're on your home Wi-Fi, so it isn't needed"
+            return ("Connected to " + c.get("home", "home")) if T.on_tunnel() else "Can't reach home right now"
+        ui.run_bg(check, lambda t: stat.set_label(t if isinstance(t, str) else ""))
+        a = Gtk.Switch(active=c.get("all", True))
+
+        def flip_all(w, _p):
+            v = w.get_active()
+
+            def work():
+                T.helper("away-all", "on" if v else "off")
+                cc = T.load(); cc["all"] = v; T.save(cc)
+            ui.run_bg(work, lambda r: self.show("vpn"))
+        a.connect("notify::active", flip_all)
+        box.append(row("Send all my internet through home", "Best on public Wi-Fi. Off: only your home computer and home network go through.", a))
+        box.append(row("Home", "%s · paired %s" % (c.get("home", "Home"), c.get("paired", "")), icon="user-home-symbolic"))
+        bb = Gtk.Box(spacing=8, halign=Gtk.Align.END)
+
+        def forget():
+            d = Adw.AlertDialog(heading="Forget your home?", body="This device stops using Home Tunnel. To use it again, pair with a new code.")
+            d.add_response("cancel", "Cancel"); d.add_response("ok", "Forget")
+            d.set_response_appearance("ok", Adw.ResponseAppearance.DESTRUCTIVE)
+            d.connect("response", lambda _d, r: r == "ok" and ui.run_bg(lambda: (T.helper("away-off"), T.save({})),
+                                                                       lambda _r: self.show("vpn")))
+            d.present(self.win)
+        bb.append(btn("Forget my home", cb=forget))
+        box.append(bb)
 
     def wifi(self, ssid, connected, secured):
         if connected:
@@ -1332,6 +1707,26 @@ class Settings(Adw.Application):
     # ================================================================== PERSONALIZATION
     def page_personalize(self, box):
         import lookpage
+        ci = gs("org.cinnamon.desktop.interface", "enable-animations")
+        sw = Gtk.Switch(active=ci.get_boolean("enable-animations") if ci else True)
+
+        def set_anim(w, _p):
+            v = w.get_active()
+            for schema, keys in (("org.cinnamon.desktop.interface", ["enable-animations"]),
+                                 ("org.gnome.desktop.interface", ["enable-animations"]),
+                                 ("org.cinnamon", ["desktop-effects", "desktop-effects-on-menus", "desktop-effects-on-dialogs",
+                                                   "desktop-effects-workspace"])):
+                g = gs(schema, keys[0])
+                if g:
+                    for k in keys:
+                        try:
+                            g.set_boolean(k, v)
+                        except Exception:
+                            pass
+            self.toast("Animations on" if v else "Animations off: everything opens instantly")
+        sw.connect("notify::active", set_anim)
+        box.append(row("Animations", "Windows, menus and Lucid apps move smoothly. Turn off and everything appears "
+                       "instantly, which feels faster on lighter laptops.", sw, icon="preferences-desktop-effects-symbolic"))
         box.append(lookpage.LookPage(lambda: self.win))
         box.append(group("Background"))
         box.append(row("Choose a picture", "Your own photo as the background", icon="preferences-desktop-wallpaper-symbolic", on_click=self.pick_wallpaper))

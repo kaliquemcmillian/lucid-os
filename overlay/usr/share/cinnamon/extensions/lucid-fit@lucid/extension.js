@@ -16,6 +16,16 @@ const St = imports.gi.St;
 const Clutter = imports.gi.Clutter;
 const Cinnamon = imports.gi.Cinnamon;
 
+// Settings › Personalization › Animations: when off, everything happens instantly.
+let _lucidIface = null;
+function anim(ms) {
+    try {
+        if (!_lucidIface) _lucidIface = new imports.gi.Gio.Settings({schema_id: "org.cinnamon.desktop.interface"});
+        return _lucidIface.get_boolean("enable-animations") ? ms : 0;
+    } catch (e) { return ms; }
+}
+
+
 const CFG = GLib.build_filenamev([GLib.get_user_config_dir(), "lucid", "look.json"]);
 let sigs = [];
 let FIT_W = 0.66, FIT_H = 0.80;
@@ -166,7 +176,7 @@ class TileGrid {
         let [, natW] = this.actor.get_preferred_width(-1), [, natH] = this.actor.get_preferred_height(-1);
         this.actor.set_position(m.x + Math.round((m.width - natW) / 2), m.y + Math.round((m.height - natH) / 2));
         this.actor.set_opacity(0);
-        this.actor.ease({opacity: 255, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        this.actor.ease({opacity: 255, duration: anim(120), mode: Clutter.AnimationMode.EASE_OUT_QUAD});
     }
     paint(part, on) {
         part.set_style("border-radius: 5px; background-color: " + (on ? this.acc : "rgba(255,255,255,0.22)") + ";");
@@ -232,7 +242,7 @@ class Picker {
         let width = LAYOUTS.length * (TW + 10) + 10;
         this.actor.set_position(m.x + Math.round((m.width - width) / 2), m.y + 8);
         this.actor.set_opacity(0);
-        this.actor.ease({opacity: 255, duration: 140, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        this.actor.ease({opacity: 255, duration: anim(140), mode: Clutter.AnimationMode.EASE_OUT_QUAD});
         if (!drag) {
             this.modal = Main.pushModal(this.actor);
             global.stage.set_key_focus(this.actor);
@@ -359,7 +369,7 @@ class Assist {
         box.add_child(scroll);
         box.set_opacity(0);
         this.layer.add_child(box);
-        box.ease({opacity: 255, duration: 140});
+        box.ease({opacity: 255, duration: anim(140)});
     }
     close() {
         if (this.closed) return;

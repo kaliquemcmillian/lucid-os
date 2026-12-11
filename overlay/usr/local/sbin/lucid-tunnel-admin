@@ -1,0 +1,355 @@
+#!/usr/bin/env python3
+"""Lucid Home Tunnel: the admin side (run through pkexec).
+
+Private keys are made here and only ever written to root-only files:
+  /etc/lucid/tunnel/          state (0700, root)
+  /etc/NetworkManager/system-connections/lucid-home.nmconnection  (0600, root)
+The Settings app only ever sees public keys.
+
+  host-on                     this computer stays home (open the tunnel, share internet)   -> JSON
+  host-add-peer   < JSON      add a device {pub, name}                                      -> JSON {ip, ip6, psk}
+  host-remove-peer PUBKEY
+  host-off                    close everything on the home side
+  away-key                    make this device's key (kept here) and print its public key
+  away-set        < JSON      save the home connection {host_pub, endpoint, ip, ip6, psk, lan, all}
+  away-all on|off             send all internet through home, or only home stuff
+  away-on on|off              turn the tunnel on or off (stays that way after a restart)
+  away-endpoint ADDR:PORT     home's address changed
+  away-off                    forget home
+  status
+"""
+import base64, ipaddress, json, os, re, subprocess, sys
+
+D = "/etc/lucid/tunnel"
+CONN = "/etc/NetworkManager/system-connections/lucid-home.nmconnection"
+IFACE = "lucid-home"
+PORT = 51820
+PAIR_PORT = 51821
+NET4 = "10.77.0"
+NET6 = "fd77:4c75:6369:64"
+NFT = "/etc/lucid/tunnel/nat.nft"
+UNIT = "/etc/systemd/system/lucid-tunnel-nat.service"
+SYSCTL = "/etc/sysctl.d/60-lucid-tunnel.conf"
+RESOLVED = "/etc/systemd/resolved.conf.d/60-lucid-tunnel.conf"
+KEY = re.compile(r"^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw480]=$")
+
+
+def run(*a, inp=None):
+    p = subprocess.run(list(a), input=inp, capture_output=True, text=True)
+    return p.returncode, (p.stdout or "").strip()
+
+
+def keypair():
+    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
+    from cryptography.hazmat.primitives import serialization as s
+    k = X25519PrivateKey.generate()
+    priv = k.private_bytes(s.Encoding.Raw, s.PrivateFormat.Raw, s.NoEncryption())
+    pub = k.public_key().public_bytes(s.Encoding.Raw, s.PublicFormat.Raw)
+    return base64.b64encode(priv).decode(), base64.b64encode(pub).decode()
+
+
+def psk():
+    return base64.b64encode(os.urandom(32)).decode()
+
+
+def load():
+    try:
+        return json.load(open(os.path.join(D, "state.json")))
+    except Exception:
+        return {}
+
+
+def save(st):
+    os.makedirs(D, mode=0o700, exist_ok=True)
+    os.chmod(D, 0o700)
+    p = os.path.join(D, "state.json")
+    fd = os.open(p + ".new", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump(st, f, indent=1)
+    os.replace(p + ".new", p)
+
+
+def write_root(path, text, mode=0o600):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd = os.open(path + ".new", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
+    with os.fdopen(fd, "w") as f:
+        f.write(text)
+    os.chmod(path + ".new", mode)
+    os.replace(path + ".new", path)
+
+
+def public(st):
+    """What the Settings app is allowed to see."""
+    out = {"role": st.get("role"), "pub": st.get("pub")}
+    if st.get("role") == "host":
+        out["peers"] = [{"pub": p["pub"], "name": p["name"], "ip": p["ip"]} for p in st.get("peers", [])]
+    if st.get("role") == "away":
+        out.update({k: st.get(k) for k in ("endpoint", "all", "ip", "lan", "on")})
+        out["paired"] = bool(st.get("host_pub"))
+    return out
+
+
+def conn_text(st):
+    """NetworkManager keyfile for the tunnel."""
+    L = ["[connection]", "id=Lucid Home Tunnel", "type=wireguard", "interface-name=" + IFACE]
+    if st["role"] == "host":
+        L += ["autoconnect=true", "", "[wireguard]", "listen-port=%d" % PORT, "private-key=" + st["priv"], ""]
+        for p in st.get("peers", []):
+            L += ["[wireguard-peer.%s]" % p["pub"], "allowed-ips=%s/32;%s/128;" % (p["ip"], p["ip6"]),
+                  "preshared-key=" + p["psk"], "preshared-key-flags=0", ""]
+        L += ["[ipv4]", "method=manual", "address1=%s.1/24" % NET4, "never-default=true", "",
+              "[ipv6]", "method=manual", "address1=%s::1/64" % NET6, "never-default=true", "addr-gen-mode=default", ""]
+    else:
+        allowed = "0.0.0.0/0;::/0;" if st.get("all", True) else "%s.0/24;%s::/64;%s" % (NET4, NET6, (st.get("lan") + ";") if st.get("lan") else "")
+        L += ["autoconnect=%s" % ("true" if st.get("on", True) else "false"), "", "[wireguard]", "private-key=" + st["priv"], "",
+              "[wireguard-peer.%s]" % st["host_pub"], "endpoint=" + st["endpoint"], "allowed-ips=" + allowed,
+              "preshared-key=" + st["psk"], "preshared-key-flags=0", "persistent-keepalive=25", ""]
+        dns = ["dns=%s.1;" % NET4, "dns-priority=-50", "dns-search=~;"] if st.get("all", True) else []
+        L += ["[ipv4]", "method=manual", "address1=%s/24" % st["ip"]] + dns + ["",
+              "[ipv6]", "method=manual", "address1=%s/64" % st["ip6"], "addr-gen-mode=default", ""]
+    return "\n".join(l for l in L) + "\n"
+
+
+def apply_conn(st, up=True):
+    write_root(CONN, conn_text(st))
+    run("nmcli", "connection", "reload")
+    if up:
+        run("nmcli", "connection", "down", "Lucid Home Tunnel")
+        run("nmcli", "connection", "up", "Lucid Home Tunnel")
+
+
+def wan_iface():
+    code, out = run("ip", "-j", "route", "get", "1.1.1.1")
+    try:
+        return json.loads(out)[0]["dev"]
+    except Exception:
+        return ""
+
+
+def host_firewall(on):
+    lan_rules = [["allow", "from", n, "to", "any", "port", str(PAIR_PORT), "proto", "tcp"] for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")]
+    rules = [["allow", str(PORT) + "/udp"], ["allow", "in", "on", IFACE, "to", "any", "port", "53"],
+             ["route", "allow", "in", "on", IFACE]] + lan_rules
+    if not os.path.exists("/usr/sbin/ufw"):
+        return
+    for r in rules:
+        run("ufw", *(r if on else ["delete"] + r))
+
+
+def host_on():
+    st = load()
+    if st.get("role") == "away":
+        print(json.dumps({"error": "away"})); return 1
+    if st.get("role") != "host":
+        priv, pub = keypair()
+        st = {"role": "host", "priv": priv, "pub": pub, "peers": []}
+        save(st)
+    # share this computer's internet with the tunnel (IPv4 and IPv6)
+    write_root(SYSCTL, "# Lucid Home Tunnel\nnet.ipv4.ip_forward=1\nnet.ipv6.conf.all.forwarding=1\n", 0o644)
+    run("sysctl", "-p", SYSCTL)
+    write_root(NFT, """table inet lucid_tunnel
+delete table inet lucid_tunnel
+table inet lucid_tunnel {
+  chain post {
+    type nat hook postrouting priority srcnat; policy accept;
+    ip saddr %s.0/24 oifname != "%s" masquerade
+    ip6 saddr %s::/64 oifname != "%s" masquerade
+  }
+}
+""" % (NET4, IFACE, NET6, IFACE))
+    write_root(UNIT, """[Unit]
+Description=Lucid Home Tunnel (share this computer's internet with your devices)
+After=network-pre.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f %s
+ExecStop=-/usr/sbin/nft delete table inet lucid_tunnel
+[Install]
+WantedBy=multi-user.target
+""" % NFT, 0o644)
+    run("systemctl", "daemon-reload")
+    run("systemctl", "enable", "--now", "lucid-tunnel-nat.service")
+    run("systemctl", "restart", "lucid-tunnel-nat.service")
+    host_firewall(True)
+    apply_conn(st)
+    # answer name lookups for your devices on the tunnel, so nothing leaks to other networks
+    write_root(RESOLVED, "# Lucid Home Tunnel\n[Resolve]\nDNSStubListenerExtra=%s.1\n" % NET4, 0o644)
+    run("systemctl", "restart", "systemd-resolved")
+    out = public(st)
+    out.update({"port": PORT, "wan": wan_iface()})
+    print(json.dumps(out))
+    return 0
+
+
+def host_add_peer():
+    st = load()
+    if st.get("role") != "host":
+        print(json.dumps({"error": "not-host"})); return 1
+    req = json.loads(sys.stdin.read() or "{}")
+    pub, name = req.get("pub", ""), re.sub(r"[^\w .'-]", "", str(req.get("name", "Device")))[:40] or "Device"
+    if not KEY.match(pub) or pub == st["pub"]:
+        print(json.dumps({"error": "bad-key"})); return 1
+    peers = [p for p in st["peers"] if p["pub"] != pub]
+    used = {int(p["ip"].rsplit(".", 1)[1]) for p in peers}
+    n = next((i for i in range(2, 254) if i not in used), None)
+    if n is None:
+        print(json.dumps({"error": "full"})); return 1
+    p = {"pub": pub, "name": name, "ip": "%s.%d" % (NET4, n), "ip6": "%s::%x" % (NET6, n), "psk": psk()}
+    peers.append(p)
+    st["peers"] = peers
+    save(st)
+    apply_conn(st)
+    print(json.dumps({"ip": p["ip"], "ip6": p["ip6"], "psk": p["psk"], "host_pub": st["pub"], "port": PORT}))
+    return 0
+
+
+def host_remove_peer(pub):
+    st = load()
+    st["peers"] = [p for p in st.get("peers", []) if p["pub"] != pub]
+    save(st)
+    apply_conn(st)
+    print(json.dumps(public(st)))
+    return 0
+
+
+def host_off():
+    run("nmcli", "connection", "delete", "Lucid Home Tunnel")
+    for f in (CONN, SYSCTL, RESOLVED):
+        try:
+            os.remove(f)
+        except FileNotFoundError:
+            pass
+    run("systemctl", "disable", "--now", "lucid-tunnel-nat.service")
+    for f in (UNIT, NFT):
+        try:
+            os.remove(f)
+        except FileNotFoundError:
+            pass
+    run("systemctl", "daemon-reload")
+    run("sysctl", "-w", "net.ipv4.ip_forward=0")
+    run("sysctl", "-w", "net.ipv6.conf.all.forwarding=0")
+    host_firewall(False)
+    run("systemctl", "restart", "systemd-resolved")
+    save({})
+    print(json.dumps({"role": None}))
+    return 0
+
+
+def away_key():
+    st = load()
+    if st.get("role") == "host":
+        print(json.dumps({"error": "host"})); return 1
+    if st.get("role") != "away" or not st.get("priv"):
+        priv, pub = keypair()
+        st = {"role": "away", "priv": priv, "pub": pub}
+        save(st)
+    print(json.dumps({"pub": st["pub"]}))
+    return 0
+
+
+def good_endpoint(e):
+    m = re.match(r"^\[?([0-9A-Fa-f:.]+)\]?:(\d{1,5})$", e or "")
+    if not m:
+        return False
+    try:
+        ipaddress.ip_address(m.group(1))
+    except ValueError:
+        return False
+    return 0 < int(m.group(2)) < 65536
+
+
+def away_set():
+    st = load()
+    if st.get("role") != "away":
+        print(json.dumps({"error": "no-key"})); return 1
+    r = json.loads(sys.stdin.read() or "{}")
+    if not KEY.match(r.get("host_pub", "")) or not KEY.match(r.get("psk", "")) or not good_endpoint(r.get("endpoint")):
+        print(json.dumps({"error": "bad"})); return 1
+    ipaddress.ip_address(r["ip"]); ipaddress.ip_address(r["ip6"])
+    lan = r.get("lan") or ""
+    if lan:
+        ipaddress.ip_network(lan, strict=False)
+    st.update({"host_pub": r["host_pub"], "endpoint": r["endpoint"], "ip": r["ip"], "ip6": r["ip6"], "psk": r["psk"],
+               "lan": lan, "all": bool(r.get("all", True)), "on": True})
+    save(st)
+    apply_conn(st)
+    print(json.dumps(public(st)))
+    return 0
+
+
+def away_all(v):
+    st = load()
+    st["all"] = v == "on"
+    save(st)
+    apply_conn(st, up=st.get("on", True))
+    print(json.dumps(public(st)))
+    return 0
+
+
+def away_on(v):
+    st = load()
+    if st.get("role") != "away" or not st.get("host_pub"):
+        return 1
+    st["on"] = v == "on"
+    save(st)
+    apply_conn(st, up=False)
+    run("nmcli", "connection", "up" if st["on"] else "down", "Lucid Home Tunnel")
+    print(json.dumps(public(st)))
+    return 0
+
+
+def away_endpoint(e):
+    st = load()
+    if st.get("role") != "away" or not good_endpoint(e):
+        return 1
+    st["endpoint"] = e
+    save(st)
+    apply_conn(st, up=st.get("on", True))
+    print(json.dumps(public(st)))
+    return 0
+
+
+def away_off():
+    run("nmcli", "connection", "delete", "Lucid Home Tunnel")
+    try:
+        os.remove(CONN)
+    except FileNotFoundError:
+        pass
+    save({})
+    print(json.dumps({"role": None}))
+    return 0
+
+
+def main(a):
+    if os.geteuid() != 0:
+        print("Run this through pkexec.", file=sys.stderr); return 1
+    cmd = a[0] if a else "status"
+    if cmd == "status":
+        print(json.dumps(public(load()))); return 0
+    if cmd == "host-on":
+        return host_on()
+    if cmd == "host-add-peer":
+        return host_add_peer()
+    if cmd == "host-remove-peer" and len(a) > 1 and KEY.match(a[1]):
+        return host_remove_peer(a[1])
+    if cmd == "host-off":
+        return host_off()
+    if cmd == "away-key":
+        return away_key()
+    if cmd == "away-set":
+        return away_set()
+    if cmd == "away-all" and len(a) > 1 and a[1] in ("on", "off"):
+        return away_all(a[1])
+    if cmd == "away-on" and len(a) > 1 and a[1] in ("on", "off"):
+        return away_on(a[1])
+    if cmd == "away-endpoint" and len(a) > 1:
+        return away_endpoint(a[1])
+    if cmd == "away-off":
+        return away_off()
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Lucid Home Tunnel, the quiet part that keeps it working (started at sign-in).
+
+Home computer:  answers pairing (while Settings shows a code) and address checks from your devices,
+                keeps the router door open, notices when home's address changes, and keeps
+                the computer from going to sleep while Home Tunnel is on.
+Away device:    rests the tunnel while you're on your home Wi-Fi (it isn't needed there),
+                picks up home's new address while home, and turns the tunnel back on when you leave.
+"""
+import json, os, socket, subprocess, sys, time
+sys.path.insert(0, "/usr/lib/lucid")
+import tunnel as T  # noqa: E402
+
+PAIR_FILE = os.path.join(os.path.dirname(T._cfg_path()), "tunnel-pair.json")
+
+
+def single():
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        s.bind("\0lucid-tunnel-watch-%d" % os.getuid())
+    except OSError:
+        sys.exit(0)
+    return s
+
+
+def notify(title, body):
+    subprocess.Popen(["notify-send", "-a", "Lucid Home Tunnel", "-i", "lucid-tunnel", title, body])
+
+
+class Home:
+    def __init__(self):
+        self.door = T.HomeDoor(on_pair=self.paired, on_event=self.event)
+        self.inhibit = None
+        self.last_router = 0
+
+    def paired(self, name, pub):
+        return T.host_reply(name, pub)
+
+    def event(self, what, detail=None):
+        if what == "paired":
+            notify("Device added", "%s can now reach home." % (detail or "Your device"))
+        elif what == "too-many":
+            notify("Pairing stopped", "Too many wrong codes. Show a new code to try again.")
+        try:
+            os.remove(PAIR_FILE)
+        except FileNotFoundError:
+            pass
+
+    def tick(self):
+        # a code is showing in Settings?
+        try:
+            p = json.load(open(PAIR_FILE))
+            if p.get("until", 0) > time.time():
+                if self.door.code != p["code"]:
+                    self.door.code, self.door.until, self.door.tries = p["code"], p["until"], 0
+            else:
+                self.door.hide_code()
+        except Exception:
+            self.door.hide_code()
+        # stay awake while being home
+        if self.inhibit is None or self.inhibit.poll() is not None:
+            self.inhibit = subprocess.Popen(["systemd-inhibit", "--what=sleep:idle", "--who=Lucid Home Tunnel",
+                                             "--why=Your devices can reach home through this computer", "--mode=block", "sleep", "infinity"])
+        # keep the router door open and notice a new outside address (every 30 minutes)
+        if time.time() - self.last_router > 1800:
+            self.last_router = time.time()
+            c = T.load()
+            if c.get("router") == "auto":
+                ip, _net, _gw = T.lan()
+                ok, addr = T.router_open(ip) if ip else (False, None)
+            else:
+                addr = T.router_address() if c.get("router") else None
+            if addr and T.address_kind(addr) == "ok" and addr != c.get("endpoint_ip"):
+                c["endpoint_ip"] = addr
+                c["endpoint"] = "%s:%d" % (addr, T.PORT)
+                T.save(c)
+
+    def stop(self):
+        self.door.stop()
+        if self.inhibit and self.inhibit.poll() is None:
+            self.inhibit.terminate()
+
+
+class Away:
+    def __init__(self):
+        self.was_home = None
+
+    def tick(self):
+        c = T.load()
+        if not c.get("on", True):
+            return
+        at_home = bool(c.get("home_conn")) and T.primary_conn() == c.get("home_conn")
+        active = T.tunnel_active()
+        if at_home:
+            if self.was_home is not True:
+                ep = T.refresh_address()
+                if ep:
+                    try:
+                        T.helper("away-endpoint", ep)
+                        c["endpoint"] = ep
+                        T.save(c)
+                    except Exception:
+                        pass
+            if active:
+                subprocess.run(["nmcli", "connection", "down", "Lucid Home Tunnel"], capture_output=True)
+        elif not active and T.primary_conn():
+            subprocess.run(["nmcli", "connection", "up", "Lucid Home Tunnel"], capture_output=True)
+        self.was_home = at_home
+
+
+def watch():
+    lock = single()  # noqa: F841
+    job = None
+    while True:
+        role = T.load().get("role")
+        if role == "host" and not isinstance(job, Home):
+            if job and hasattr(job, "stop"):
+                job.stop()
+            job = Home()
+            try:
+                job.door.start()
+            except OSError:
+                pass
+        elif role == "away" and not isinstance(job, Away):
+            if job and hasattr(job, "stop"):
+                job.stop()
+            job = Away()
+        elif role not in ("host", "away"):
+            if job and hasattr(job, "stop"):
+                job.stop()
+            job = None
+        if job:
+            try:
+                job.tick()
+            except Exception as e:  # keep going
+                print("lucid-tunnel:", e, file=sys.stderr)
+        time.sleep(2 if isinstance(job, Home) else 30)
+
+
+if __name__ == "__main__":
+    if "--watch" in sys.argv:
+        watch()
+    else:
+        subprocess.Popen(["lucid-settings", "--page", "vpn"])

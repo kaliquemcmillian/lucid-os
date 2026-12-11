@@ -186,4 +186,4 @@ ubuntustudio-lowlatency-settings pipewire-jack qpwgraph carla carla-vst a2jmidid
 lsp-plugins-lv2 lsp-plugins-vst3 x42-plugins calf-plugins zam-plugins dragonfly-reverb
 nethogs maim slop xdotool
 python3-opencv v4l-utils
-libnotify-bin python3-cryptography libsecret-tools ddcutil colord
+libnotify-bin python3-cryptography libsecret-tools ddcutil colord wireguard-tools miniupnpc network-manager-openvpn

@@ -11,6 +11,16 @@ const Clutter = imports.gi.Clutter;
 const Mainloop = imports.mainloop;
 const ByteArray = imports.byteArray;
 
+// Settings › Personalization › Animations: when off, everything happens instantly.
+let _lucidIface = null;
+function anim(ms) {
+    try {
+        if (!_lucidIface) _lucidIface = new imports.gi.Gio.Settings({schema_id: "org.cinnamon.desktop.interface"});
+        return _lucidIface.get_boolean("enable-animations") ? ms : 0;
+    } catch (e) { return ms; }
+}
+
+
 const CONF = GLib.build_filenamev([GLib.get_user_config_dir(), "lucid", "capture.json"]);
 const DEFAULTS = {mode: "shot", target: "area", computer_sound: true, mic: false};
 let bar = null, rec = null, vaapi = null;
@@ -100,7 +110,7 @@ function flash() {
     let f = new St.Bin({style: "background-color: rgba(255,255,255,0.35);", reactive: false});
     f.set_size(global.screen_width, global.screen_height);
     Main.uiGroup.add_child(f);
-    f.ease({opacity: 0, duration: 260, mode: Clutter.AnimationMode.EASE_OUT_QUAD, onComplete: () => f.destroy()});
+    f.ease({opacity: 0, duration: anim(260), mode: Clutter.AnimationMode.EASE_OUT_QUAD, onComplete: () => f.destroy()});
 }
 
 // ------------------------------------------------------------------ recording
@@ -160,11 +170,11 @@ class Recording {
             this.time.set_text(t);
             this.blink = !this.blink; this.dot.set_opacity(this.blink ? 255 : 70);
             // after a few seconds the pill fades back so it's barely in the way
-            if (s === 4) this.actor.ease({opacity: 120, duration: 400});
+            if (s === 4) this.actor.ease({opacity: 120, duration: anim(400)});
             return true;
         });
-        this.actor.connect("enter-event", () => this.actor.ease({opacity: 255, duration: 150}));
-        this.actor.connect("leave-event", () => this.actor.ease({opacity: 120, duration: 300}));
+        this.actor.connect("enter-event", () => this.actor.ease({opacity: 255, duration: anim(150)}));
+        this.actor.connect("leave-event", () => this.actor.ease({opacity: 120, duration: anim(300)}));
     }
     stop() {
         if (this.stopping) return;
@@ -225,7 +235,7 @@ class Bar {
         this.build();
         let m = Main.layoutManager.primaryMonitor;
         this.actor.set_opacity(0);
-        this.actor.ease({opacity: 255, duration: 160});
+        this.actor.ease({opacity: 255, duration: anim(160)});
         Mainloop.idle_add(() => {
             let [w] = this.actor.get_size();
             this.actor.set_position(m.x + Math.round((m.width - w) / 2), m.y + 18);
