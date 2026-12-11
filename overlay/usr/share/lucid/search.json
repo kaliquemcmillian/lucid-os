@@ -481,6 +481,14 @@
    "kind": "setting"
   },
   {
+   "name": "Share the clock with Windows",
+   "sub": "Settings › Time & language",
+   "kw": "",
+   "icon": "preferences-system-time-symbolic",
+   "cmd": "lucid-settings --page time",
+   "kind": "setting"
+  },
+  {
    "name": "Language & region",
    "sub": "Settings › Time & language",
    "kw": "Language, formats and input",

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid time zone check
+Comment=Asks you to pick your time zone if it was never set (only then; nothing is looked up online)
+Exec=sh -c "sleep 50; exec lucid-timezone-check"
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

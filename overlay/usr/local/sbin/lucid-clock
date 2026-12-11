@@ -1,0 +1,77 @@
+#!/usr/bin/python3
+"""Lucid and Windows on one computer, without the clock jumping 6 hours.
+
+Every computer has a small built-in clock that keeps time while it's off. Windows saves your local time there;
+Linux saves world time (UTC). When both are on one computer, switching between them makes the time jump by
+your time-zone difference. When Windows is on this computer, Lucid saves the clock the way Windows does.
+
+  lucid-clock boot              at startup: apply the choice (automatic finds Windows on any drive)
+  lucid-clock set auto|on|off   automatic (default), always share with Windows, or never
+  lucid-clock status            as JSON
+"""
+import json, os, subprocess, sys
+
+CFG = "/etc/lucid/clock.json"
+
+
+def mode():
+    try:
+        m = json.load(open(CFG)).get("windows", "auto")
+    except Exception:
+        m = "auto"
+    return m if m in ("auto", "on", "off") else "auto"
+
+
+def windows_here():
+    """Windows leaves a 'Microsoft reserved' partition, a Windows data partition, or a BitLocker drive."""
+    try:
+        out = subprocess.run(["lsblk", "-J", "-b", "-o", "PARTTYPE,PARTTYPENAME,FSTYPE,SIZE"], capture_output=True, text=True, timeout=20).stdout
+        nodes, found = json.loads(out).get("blockdevices", []), False
+    except Exception:
+        return False
+
+    def walk(ns):
+        nonlocal found
+        for n in ns:
+            pt = (n.get("parttype") or "").lower()
+            name = n.get("parttypename") or ""
+            if pt == "e3c9e316-0b5c-4db8-817d-f92df00215ae" or n.get("fstype") == "BitLocker" or \
+                    (n.get("fstype") == "ntfs" and "Microsoft basic" in name and int(n.get("size") or 0) > 30e9):
+                found = True
+            walk(n.get("children") or [])
+    walk(nodes)
+    return found
+
+
+def local_rtc():
+    out = subprocess.run(["timedatectl", "show", "-p", "LocalRTC", "--value"], capture_output=True, text=True).stdout.strip()
+    return out == "yes"
+
+
+def apply():
+    m = mode()
+    want = windows_here() if m == "auto" else (m == "on")
+    if want != local_rtc():
+        # The time you see stays right; only the way it's saved in the built-in clock changes.
+        subprocess.run(["timedatectl", "set-local-rtc", "1" if want else "0"], capture_output=True)
+    return want
+
+
+def main(a):
+    if a[:1] == ["status"]:
+        print(json.dumps({"mode": mode(), "windows_found": windows_here(), "shared_with_windows": local_rtc()}))
+        return
+    if os.geteuid() != 0:
+        raise SystemExit("Run this as admin.")
+    if a[:1] == ["boot"]:
+        apply()
+    elif a[:1] == ["set"] and len(a) == 2 and a[1] in ("auto", "on", "off"):
+        os.makedirs("/etc/lucid", exist_ok=True)
+        json.dump({"windows": a[1]}, open(CFG, "w"))
+        apply()
+    else:
+        print(__doc__); sys.exit(2)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

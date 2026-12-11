@@ -1,0 +1,11 @@
+[Unit]
+Description=Lucid: keeps the clock right when Windows is on this computer too
+After=local-fs.target
+Before=time-sync.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lucid-clock boot
+
+[Install]
+WantedBy=multi-user.target

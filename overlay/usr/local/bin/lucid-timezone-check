@@ -1,0 +1,10 @@
+#!/bin/sh
+# At sign-in: if this computer's time zone was never set (it's still world time), Lucid asks you to pick yours.
+# Lucid doesn't look up where you are on the internet: you choose, once.
+tz=$(timedatectl show -p Timezone --value 2>/dev/null)
+case "$tz" in
+  Etc/UTC|UTC|Etc/Universal|"")
+    a=$(notify-send --app-name=Lucid -i preferences-system-time --wait -A pick="Set my time zone" \
+        "Your time zone isn't set" "Lucid is showing world time. Pick your time zone once and your clock will be right." 2>/dev/null)
+    [ "$a" = pick ] && exec lucid-settings --page time ;;
+esac

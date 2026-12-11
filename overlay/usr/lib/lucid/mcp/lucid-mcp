@@ -250,6 +250,7 @@ def settings_now():
         "notification_seconds": int((gget("org.cinnamon.desktop.notifications", "notification-duration") or "4").split()[-1]),
         "notification_history": nh.get("history", True),
         "voice": (jload(os.path.join(CFG, "lucid", "voice.json"), {}) or {}).get("voice", "malik"),
+        "time_zone": run(["timedatectl", "show", "-p", "Timezone", "--value"], 10)[1].strip(),
     }
 
 
@@ -288,7 +289,7 @@ NAMES = {"animations": "Animations", "see_through_menu": "See-through menu", "di
          "desktop_home": "Home folder icon on the desktop", "desktop_trash": "Trash icon on the desktop",
          "desktop_drives": "Drive icons on the desktop", "desktop_network": "Network icon on the desktop",
          "do_not_disturb": "Do not disturb", "notification_seconds": "How long pop-ups stay",
-         "notification_history": "Keep a notification history", "look": "Lucid look", "voice": "Lucid's voice"}
+         "notification_history": "Keep a notification history", "look": "Lucid look", "voice": "Lucid's voice", "time_zone": "Time zone"}
 
 
 def t_set_setting(a):
@@ -309,6 +310,11 @@ def t_set_setting(a):
         if val not in (4, 8, 15, 30, 60):
             return "notification_seconds must be 4, 8, 15, 30 or 60."
         shown = "%d seconds" % val
+    elif key == "time_zone":
+        zones = run(["timedatectl", "list-timezones"], 20)[1].split()
+        if val not in zones:
+            return "Unknown time zone. Use a name like America/Chicago."
+        shown = val.replace("_", " ")
     elif key == "voice":
         vs = {v["id"]: v["name"] for v in voice_list()}
         if val not in vs:
@@ -340,6 +346,10 @@ def t_set_setting(a):
         jsave(os.path.join(CFG, "lucid", "notifications.json"), {"history": val})
     elif key == "voice":
         jsave(os.path.join(CFG, "lucid", "voice.json"), {"voice": val})
+    elif key == "time_zone":
+        c, out = run(["timedatectl", "set-timezone", val], 60)
+        if c != 0:
+            return "The time zone didn't change: " + out[-300:]
     elif key == "look":
         c, out = run(["lucid-look", "apply", val], 120)
         if c != 0:
@@ -538,7 +548,7 @@ TOOLS = [
          {"address": S, "on": {"type": "boolean"}}, t_keep_connected, change=True, required=["address"]),
     tool("lucid_apps", "Lucid's one-tap apps (creative apps like PhotoCraft, FilmCraft, OBS) and whether each is installed.", {}, t_apps),
     tool("lucid_install_app", "Install one of Lucid's one-tap apps by its id (see lucid_apps).", {"id": S}, t_install_app, change=True, required=["id"]),
-    tool("lucid_set_setting", "Change one Lucid setting. key: look, animations, see_through_menu, display_style, desktop_icons, desktop_computer, desktop_home, desktop_trash, desktop_drives, desktop_network, do_not_disturb, notification_seconds, notification_history, voice.",
+    tool("lucid_set_setting", "Change one Lucid setting. key: look, animations, see_through_menu, display_style, desktop_icons, desktop_computer, desktop_home, desktop_trash, desktop_drives, desktop_network, do_not_disturb, notification_seconds, notification_history, voice, time_zone (like America/Chicago).",
          {"key": {"type": "string", "enum": list(NAMES)}, "value": {}}, t_set_setting, change=True, required=["key", "value"]),
     tool("lucid_bluetooth", "Bluetooth actions: power_on, power_off, pair (pair, trust and connect), connect, disconnect, remove. pair/connect/disconnect/remove need the device address.",
          {"action": {"type": "string", "enum": ["power_on", "power_off", "pair", "connect", "disconnect", "remove"]}, "address": S},

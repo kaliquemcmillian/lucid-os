@@ -2432,6 +2432,19 @@ class Settings(Adw.Application):
             box.append(row("Time zone", None, combo([(z, z.replace("_", " ")) for z in zl], cur,
                        lambda z: ui.run_bg(lambda: sh(["timedatectl", "set-timezone", z], 60), lambda r: self.toast("Time zone changed")))))
         box.append(switch_row("24-hour clock", None, "org.cinnamon.desktop.interface", "clock-use-24h"))
+        # Windows on the same computer: save the built-in clock the way Windows does, so the time never jumps
+        code, out = sh(["/usr/local/sbin/lucid-clock", "status"], 20)
+        try:
+            ck = json.loads(out)
+        except Exception:
+            ck = {"mode": "auto", "windows_found": False}
+        sub = ("Windows is on this computer, so Lucid saves the clock the way Windows does. Switching between them keeps the right time."
+               if ck.get("windows_found") else "No Windows found on this computer. If you add it, Lucid adjusts on its own.")
+        box.append(row("Share the clock with Windows", sub,
+                       combo([("auto", "Automatic"), ("on", "Always"), ("off", "Never")], ck.get("mode", "auto"),
+                             lambda m: ui.run_bg(lambda: subprocess.run(["pkexec", "/usr/local/sbin/lucid-clock", "set", m]).returncode,
+                                                 lambda rc: self.toast("Saved" if rc == 0 else "Not changed"))),
+                       icon="preferences-system-time-symbolic"))
         box.append(row("Language & region", "Language, formats and input", icon="preferences-desktop-locale-symbolic",
                        on_click=lambda: launch([CS, "language"])))
 

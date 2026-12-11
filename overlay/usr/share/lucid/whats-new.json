@@ -1,6 +1,17 @@
 {
   "updates": [
     {
+      "id": 34,
+      "date": "Dec 11, 2026",
+      "title": "The right time, with Windows too",
+      "items": [
+        "When Windows is on the same computer, Lucid now saves the built-in clock the way Windows does, so the time no longer jumps hours when you switch between them.",
+        "Settings › Time & language › Share the clock with Windows: Automatic (finds Windows on any drive), Always or Never.",
+        "If your time zone was never set, Lucid asks you to pick it once at sign-in. Nothing is looked up online.",
+        "Claude can set your time zone for you too, after you press OK on screen."
+      ]
+    },
+    {
       "id": 33,
       "date": "Dec 11, 2026",
       "title": "Lucid Reader and your welcome letter",

@@ -27,6 +27,7 @@ SERVICES = {
     "preload.service": "Open apps faster: learns your apps and loads them early",
     "fstrim.timer": "Keeps your SSD fast (weekly clean-up of deleted space)",
     "systemd-timesyncd.service": "Keeps the clock right",
+    "lucid-clock.service": "Keeps the clock right when Windows is on this computer too",
     "bluetooth.service": "Bluetooth",
     "cups.service": "Printing",
 }
