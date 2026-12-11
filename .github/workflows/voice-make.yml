@@ -1,0 +1,28 @@
+name: Make Lucid's new voices
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the voices
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q piper-tts onnx praat-parselmouth numpy
+          mkdir -p /tmp/v /tmp/out
+          python3 -m piper.download_voices en_US-libritts_r-medium --download-dir /tmp/v
+          curl -sfL https://huggingface.co/rhasspy/piper-voices/raw/main/en/en_US/libritts_r/medium/MODEL_CARD -o /tmp/out/MODEL_CARD.txt || true
+          cat /tmp/out/MODEL_CARD.txt || true
+          python3 tools/voices/make_voices.py /tmp/v/en_US-libritts_r-medium.onnx /tmp/out
+          cd /tmp/out && for f in *.wav; do ffmpeg -loglevel error -y -i "$f" -b:a 128k "${f%.wav}.mp3" && rm "$f"; done; ls -la
+      - name: Save on the voice-make branch
+        run: |
+          git config user.name "Lucid build"; git config user.email "build@lucid-os.invalid"
+          git checkout --orphan voice-make; git rm -rfq .
+          cp /tmp/out/*.mp3 /tmp/out/*.json /tmp/out/MODEL_CARD.txt .
+          split -b 45M /tmp/out/lucid-voices.onnx lucid-voices.onnx.part
+          git add -A && git commit -qm "Lucid voices" && git push -f origin voice-make
