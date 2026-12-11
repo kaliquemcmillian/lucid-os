@@ -246,8 +246,9 @@ class Welcome(Adw.Application):
         if ups:
             box.append(ui.label("Lucid has had %d updates since %s." % (len(ups), ups[-1].get("date", "")), "lucid-sub"))
         # New since you last looked (on a fresh install: the latest update), then always the two updates before it.
-        new = ([u for u in ups if u.get("id", 0) > self.seen_before] if self.seen_before else []) or ups[:1]
-        shown = ups[:len(new) + 2]
+        # Always the 3 latest updates; everything older is in the Update archive.
+        shown = ups[:3]
+        new = shown[:1]
 
         def card_for(u, tag):
             items = [ui.label(u.get("title", ""), "lucid-big"), ui.label("Update %s  ·  %s  ·  %s" % (u.get("id", ""), u.get("date", ""), tag), "lucid-sub lucid-accent")]
@@ -260,7 +261,7 @@ class Welcome(Adw.Application):
         if shown[len(new):]:
             box.append(ui.label("The two updates before", "lucid-big"))
             for u in shown[len(new):]:
-                box.append(card_for(u, "Earlier"))
+                box.append(card_for(u, "New" if self.seen_before and u.get("id", 0) > self.seen_before else "Earlier"))
         older = ups[len(shown):]
         if older:
             # Older updates live in the archive, so this page stays short.
