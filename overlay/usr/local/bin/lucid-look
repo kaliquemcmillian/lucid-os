@@ -716,6 +716,9 @@ def apply_lock(cfg, s):
 def apply(cfg, db, sid=None):
     sid = sid or cfg["style"] or db["default"]
     s = style_by_id(db, sid)
+    if not s and sid == cfg["style"]:
+        sid = db["default"]                      # a look Lucid no longer has: start from the default look
+        s = style_by_id(db, sid)
     if not s:
         raise SystemExit("Unknown style: %s" % sid)
     cfg["style"] = sid
@@ -759,6 +762,8 @@ def status(cfg, db):
 def main(argv):
     db = load_styles()
     cfg = load_cfg()
+    if cfg.get("style") and not style_by_id(db, cfg["style"]):
+        cfg["style"] = None                      # that look is gone from Lucid: use the default look
     if not argv or argv[0] in ("-h", "--help", "help"):
         print(__doc__)
         return 0

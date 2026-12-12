@@ -80,7 +80,7 @@ class LookPage(Gtk.Box):
             col.append(pic)
             row = Gtk.Box(spacing=6)
             row.append(label(s["name"], "lucid-big", wrap=False))
-            if s["id"] == "command-deck":
+            if s["id"] == self.st.get("default"):
                 row.append(label("DEFAULT", "look-tag", wrap=False))
             col.append(row)
             b.set_child(col)

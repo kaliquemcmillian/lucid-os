@@ -421,7 +421,7 @@ class Setup(Adw.Application):
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); card.add_css_class("lset-card")
         card.append(lab("YOUR CHOICES", "lset-h2"))
         card.append(lab("Guide: %s" % g["name"], "lset-dim"))
-        card.append(lab("Look: %s" % (self.look["name"] if self.look else "Command Deck (default)"), "lset-dim"))
+        card.append(lab("Look: %s" % (self.look["name"] if self.look else "Dreamstate (default)"), "lset-dim"))
         card.append(lab("Name: %s" % (self.name or "(you'll type it in the installer)"), "lset-dim"))
         card.append(lab("Picture: %s" % ("picked" if self.face else "none yet"), "lset-dim"))
         card.append(lab("Weather location: %s · Hello out loud: %s · Welcome at sign-in: %s" % tuple(
