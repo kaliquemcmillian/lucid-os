@@ -1309,6 +1309,624 @@
    "about": "Stacked-floor windows like little buildings, a floating top strip, an isometric dream city.",
    "mark": "/usr/share/lucid/looks/marks/pink-city.svg",
    "panel_deco": ""
+  },
+  {
+   "id": "sea-cliff",
+   "name": "Sea Cliff",
+   "art_look": true,
+   "sound": "arctic",
+   "accent": "#8CC3CF",
+   "accent2": "#8E9A5E",
+   "accent3": "#C8D2D4",
+   "bg": "#0F1417",
+   "surface": "#1D2225",
+   "surface2": "#292E31",
+   "text": "#F2F0EC",
+   "sub": "#939493",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/sea-cliff.jpg",
+    "dark": "#0F1417"
+   },
+   "art": "/usr/share/lucid/looks/art/sea-cliff.jpg",
+   "fonts": {
+    "title": "Cinzel SemiBold",
+    "ui": "DM Sans"
+   },
+   "frame": "cliff",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "right",
+     "height": 48,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Rail on the right, rock-ledge window edges, storm swell under a sheer cliff.",
+   "mark": "/usr/share/lucid/looks/marks/sea-cliff.svg",
+   "panel_deco": "rule-text"
+  },
+  {
+   "id": "mist-wood",
+   "name": "Mist Wood",
+   "art_look": true,
+   "sound": "sage",
+   "accent": "#C9A27A",
+   "accent2": "#8FA3A0",
+   "accent3": "#5E6B55",
+   "bg": "#121513",
+   "surface": "#202321",
+   "surface2": "#2C2F2D",
+   "text": "#F2F0EC",
+   "sub": "#949491",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/mist-wood.jpg",
+    "dark": "#121513"
+   },
+   "art": "/usr/share/lucid/looks/art/mist-wood.jpg",
+   "fonts": {
+    "title": "Cormorant Garamond SemiBold",
+    "ui": "Sora Light"
+   },
+   "frame": "fog",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 30,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Thin top bar, fog-edged windows, tall trunks and a path into the mist.",
+   "mark": "/usr/share/lucid/looks/marks/mist-wood.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "summit",
+   "name": "Summit",
+   "art_look": true,
+   "sound": "arctic",
+   "accent": "#E8957A",
+   "accent2": "#9EC3E0",
+   "accent3": "#F3F1EE",
+   "bg": "#0E1219",
+   "surface": "#1C2027",
+   "surface2": "#292C32",
+   "text": "#F2F0EC",
+   "sub": "#929393",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/summit.jpg",
+    "dark": "#0E1219"
+   },
+   "art": "/usr/share/lucid/looks/art/summit.jpg",
+   "fonts": {
+    "title": "Syncopate Bold",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "peak",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 40,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "bigclock",
+     "anchor": "center"
+    },
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Top bar, ice-and-alpenglow window edges, one peak in contour lines.",
+   "mark": "/usr/share/lucid/looks/marks/summit.svg",
+   "panel_deco": "rule-accent"
+  },
+  {
+   "id": "gold-range",
+   "name": "Gold Range",
+   "art_look": true,
+   "sound": "emerald",
+   "accent": "#F2B35E",
+   "accent2": "#6F8BA0",
+   "accent3": "#B8663A",
+   "bg": "#15130F",
+   "surface": "#23211D",
+   "surface2": "#2F2D29",
+   "text": "#F2F0EC",
+   "sub": "#95938F",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/gold-range.jpg",
+    "dark": "#15130F"
+   },
+   "art": "/usr/share/lucid/looks/art/gold-range.jpg",
+   "fonts": {
+    "title": "Playfair Display Medium",
+    "ui": "DM Sans"
+   },
+   "frame": "haze",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right",
+     "clock": true
+    }
+   ],
+   "about": "Bottom bar, rust-topped windows, ridge after ridge in golden haze.",
+   "mark": "/usr/share/lucid/looks/marks/gold-range.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "canopy",
+   "name": "Canopy",
+   "art_look": true,
+   "sound": "emerald",
+   "accent": "#8FD06A",
+   "accent2": "#3F7A3A",
+   "accent3": "#E8E4C8",
+   "bg": "#0B140C",
+   "surface": "#1A221B",
+   "surface2": "#262E27",
+   "text": "#F2F0EC",
+   "sub": "#91948E",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/canopy.jpg",
+    "dark": "#0B140C"
+   },
+   "art": "/usr/share/lucid/looks/art/canopy.jpg",
+   "fonts": {
+    "title": "Bricolage Grotesque Bold",
+    "ui": "Sora"
+   },
+   "frame": "leaf",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Split bar, leaf-green window edges, the jungle canopy wall to wall.",
+   "mark": "/usr/share/lucid/looks/marks/canopy.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "ink-block",
+   "name": "Ink Block",
+   "art_look": true,
+   "sound": "stealth",
+   "accent": "#EDEAE3",
+   "accent2": "#8A8782",
+   "accent3": "#3A3836",
+   "bg": "#0D0D0D",
+   "surface": "#1C1C1C",
+   "surface2": "#282828",
+   "text": "#F2F0EC",
+   "sub": "#92918E",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/ink-block.jpg",
+    "dark": "#0D0D0D"
+   },
+   "art": "/usr/share/lucid/looks/art/ink-block.jpg",
+   "fonts": {
+    "title": "Bodoni Moda SemiBold",
+    "ui": "IBM Plex Mono"
+   },
+   "frame": "paper",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "left",
+     "height": 48,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Rail on the left, paper-framed windows, a heavy ink square.",
+   "mark": "/usr/share/lucid/looks/marks/ink-block.svg",
+   "panel_deco": "band"
+  },
+  {
+   "id": "ink-diamond",
+   "name": "Ink Diamond",
+   "art_look": true,
+   "sound": "obsidian",
+   "accent": "#D9D6D0",
+   "accent2": "#6E6B66",
+   "accent3": "#A9A5A0",
+   "bg": "#111111",
+   "surface": "#1F1F1F",
+   "surface2": "#2B2B2B",
+   "text": "#F2F0EC",
+   "sub": "#949290",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/ink-diamond.jpg",
+    "dark": "#111111"
+   },
+   "art": "/usr/share/lucid/looks/art/ink-diamond.jpg",
+   "fonts": {
+    "title": "Italiana",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "lines",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Centered top bar, fine double-ruled windows, nested ink diamonds.",
+   "mark": "/usr/share/lucid/looks/marks/ink-diamond.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "glitch-grid",
+   "name": "Glitch Grid",
+   "art_look": true,
+   "sound": "overclock",
+   "accent": "#E9E9E6",
+   "accent2": "#5C5C60",
+   "accent3": "#B0B0B4",
+   "bg": "#0C0C0D",
+   "surface": "#1B1B1C",
+   "surface2": "#272728",
+   "text": "#F2F0EC",
+   "sub": "#91908E",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/glitch-grid.jpg",
+    "dark": "#0C0C0D"
+   },
+   "art": "/usr/share/lucid/looks/art/glitch-grid.jpg",
+   "fonts": {
+    "title": "Silkscreen",
+    "ui": "JetBrains Mono"
+   },
+   "frame": "pixel",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 28,
+     "left": [
+      "menu"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    },
+    {
+     "pos": "bottom",
+     "height": 34,
+     "left": [],
+     "center": [
+      "windows"
+     ],
+     "right": []
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Hairline bars top and bottom, pixel-stepped windows, a grid breaking apart.",
+   "mark": "/usr/share/lucid/looks/marks/glitch-grid.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "smoke-king",
+   "name": "Smoke King",
+   "art_look": true,
+   "sound": "sage",
+   "accent": "#C9B48A",
+   "accent2": "#6B6A5F",
+   "accent3": "#A33A2C",
+   "bg": "#16140F",
+   "surface": "#24221D",
+   "surface2": "#302E29",
+   "text": "#F2F0EC",
+   "sub": "#96948F",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/smoke-king.jpg",
+    "dark": "#16140F"
+   },
+   "art": "/usr/share/lucid/looks/art/smoke-king.jpg",
+   "fonts": {
+    "title": "Shippori Mincho SemiBold",
+    "ui": "DM Sans"
+   },
+   "frame": "scroll",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Corner blocks, scroll-rolled windows, ink smoke and a red seal.",
+   "mark": "/usr/share/lucid/looks/marks/smoke-king.svg",
+   "panel_deco": "rule-accent"
+  },
+  {
+   "id": "rain-crown",
+   "name": "Rain Crown",
+   "art_look": true,
+   "sound": "nebula",
+   "accent": "#D8E4EA",
+   "accent2": "#6F8594",
+   "accent3": "#9BB46E",
+   "bg": "#0E1216",
+   "surface": "#1C2024",
+   "surface2": "#292C30",
+   "text": "#F2F0EC",
+   "sub": "#929392",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/rain-crown.jpg",
+    "dark": "#0E1216"
+   },
+   "art": "/usr/share/lucid/looks/art/rain-crown.jpg",
+   "fonts": {
+    "title": "Yeseva One",
+    "ui": "Sora"
+   },
+   "frame": "fall",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Floating top strip, waterfall-edged windows, a crown of storm clouds.",
+   "mark": "/usr/share/lucid/looks/marks/rain-crown.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "blue-dragon",
+   "name": "Blue Dragon",
+   "art_look": true,
+   "sound": "night-drive",
+   "accent": "#3D8BFF",
+   "accent2": "#1B3F8A",
+   "accent3": "#9CC8FF",
+   "bg": "#030507",
+   "surface": "#121416",
+   "surface2": "#1F2022",
+   "text": "#F2F0EC",
+   "sub": "#8E8D8C",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/blue-dragon.jpg",
+    "dark": "#030507"
+   },
+   "art": "/usr/share/lucid/looks/art/blue-dragon.jpg",
+   "fonts": {
+    "title": "Audiowide",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "scale",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Angled bar, electric-blue window edges, one dragon curve of smoke.",
+   "mark": "/usr/share/lucid/looks/marks/blue-dragon.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "pink-static",
+   "name": "Pink Static",
+   "art_look": true,
+   "sound": "dream-deck",
+   "accent": "#F2A7B8",
+   "accent2": "#9FB0A4",
+   "accent3": "#E7D3C7",
+   "bg": "#1A1215",
+   "surface": "#282023",
+   "surface2": "#332C2F",
+   "text": "#F2F0EC",
+   "sub": "#979392",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/pink-static.jpg",
+    "dark": "#1A1215"
+   },
+   "art": "/usr/share/lucid/looks/art/pink-static.jpg",
+   "fonts": {
+    "title": "Righteous",
+    "ui": "DM Sans"
+   },
+   "frame": "set",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right",
+     "clock": true
+    }
+   ],
+   "about": "Color-block app tabs, TV-bezel windows, a pink room and a glowing set.",
+   "mark": "/usr/share/lucid/looks/marks/pink-static.svg",
+   "panel_deco": "accent-bar"
   }
  ]
 }

@@ -208,6 +208,12 @@ EDGES = {
     "block-title": "border-top: 10px solid {a1};", "translucent": "border: 1px solid rgba(255,255,255,0.14);",
     "violet": "border: 1px solid {a1};", "gold-top": "border-top: 4px solid {a1};", "slash": "border-top: 6px solid #0A0A0A; border-left: 6px solid {a1};",
     "stack": "border: 1px solid {line}; box-shadow: 8px 8px 0 {a1};",
+    "cliff": "border-left: 6px solid {a2}; border-bottom: 2px solid {a1};", "fog": "border: 1px solid {line}; border-bottom: 3px solid {a2};",
+    "peak": "border-top: 2px solid {a2}; border-bottom: 2px solid {a1};", "haze": "border: 1px solid {line}; border-top: 6px solid {a3};",
+    "leaf": "border: 1px solid {a2}; border-bottom: 4px solid {a2};", "paper": "border: 6px solid {a1};",
+    "lines": "border-top: 1px solid {a1}; border-bottom: 1px solid {a1};", "pixel": "border: 1px solid {line}; box-shadow: 4px 4px 0 {a2};",
+    "scroll": "border-top: 6px solid {a2}; border-bottom: 6px solid {a2};", "fall": "border-left: 2px solid {a1}; border-right: 2px solid {a1};",
+    "scale": "border: 1px solid {a2}; border-bottom: 2px solid {a1};", "set": "border: 10px solid {a1};",
 }
 
 
@@ -340,11 +346,21 @@ def frame_css(s, acc, gtk4=False):
         "slash": f"background-image: linear-gradient(110deg, {acc} 0, {acc} 64px, transparent 64px); background-color: {sf}; box-shadow: inset 0 6px #0A0A0A;",
         "block-title": f"box-shadow: inset 6px 0 {acc};",
         "offset": f"border-bottom: 2px solid {s['text']};", "stack": f"border-bottom: 1px solid {rgba(acc, 0.35)};",
+        "cliff": f"box-shadow: inset 6px 0 {a2}, inset 0 -2px {acc};", "fog": f"border-bottom: 3px solid {a2};",
+        "peak": f"box-shadow: inset 0 2px {a2}, inset 0 -2px {acc};", "haze": f"box-shadow: inset 0 6px {a3};",
+        "leaf": f"box-shadow: inset 0 -4px {a2}; border-top: 1px solid {acc};", "paper": f"background: {acc}; color: {on};",
+        "lines": f"border-top: 1px solid {acc}; border-bottom: 1px solid {acc};", "pixel": f"border-bottom: 1px solid {rgba(acc, 0.30)};",
+        "scroll": f"box-shadow: inset 0 6px {a2}; background: {sf2};", "fall": f"box-shadow: inset 2px 0 {acc}, inset -2px 0 {acc};",
+        "scale": f"border-bottom: 2px solid {acc};", "set": f"background: {acc}; color: {on};",
     }
     if fr in rules:
         css += f"{hb} {{ {rules[fr]} }}\n"
     if fr == "offset":
         css += f"window.csd, decoration {{ box-shadow: 10px 10px 0 {acc}; border: 2px solid {s['text']}; }}\n"
+    if fr == "pixel":
+        css += f"window.csd, decoration {{ box-shadow: 4px 4px 0 {a2}; }}\n"
+    if fr == "paper":
+        css += f"window.csd, decoration {{ border: 4px solid {acc}; }}\n"
     if fr == "stack":
         css += f"window.csd, decoration {{ box-shadow: 6px 6px 0 -1px {acc}, 12px 12px 0 -2px {a2}; }}\n"
     if fr == "double":

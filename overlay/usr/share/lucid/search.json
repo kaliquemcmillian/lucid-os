@@ -1305,6 +1305,102 @@
    "kind": "look"
   },
   {
+   "name": "Sea Cliff",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme sea cliff",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply sea-cliff",
+   "kind": "look"
+  },
+  {
+   "name": "Mist Wood",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme mist wood",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply mist-wood",
+   "kind": "look"
+  },
+  {
+   "name": "Summit",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme summit",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply summit",
+   "kind": "look"
+  },
+  {
+   "name": "Gold Range",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme gold range",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply gold-range",
+   "kind": "look"
+  },
+  {
+   "name": "Canopy",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme canopy",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply canopy",
+   "kind": "look"
+  },
+  {
+   "name": "Ink Block",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme ink block",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply ink-block",
+   "kind": "look"
+  },
+  {
+   "name": "Ink Diamond",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme ink diamond",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply ink-diamond",
+   "kind": "look"
+  },
+  {
+   "name": "Glitch Grid",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme glitch grid",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply glitch-grid",
+   "kind": "look"
+  },
+  {
+   "name": "Smoke King",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme smoke king",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply smoke-king",
+   "kind": "look"
+  },
+  {
+   "name": "Rain Crown",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme rain crown",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply rain-crown",
+   "kind": "look"
+  },
+  {
+   "name": "Blue Dragon",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme blue dragon",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply blue-dragon",
+   "kind": "look"
+  },
+  {
+   "name": "Pink Static",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme pink static",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply pink-static",
+   "kind": "look"
+  },
+  {
    "name": "Lucid hotkeys",
    "sub": "The same hotkeys as Windows. Full list in Help.",
    "kw": "Getting around",
@@ -1561,7 +1657,7 @@
    "kind": "feature"
   },
   {
-   "name": "25 looks",
+   "name": "37 looks",
    "sub": "Each made from Kalique McMillian's art, with its own start menu, taskbar and lock screen. Pick in Welcome or Settings › Personalization.",
    "kw": "Looks and Setup",
    "icon": "lucid-os",

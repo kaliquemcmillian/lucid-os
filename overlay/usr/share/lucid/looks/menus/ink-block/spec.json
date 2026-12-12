@@ -1,0 +1,306 @@
+{
+ "size": [
+  440,
+  589
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    28,
+    176,
+    384,
+    50
+   ],
+   "icon": [
+    28,
+    185.5,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     70,
+     184,
+     76.7,
+     31
+    ],
+    "family": "Bodoni Moda SemiBold",
+    "size": 20,
+    "color": "rgb(11, 11, 11)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    28,
+    226,
+    384,
+    48
+   ],
+   "icon": [
+    28,
+    235.5,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     70,
+     234,
+     45.1,
+     31
+    ],
+    "family": "Bodoni Moda SemiBold",
+    "size": 20,
+    "color": "rgb(11, 11, 11)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    28,
+    274,
+    384,
+    48
+   ],
+   "icon": [
+    28,
+    283.5,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     70,
+     282,
+     127.9,
+     31
+    ],
+    "family": "Bodoni Moda SemiBold",
+    "size": 20,
+    "color": "rgb(11, 11, 11)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    28,
+    322,
+    384,
+    48
+   ],
+   "icon": [
+    28,
+    331.5,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     70,
+     330,
+     156.1,
+     31
+    ],
+    "family": "Bodoni Moda SemiBold",
+    "size": 20,
+    "color": "rgb(11, 11, 11)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    28,
+    370,
+    384,
+    48
+   ],
+   "icon": [
+    28,
+    379.5,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     70,
+     378,
+     58.1,
+     31
+    ],
+    "family": "Bodoni Moda SemiBold",
+    "size": 20,
+    "color": "rgb(11, 11, 11)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    28,
+    418,
+    384,
+    48
+   ],
+   "icon": [
+    28,
+    427.5,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     70,
+     426,
+     142.2,
+     31
+    ],
+    "family": "Bodoni Moda SemiBold",
+    "size": 20,
+    "color": "rgb(11, 11, 11)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   46,
+   100,
+   348,
+   36
+  ],
+  "text": [
+   46,
+   109,
+   241.8,
+   17
+  ],
+  "style": {
+   "family": "IBM Plex Mono",
+   "size": 13,
+   "color": "rgba(237, 234, 227, 0.667)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   6,
+   492,
+   428,
+   48
+  ],
+  "text": [
+   74,
+   514,
+   58.8,
+   18
+  ],
+  "style": {
+   "family": "IBM Plex Mono",
+   "size": 14,
+   "color": "rgb(11, 11, 11)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   28,
+   506,
+   34,
+   34
+  ]
+ },
+ "power": {
+  "rect": [
+   6,
+   540,
+   428,
+   43
+  ],
+  "text": [
+   28,
+   550,
+   171.6,
+   17
+  ],
+  "style": {
+   "family": "IBM Plex Mono",
+   "size": 13,
+   "color": "rgb(85, 82, 77)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "look": "ink-block",
+ "accent": "#0B0B0B"
+}

@@ -1,0 +1,281 @@
+{
+ "size": [
+  460,
+  514
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    2,
+    159,
+    456,
+    45
+   ],
+   "icon": [
+    418,
+    166,
+    30,
+    30
+   ],
+   "label": {
+    "rect": [
+     341,
+     171.5,
+     67,
+     19
+    ],
+    "family": "Yeseva One",
+    "size": 16,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    2,
+    206,
+    456,
+    45
+   ],
+   "icon": [
+    12,
+    213,
+    30,
+    30
+   ],
+   "label": {
+    "rect": [
+     52,
+     218.5,
+     38.1,
+     19
+    ],
+    "family": "Yeseva One",
+    "size": 16,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    2,
+    253,
+    456,
+    45
+   ],
+   "icon": [
+    418,
+    260,
+    30,
+    30
+   ],
+   "label": {
+    "rect": [
+     303,
+     265.5,
+     105,
+     19
+    ],
+    "family": "Yeseva One",
+    "size": 16,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    2,
+    300,
+    456,
+    45
+   ],
+   "icon": [
+    12,
+    307,
+    30,
+    30
+   ],
+   "label": {
+    "rect": [
+     52,
+     312.5,
+     127.4,
+     19
+    ],
+    "family": "Yeseva One",
+    "size": 16,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    2,
+    347,
+    456,
+    45
+   ],
+   "icon": [
+    418,
+    354,
+    30,
+    30
+   ],
+   "label": {
+    "rect": [
+     357.6,
+     359.5,
+     50.4,
+     19
+    ],
+    "family": "Yeseva One",
+    "size": 16,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    2,
+    394,
+    456,
+    45
+   ],
+   "icon": [
+    12,
+    401,
+    30,
+    30
+   ],
+   "label": {
+    "rect": [
+     52,
+     406.5,
+     118.1,
+     19
+    ],
+    "family": "Yeseva One",
+    "size": 16,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   20,
+   110,
+   420,
+   39
+  ],
+  "text": [
+   55,
+   121,
+   199.4,
+   17
+  ],
+  "style": {
+   "family": "Sora",
+   "size": 13,
+   "color": "rgb(146, 147, 146)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   20,
+   462,
+   420,
+   34
+  ],
+  "text": [
+   66,
+   470,
+   52.9,
+   18
+  ],
+  "style": {
+   "family": "Sora",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   20,
+   462,
+   34,
+   34
+  ]
+ },
+ "look": "rain-crown",
+ "accent": "#D8E4EA",
+ "text": "#F2F0EC",
+ "bg": "#0E1216"
+}
