@@ -28,10 +28,11 @@ jobs:
         run: |
           new=$(python3 -c "import json;print(max(u['id'] for u in json.load(open('overlay/usr/share/lucid/whats-new.json'))['updates']))")
           rel=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v${{ inputs.version }}" --jq '.assets[] | select(.name=="lucid-update.json") | .url' 2>/dev/null || true)
+          case "$rel" in https://*) ;; *) rel="" ;; esac   # no release with this version yet: nothing to compare
           if [ -n "$rel" ]; then
             gh api "$rel" -H "Accept: application/octet-stream" > /tmp/prev.json || true
-            prev_id=$(python3 -c "import json;print(json.load(open('/tmp/prev.json')).get('whats_new',''))" 2>/dev/null)
-            prev_commit=$(python3 -c "import json;print(json.load(open('/tmp/prev.json')).get('commit',''))" 2>/dev/null)
+            prev_id=$(python3 -c "import json;print(json.load(open('/tmp/prev.json')).get('whats_new',''))" 2>/dev/null || true)
+            prev_commit=$(python3 -c "import json;print(json.load(open('/tmp/prev.json')).get('commit',''))" 2>/dev/null || true)
             if [ -n "$prev_id" ] && [ -n "$prev_commit" ] && git cat-file -e "$prev_commit" 2>/dev/null; then
               changed=$(git diff --name-only "$prev_commit" HEAD -- overlay config scripts build.sh | grep -v 'whats-new.json' || true)
               if [ -n "$changed" ] && [ "$new" -le "$prev_id" ]; then

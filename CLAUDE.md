@@ -7,6 +7,11 @@
 - **The 1.0.0 fresh start happens once and never again** (`lucid-fresh-start`, marker `/var/lib/lucid/fresh-start-done`).
   Every later update carries everything over (settings, files, sign-in) and cleans up after itself. Never reset people's
   settings in an update.
+- **Permanent look rule (Kalique's, locked in).** Every Lucid look is made from Kalique McMillian's artwork, and every
+  look gets its own start menu, taskbar, pop-ups, app switcher and lock screen designed from that same artwork (the art
+  as the backdrop, real apps, search, you and power placed live, like `looks/menus/<look>/`). No generic looks.
+  The Lucid L always appears in glass on every look's wallpaper, made to work with that look's art
+  (`/home/claude/lucid-design/glass_l.py`). Never remove the Lucid logo.
 - If the update adds a new part of Lucid, also add it to the `features` list in the same file ("Everything Lucid has").
 - Never dispatch a build while another one is running (each build replaces the release files).
 - **Everything must be searchable.** The Lucid Spaces search and the Settings search read `overlay/usr/share/lucid/search.json`,
