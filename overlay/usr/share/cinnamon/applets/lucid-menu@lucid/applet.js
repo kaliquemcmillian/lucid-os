@@ -1,3 +1,4 @@
+// Lucid's menus. Lucid Spaces (below) for every look, and each art look's own start menu (ArtSheet).
 // Lucid Spaces — Lucid's own menu. A wide sheet rises from the panel with Lucid's three sides
 // side by side: Create, Play and Everyday. Search and your recent work sit on the left; Lucid's
 // quick actions and power on the right. Super (or Super+S) opens it; typing searches right away.
@@ -482,6 +483,324 @@ class Sheet {
     }
 }
 
+// ---------------------------------------------------------------------------------------------
+// The look's own menu. Every art look has its own start menu, drawn from its artwork: the art and
+// shapes are a picture (looks/menus/<look>/shell.png) and Lucid puts the real apps, search, your
+// picture and power exactly where the design says (spec.json). Settings › Personalization ›
+// Start menu switches between this and Lucid Spaces.
+const MENUS = "/usr/share/lucid/looks/menus";
+
+function currentLook() {
+    let look = readJSON(CFG) || {}, styles = readJSON("/usr/share/lucid/looks/styles.json");
+    return look.style || (styles && styles.default) || "";
+}
+function artMenuWanted() {
+    let look = readJSON(CFG) || {};
+    if (look.menu === "spaces") return null;
+    let id = currentLook();
+    if (!id || !GLib.file_test(MENUS + "/" + id + "/spec.json", GLib.FileTest.EXISTS)) return null;
+    return id;
+}
+function firstName() {
+    let n = GLib.get_real_name();
+    if (!n || n === "Unknown") n = GLib.get_user_name();
+    return n.split(" ")[0];
+}
+function cssText(st, extra) {
+    // the design's own lettering: font, size, color, spacing
+    let fam = (st.family || "DM Sans").replace(/"/g, "");
+    let c = st.color && st.color.indexOf("0, 0, 0, 0") < 0 ? st.color : "rgb(242,240,236)";
+    let ls = st.ls && st.ls !== "normal" ? " letter-spacing: " + st.ls + ";" : "";
+    return "font-family: \"" + fam + "\"; font-size: " + Math.round(st.size) + "px; color: " + c + ";" + ls +
+           (st.italic ? " font-style: italic;" : "") + (parseInt(st.weight) >= 600 ? " font-weight: bold;" : "") + (extra || "");
+}
+
+class ArtSheet {
+    constructor(applet, lookId) {
+        this.applet = applet;
+        this.look = lookId;
+        this.open = false;
+        this.built = false;
+    }
+
+    build() {
+        let dir = MENUS + "/" + this.look;
+        let spec = this.spec = readJSON(dir + "/spec.json");
+        let [W, H] = spec.size;
+        this.acc = spec.accent || accent();
+        this.actor = new St.Widget({reactive: true, can_focus: true, width: W, height: H,
+            style: "background-image: url('" + dir + "/shell.png'); background-size: " + W + "px " + H + "px;"});
+        this.layer = new St.Widget({width: W, height: H});
+        this.actor.add_child(this.layer);
+
+        // the apps, each in its spot
+        this.slots = [];
+        let used = new Set();
+        for (let s of spec.apps) {
+            let app = appsys.lookup_app(s["default"]);
+            if (app) used.add(app.get_id());
+            this.slots.push([s, app]);
+        }
+        // an app the design names that isn't installed: its spot goes to one of your favorites
+        let spare = [];
+        try {
+            spare = (AppFavorites.getAppFavorites().getFavorites() || []).map(f => (f && f.get_id) ? f : (f && f.app) ? f.app : appsys.lookup_app(f && f.id || f))
+                .filter(a => a && !used.has(a.get_id()));
+        } catch (e) { spare = []; }
+        for (let pair of this.slots) if (!pair[1] && spare.length) { pair[1] = spare.shift(); used.add(pair[1].get_id()); }
+        for (let [s, app] of this.slots) if (app) this.layer.add_child(this.appSpot(s, app));
+
+        // search
+        if (spec.search) {
+            let r = spec.search.text, box = spec.search.rect;
+            this.search = new St.Entry({hint_text: "Search", can_focus: true, x: r[0] - 2, y: box[1], width: Math.max(80, box[0] + box[2] - r[0] - 6), height: box[3],
+                style: cssText(spec.search.style, " background-color: transparent; border: none; padding: 0 2px; caret-color: " + this.acc + ";")});
+            this.search.clutter_text.y_align = Clutter.ActorAlign.CENTER;
+            this.search.clutter_text.connect("text-changed", () => this.filter());
+            this.search.clutter_text.connect("activate", () => { if (this.hits && this.hits[0]) this.pick(this.hits[0]); });
+            this.layer.add_child(this.search);
+        }
+        // greeting (some looks greet you by name)
+        if (spec.greet) {
+            let r = spec.greet.rect;
+            let g = new St.Label({text: greeting() + ", " + firstName(), x: r[0], y: r[1], width: r[2],
+                style: cssText(spec.greet.style, " text-align: center;")});
+            this.layer.add_child(g);
+        }
+        // you: your picture and name (opens Settings › Accounts)
+        if (spec.user) {
+            let u = spec.user, r = u.rect;
+            let f = u.face || [r[0], r[1] + (r[3] - 34) / 2, 34, 34];
+            let pic = GLib.build_filenamev([GLib.get_home_dir(), ".face"]);
+            let face = new St.Button({x: f[0], y: f[1], width: f[2], height: f[3], reactive: true,
+                style: GLib.file_test(pic, GLib.FileTest.EXISTS) ? "background-image: url('" + pic + "'); background-size: " + f[2] + "px " + f[3] + "px;"
+                                                                 : "background-color: " + this.acc + ";"});
+            face.connect("clicked", () => { this.hide(); Util.spawn(["lucid-settings", "--page", "accounts"]); });
+            this.layer.add_child(face);
+            let t = u.text;
+            this.layer.add_child(new St.Label({text: firstName(), x: t[0], y: t[1], style: cssText(u.style)}));
+        }
+        // lock, restart, power, where the design puts them (or at the bottom right)
+        let p = spec.power ? spec.power.text : null;
+        let pst = spec.power ? spec.power.style : spec.search ? Object.assign({}, spec.search.style, {size: 12}) : {family: "DM Sans", size: 12, color: "rgb(160,160,160)"};
+        let prow = new St.BoxLayout({style: "spacing: 10px;"});
+        for (let [t, cmd] of [["Lock", "cinnamon-screensaver-command --lock"], ["Restart", "cinnamon-session-quit --reboot"], ["Power", "cinnamon-session-quit --power-off"]]) {
+            let b = new St.Button({reactive: true, track_hover: true, can_focus: true, label: t, style: cssText(pst)});
+            b.connect("notify::hover", () => b.set_style(cssText(pst, b.hover ? " color: " + this.acc + ";" : "")));
+            b.connect("clicked", () => { this.hide(); Util.spawnCommandLine(cmd); });
+            prow.add_child(b);
+        }
+        // every app, in Lucid Spaces
+        let all = new St.Button({reactive: true, track_hover: true, can_focus: true, label: "All apps",
+            style: cssText(pst, " color: " + this.acc + ";")});
+        all.connect("clicked", () => { this.hide(); this.applet.showSpaces(); });
+        prow.add_child(all);
+        this.layer.add_child(prow);
+        this.placePower = () => {
+            let [, pw] = prow.get_preferred_width(-1), [, ph] = prow.get_preferred_height(-1);
+            if (p) prow.set_position(Math.max(4, Math.min(p[0], W - pw - 10)), p[1] + (spec.power.text[3] - ph) / 2);
+            else if (spec.user && spec.user.rect[0] > W / 2) prow.set_position(14, H - ph - 10);
+            else prow.set_position(W - pw - 14, H - ph - 10);
+        };
+        this.placePower();
+
+        // search results sit over the apps while you type
+        let top = spec.search ? spec.search.rect[1] + spec.search.rect[3] + 6 : 60;
+        let bottom = spec.user ? spec.user.rect[1] - 6 : H - 40;
+        this.results = new St.BoxLayout({vertical: true, visible: false, x: 10, y: top, width: W - 20, height: Math.max(120, bottom - top),
+            style: "background-color: " + (spec.bg || "#111") + "; border: 1px solid " + this.acc + "; padding: 8px; spacing: 2px;"});
+        this.layer.add_child(this.results);
+
+        this.actor.connect("key-press-event", (a, e) => this.onKey(e));
+        Main.layoutManager.addChrome(this.actor, {affectsStruts: false, visibleInFullscreen: false});
+        this.actor.hide();
+        this.apps = [];
+        this.loadApps();
+        appsys.connect("installed-changed", () => this.loadApps());
+        this.built = true;
+    }
+
+    appSpot(s, app) {
+        let r = s.slot;
+        let b = new St.Button({reactive: true, track_hover: true, can_focus: true, x: r[0], y: r[1], width: r[2], height: r[3], style: ""});
+        let inner = new St.Widget({width: r[2], height: r[3]});
+        if (s.icon) {
+            let ir = s.icon, size = Math.round(Math.min(ir[2], ir[3]));
+            let ic = app.create_icon_texture(size);
+            ic.set_position(ir[0] - r[0] + (ir[2] - size) / 2, ir[1] - r[1] + (ir[3] - size) / 2);
+            inner.add_child(ic);
+        }
+        if (s.label) {
+            let lr = s.label.rect, name = app.get_name();
+            if (s.svg) name = name.split(" ")[0].toLowerCase();
+            else if (s.label.upper) name = name.toUpperCase();
+            let st = s.label;
+            let lab = new St.Label({text: name, style: cssText(st, st.svg ? "" : "")});
+            lab.clutter_text.ellipsize = 3;
+            if (st.vertical) {
+                // the design's sideways names (tall buildings, grass): turned to read bottom to top
+                lab.set_width(lr[3]);
+                lab.set_pivot_point(0, 0);
+                lab.rotation_angle_z = -90;
+                lab.set_position(lr[0] - r[0], lr[1] - r[1] + lr[3]);
+            } else {
+                let wide = Math.max(lr[2], 40);
+                if (s.icon === null && !s.svg) wide = Math.max(wide, r[0] + r[2] - lr[0] - 4);
+                lab.set_width(Math.min(wide + 24, r[0] + r[2] - lr[0] + 8));
+                lab.set_position(lr[0] - r[0], lr[1] - r[1]);
+                if (lr[3] > Math.round(st.size) * 1.8) { lab.clutter_text.line_wrap = true; lab.clutter_text.ellipsize = 0; lab.set_width(lr[2] + 2); }
+            }
+            inner.add_child(lab);
+        }
+        b.set_child(inner);
+        let paint = () => b.set_style(b.hover || b.has_key_focus()
+            ? "background-color: " + this.acc + "26; border: 1px solid " + this.acc + ";" : "");
+        b.connect("notify::hover", paint);
+        b.connect("key-focus-in", paint);
+        b.connect("key-focus-out", paint);
+        b.connect("clicked", () => { this.hide(); app.open_new_window(-1); });
+        return b;
+    }
+
+    loadApps() {
+        let seen = new Set(), list = [];
+        for (let info of Gio.AppInfo.get_all()) {
+            if (!info.should_show()) continue;
+            let app = appsys.lookup_app(info.get_id());
+            if (!app || seen.has(app.get_id())) continue;
+            seen.add(app.get_id());
+            list.push(app);
+        }
+        this.apps = list;
+    }
+
+    filter() {
+        let q = this.search.get_text().trim().toLowerCase();
+        this.results.destroy_all_children();
+        if (!q) { this.results.hide(); this.hits = []; return; }
+        let words = q.split(/\s+/);
+        let score = (name, rest) => {
+            let s = 0;
+            for (let w of words) {
+                if (name.startsWith(w)) s += 100; else if (name.includes(w)) s += 60; else if (rest.includes(w)) s += 15; else return 0;
+            }
+            return s;
+        };
+        let hits = [];
+        for (let app of this.apps) {
+            let info = app.get_app_info();
+            let sc = score(app.get_name().toLowerCase(), (((info.get_keywords ? info.get_keywords() : []) || []).join(" ") + " " + (info.get_description() || "")).toLowerCase());
+            if (sc) hits.push([sc + 5, {app: app}]);
+        }
+        for (let it of lucidIndex()) {
+            let sc = score((it.name || "").toLowerCase(), ((it.kw || "") + " " + (it.sub || "")).toLowerCase());
+            if (sc) hits.push([sc, {lucid: it}]);
+        }
+        hits.sort((a, b) => b[0] - a[0]);
+        this.hits = hits.slice(0, 9).map(h => h[1]);
+        let st = this.spec.search ? this.spec.search.style : {family: "DM Sans", size: 13};
+        for (let h of this.hits) {
+            let b = new St.Button({reactive: true, track_hover: true, can_focus: true, x_expand: true, x_align: Clutter.ActorAlign.FILL, style: "padding: 6px 8px;"});
+            let row = new St.BoxLayout({style: "spacing: 10px;"});
+            row.add_child(h.app ? h.app.create_icon_texture(22) : new St.Icon({icon_name: h.lucid.icon || "lucid-os", icon_size: 22}));
+            let col = new St.BoxLayout({vertical: true});
+            col.add_child(new St.Label({text: h.app ? h.app.get_name() : h.lucid.name, style: cssText({family: st.family, size: 14, color: "rgb(242,240,236)"})}));
+            if (h.lucid && h.lucid.sub) col.add_child(new St.Label({text: h.lucid.sub, style: cssText({family: st.family, size: 11, color: "rgb(160,160,160)"})}));
+            row.add_child(col);
+            b.set_child(row);
+            b.connect("notify::hover", () => b.set_style("padding: 6px 8px;" + (b.hover ? " background-color: " + this.acc + "26;" : "")));
+            b.connect("clicked", () => this.pick(h));
+            this.results.add_child(b);
+        }
+        if (!this.hits.length) this.results.add_child(new St.Label({text: "Nothing found. Try another word.", style: cssText({family: st.family, size: 13, color: "rgb(160,160,160)"})}));
+        this.results.show();
+    }
+
+    pick(h) {
+        this.hide();
+        if (h.app) h.app.open_new_window(-1);
+        else if (h.lucid.argv) Util.spawn(h.lucid.argv);
+        else Util.spawnCommandLine(h.lucid.cmd);
+    }
+
+    onKey(e) {
+        let sym = e.get_key_symbol();
+        if (sym === Clutter.KEY_Escape) {
+            if (this.search && this.search.get_text()) { this.search.set_text(""); return Clutter.EVENT_STOP; }
+            this.hide(); return Clutter.EVENT_STOP;
+        }
+        return Clutter.EVENT_PROPAGATE;
+    }
+
+    place() {
+        // beside its own taskbar, next to the Lucid button
+        let m = Main.layoutManager.primaryMonitor;
+        let panel = this.applet.panel, pos = panel ? panel.panelPosition : 1;   // 0 top, 1 bottom, 2 left, 3 right
+        let ph = panel ? panel.height : 40;
+        let [W, H] = this.spec.size;
+        let scale = Math.min(1, (m.height - ph - 24) / H, (m.width - 24) / W);
+        this.actor.set_scale(scale, scale);
+        let w = W * scale, h = H * scale;
+        let [bx, by] = this.applet.actor.get_transformed_position();
+        let x, y;
+        if (pos === 2) { x = m.x + ph + 10; y = Math.min(by, m.y + m.height - h - 10); }
+        else if (pos === 3) { x = m.x + m.width - ph - w - 10; y = Math.min(by, m.y + m.height - h - 10); }
+        else {
+            x = Math.max(m.x + 10, Math.min(bx, m.x + m.width - w - 10));
+            y = pos === 0 ? m.y + ph + 10 : m.y + m.height - ph - h - 10;
+        }
+        this.actor.set_position(Math.round(x), Math.round(y));
+        this.slide = pos === 0 ? -24 : pos === 2 ? 0 : 24;
+    }
+
+    show() {
+        if (!this.built) this.build();
+        if (this.open) return;
+        this.open = true;
+        if (this.search) this.search.set_text("");
+        this.results.hide();
+        this.place();
+        this.actor.remove_all_transitions();
+        if (animations()) {
+            this.actor.set_offscreen_redirect(Clutter.OffscreenRedirect.ALWAYS);
+            this.actor.opacity = 0;
+            this.actor.translation_y = this.slide;
+            this.actor.show();
+            this.actor.ease({translation_y: 0, opacity: 255, duration: 180, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                             onComplete: () => this.actor.set_offscreen_redirect(Clutter.OffscreenRedirect.AUTOMATIC_FOR_OPACITY)});
+        } else {
+            this.actor.translation_y = 0; this.actor.opacity = 255; this.actor.show();
+        }
+        if (Main.pushModal(this.actor)) this.modal = true;
+        if (this.search) global.stage.set_key_focus(this.search.clutter_text);
+        this.stageId = global.stage.connect("button-press-event", (a, e) => {
+            let [x, y] = e.get_coords(), [ax, ay] = this.actor.get_transformed_position(), [w, h] = this.actor.get_transformed_size();
+            if (x < ax || x > ax + w || y < ay || y > ay + h) { this.hide(); return Clutter.EVENT_STOP; }
+            return Clutter.EVENT_PROPAGATE;
+        });
+    }
+
+    hide() {
+        if (!this.open) return;
+        this.open = false;
+        if (this.stageId) { global.stage.disconnect(this.stageId); this.stageId = 0; }
+        if (this.modal) { Main.popModal(this.actor); this.modal = false; }
+        this.actor.remove_all_transitions();
+        if (animations()) {
+            this.actor.set_offscreen_redirect(Clutter.OffscreenRedirect.ALWAYS);
+            this.actor.ease({opacity: 0, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD, onComplete: () => {
+                this.actor.hide(); this.actor.set_offscreen_redirect(Clutter.OffscreenRedirect.AUTOMATIC_FOR_OPACITY); }});
+        } else this.actor.hide();
+    }
+
+    toggle() { this.open ? this.hide() : this.show(); }
+
+    destroy() {
+        this.hide();
+        if (this.actor) { Main.layoutManager.removeChrome(this.actor); this.actor.destroy(); }
+    }
+}
+
 class LucidMenu extends Applet.TextIconApplet {
     constructor(metadata, orientation, panelHeight, instanceId) {
         super(orientation, panelHeight, instanceId);
@@ -492,10 +811,23 @@ class LucidMenu extends Applet.TextIconApplet {
         this.sheet = new Sheet(this);
         // build it ahead of time so the first open is instant
         Mainloop.timeout_add_seconds(4, () => { try { if (!this.sheet.built) { this.sheet.acc = accent(); this.sheet.build(); } } catch (e) { global.logError(e); } return false; });
-        Main.keybindingManager.addHotKey("overlay-key-" + instanceId, KEY, () => this.sheet.toggle());
+        Main.keybindingManager.addHotKey("overlay-key-" + instanceId, KEY, () => this.current().toggle());
         this.labelWatch = Gio.File.new_for_path(CFG).monitor_file(Gio.FileMonitorFlags.NONE, null);
-        this.labelWatch.connect("changed", () => this.updateLabel());
+        this.labelWatch.connect("changed", () => { this.updateLabel(); this.pickMenu(); });
+        this.art = null;
+        this.pickMenu();
     }
+
+    // which menu opens: this look's own (art looks) or Lucid Spaces
+    pickMenu() {
+        let want = artMenuWanted();
+        if (this.art && (!want || this.art.look !== want)) { this.art.destroy(); this.art = null; }
+        if (want && !this.art) this.art = new ArtSheet(this, want);
+    }
+
+    current() { return this.art || this.sheet; }
+
+    showSpaces() { this.sheet.show(); }
 
     updateLabel() {
         // the menu button's text comes from your Lucid style
@@ -505,12 +837,13 @@ class LucidMenu extends Applet.TextIconApplet {
         this.set_applet_label(label);
     }
 
-    on_applet_clicked() { this.sheet.toggle(); }
+    on_applet_clicked() { this.current().toggle(); }
 
     on_applet_removed_from_panel() {
         Main.keybindingManager.removeHotKey("overlay-key-" + this.instance_id);
         if (this.labelWatch) this.labelWatch.cancel();
         this.sheet.destroy();
+        if (this.art) this.art.destroy();
     }
 }
 

@@ -1,0 +1,308 @@
+{
+ "size": [
+  500,
+  409
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    76,
+    230,
+    92.7,
+    18
+   ],
+   "icon": [
+    26,
+    219,
+    40,
+    40
+   ],
+   "label": {
+    "rect": [
+     76,
+     230,
+     60.4,
+     18
+    ],
+    "family": "Sora",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    228.7,
+    230,
+    92.7,
+    18
+   ],
+   "icon": [
+    178.7,
+    219,
+    40,
+    40
+   ],
+   "label": {
+    "rect": [
+     228.7,
+     230,
+     32.1,
+     18
+    ],
+    "family": "Sora",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    381.3,
+    230,
+    92.7,
+    18
+   ],
+   "icon": [
+    331.3,
+    219,
+    40,
+    40
+   ],
+   "label": {
+    "rect": [
+     381.3,
+     230,
+     92.1,
+     18
+    ],
+    "family": "Sora",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    76,
+    286,
+    92.7,
+    36
+   ],
+   "icon": [
+    26,
+    284,
+    40,
+    40
+   ],
+   "label": {
+    "rect": [
+     76,
+     286,
+     55.5,
+     36
+    ],
+    "family": "Sora",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    228.7,
+    295,
+    92.7,
+    18
+   ],
+   "icon": [
+    178.7,
+    284,
+    40,
+    40
+   ],
+   "label": {
+    "rect": [
+     228.7,
+     295,
+     45.7,
+     18
+    ],
+    "family": "Sora",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    381.3,
+    286,
+    92.7,
+    36
+   ],
+   "icon": [
+    331.3,
+    284,
+    40,
+    40
+   ],
+   "label": {
+    "rect": [
+     381.3,
+     286,
+     57.7,
+     36
+    ],
+    "family": "Sora",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   26,
+   168,
+   448,
+   39
+  ],
+  "text": [
+   61,
+   179,
+   199.4,
+   17
+  ],
+  "style": {
+   "family": "Sora",
+   "size": 13,
+   "color": "rgb(149, 148, 147)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   26,
+   353,
+   448,
+   34
+  ],
+  "text": [
+   72,
+   361,
+   52.9,
+   18
+  ],
+  "style": {
+   "family": "Sora",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   26,
+   353,
+   34,
+   34
+  ]
+ },
+ "greet": {
+  "rect": [
+   26,
+   126,
+   448,
+   32
+  ],
+  "text": [
+   103.6,
+   126,
+   292.7,
+   32
+  ],
+  "style": {
+   "family": "Fraunces SemiBold",
+   "size": 26,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "look": "sun-garden",
+ "accent": "#E1977F",
+ "text": "#F2F0EC",
+ "bg": "#141518"
+}

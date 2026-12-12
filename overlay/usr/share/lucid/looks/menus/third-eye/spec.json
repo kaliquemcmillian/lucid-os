@@ -1,0 +1,251 @@
+{
+ "size": [
+  520,
+  545
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    23,
+    99,
+    304,
+    42
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     23,
+     96,
+     122.2,
+     48
+    ],
+    "family": "Bebas Neue",
+    "size": 40,
+    "color": "rgb(252, 189, 36)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    23,
+    141,
+    304,
+    31.5
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     23,
+     138,
+     53.5,
+     36
+    ],
+    "family": "Bebas Neue",
+    "size": 30,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    23,
+    172.5,
+    304,
+    31.5
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     23,
+     169.5,
+     138.8,
+     36
+    ],
+    "family": "Bebas Neue",
+    "size": 30,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    23,
+    204,
+    304,
+    31.5
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     23,
+     201,
+     167.9,
+     36
+    ],
+    "family": "Bebas Neue",
+    "size": 30,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    23,
+    235.5,
+    304,
+    31.5
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     23,
+     232.5,
+     66.1,
+     36
+    ],
+    "family": "Bebas Neue",
+    "size": 30,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    23,
+    267,
+    304,
+    31.5
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     23,
+     264,
+     162.9,
+     36
+    ],
+    "family": "Bebas Neue",
+    "size": 30,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   400.5,
+   23,
+   96.5,
+   39
+  ],
+  "text": [
+   435.5,
+   34,
+   48.5,
+   17
+  ],
+  "style": {
+   "family": "Space Grotesk Medium",
+   "size": 13,
+   "color": "rgb(17, 19, 24)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   23,
+   492.6,
+   474,
+   34
+  ],
+  "text": [
+   69,
+   500.6,
+   49.7,
+   18
+  ],
+  "style": {
+   "family": "Space Grotesk Medium",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   23,
+   492.6,
+   34,
+   34
+  ]
+ },
+ "look": "third-eye",
+ "accent": "#FCBD24",
+ "text": "#F2F0EC",
+ "bg": "#111318"
+}

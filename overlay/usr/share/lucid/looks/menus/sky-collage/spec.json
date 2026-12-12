@@ -1,0 +1,251 @@
+{
+ "size": [
+  440,
+  611
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    20,
+    109,
+    118.7,
+    68
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     36,
+     123,
+     86.7,
+     40
+    ],
+    "family": "Anton",
+    "size": 26,
+    "color": "rgb(18, 18, 16)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    34,
+    189,
+    69.9,
+    59
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     50,
+     203,
+     37.9,
+     31
+    ],
+    "family": "Anton",
+    "size": 20,
+    "color": "rgb(18, 18, 16)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    12,
+    260,
+    143.2,
+    61
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     28,
+     274,
+     111.2,
+     33
+    ],
+    "family": "Anton",
+    "size": 22,
+    "color": "rgb(18, 18, 16)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    30,
+    333,
+    143.2,
+    55
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     46,
+     347,
+     111.2,
+     27
+    ],
+    "family": "Anton",
+    "size": 18,
+    "color": "rgb(18, 18, 16)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    20,
+    400,
+    97,
+    68
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     36,
+     414,
+     65,
+     40
+    ],
+    "family": "Anton",
+    "size": 26,
+    "color": "rgb(18, 18, 16)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    14,
+    480,
+    150.1,
+    59
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     30,
+     494,
+     118.1,
+     31
+    ],
+    "family": "Anton",
+    "size": 20,
+    "color": "rgb(18, 18, 16)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   20,
+   56,
+   400,
+   39
+  ],
+  "text": [
+   55,
+   67,
+   183,
+   17
+  ],
+  "style": {
+   "family": "DM Sans",
+   "size": 13,
+   "color": "rgb(148, 147, 144)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   20,
+   557,
+   400,
+   34
+  ],
+  "text": [
+   66,
+   565,
+   46.7,
+   18
+  ],
+  "style": {
+   "family": "DM Sans",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   20,
+   557,
+   34,
+   34
+  ]
+ },
+ "look": "sky-collage",
+ "accent": "#F4858B",
+ "text": "#F2F0EC",
+ "bg": "#121210"
+}

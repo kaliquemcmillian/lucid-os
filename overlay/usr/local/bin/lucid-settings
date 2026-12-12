@@ -155,7 +155,7 @@ PAGES = [
     ("system", "System", "computer-symbolic", "display screen sound volume notifications power battery storage graphics gpu about speed fast faster performance background services helpers"),
     ("bluetooth", "Bluetooth & devices", "bluetooth-active-symbolic", "bluetooth mouse touchpad keyboard printer devices"),
     ("network", "Network & internet", "network-wireless-symbolic", "wifi wi-fi ethernet internet airplane vpn home tunnel wireguard openvpn"),
-    ("personalize", "Personalization", "applications-graphics-symbolic", "look style color wallpaper background sounds size theme windows fit"),
+    ("personalize", "Personalization", "applications-graphics-symbolic", "look style color wallpaper background sounds size theme windows fit start menu"),
     ("apps", "Apps", "view-app-grid-symbolic", "installed uninstall startup default browser"),
     ("accounts", "Accounts", "avatar-default-symbolic", "pin face password sign-in signin login users transfer move windows migrate files picture photo avatar camera"),
     ("time", "Time & language", "preferences-system-time-symbolic", "date time zone clock language region"),
@@ -2233,6 +2233,11 @@ class Settings(Adw.Application):
                                                        self.toast("Lucid Spaces is see-through" if w.get_active() else "Lucid Spaces is solid")))
         box.append(row("See-through menu", "Lucid Spaces as glass with a soft shadow. Turn off for a solid menu.", glass,
                        icon="lucid-os-symbolic"))
+        own = Gtk.Switch(active=ui.look_get("menu", "art") != "spaces")
+        own.connect("notify::active", lambda w, _p: (ui.look_set("menu", "art" if w.get_active() else "spaces"),
+                                                     self.toast("Start menu: this look's own" if w.get_active() else "Start menu: Lucid Spaces")))
+        box.append(row("Look's own start menu", "Looks made from art open their own start menu, drawn from the artwork. "
+                       "Turn off to use Lucid Spaces with every look. All apps is one click away in both.", own, icon="lucid-os-symbolic"))
         # Desktop icons, like Linux Mint: pick what shows on your desktop
         if gs("org.nemo.desktop", "trash-icon-visible"):
             box.append(group("Desktop icons"))

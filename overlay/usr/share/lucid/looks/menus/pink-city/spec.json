@@ -1,0 +1,351 @@
+{
+ "size": [
+  500,
+  413
+ ],
+ "apps": [
+  {
+   "app": "Welcome",
+   "slot": [
+    17,
+    114,
+    466,
+    48
+   ],
+   "icon": [
+    126,
+    125,
+    26,
+    26
+   ],
+   "label": {
+    "rect": [
+     158,
+     130.5,
+     57.4,
+     15
+    ],
+    "family": "Sora",
+    "size": 12,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-welcome.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    126,
+    185,
+    129.3,
+    26
+   ],
+   "icon": [
+    126,
+    185,
+    26,
+    26
+   ],
+   "label": {
+    "rect": [
+     158,
+     190.5,
+     97.3,
+     15
+    ],
+    "family": "Sora",
+    "size": 12,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    265.3,
+    185,
+    111,
+    26
+   ],
+   "icon": [
+    265.3,
+    185,
+    26,
+    26
+   ],
+   "label": {
+    "rect": [
+     297.3,
+     190.5,
+     79,
+     15
+    ],
+    "family": "Sora",
+    "size": 12,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    17,
+    234,
+    466,
+    48
+   ],
+   "icon": [
+    126,
+    245,
+    26,
+    26
+   ],
+   "label": {
+    "rect": [
+     158,
+     250.5,
+     39.2,
+     15
+    ],
+    "family": "Sora",
+    "size": 12,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Settings",
+   "slot": [
+    109.2,
+    307,
+    83.8,
+    26
+   ],
+   "icon": [
+    109.2,
+    307,
+    26,
+    26
+   ],
+   "label": {
+    "rect": [
+     141.2,
+     312.5,
+     51.8,
+     15
+    ],
+    "family": "Sora",
+    "size": 12,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    203,
+    307,
+    59.5,
+    26
+   ],
+   "icon": [
+    203,
+    307,
+    26,
+    26
+   ],
+   "label": {
+    "rect": [
+     235,
+     312.5,
+     27.5,
+     15
+    ],
+    "family": "Sora",
+    "size": 12,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Task Manager",
+   "slot": [
+    272.5,
+    305,
+    91.6,
+    30
+   ],
+   "icon": [
+    272.5,
+    307,
+    26,
+    26
+   ],
+   "label": {
+    "rect": [
+     304.5,
+     305,
+     52.9,
+     30
+    ],
+    "family": "Sora",
+    "size": 12,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-task-manager.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    374.1,
+    305,
+    93.9,
+    30
+   ],
+   "icon": [
+    374.1,
+    307,
+    26,
+    26
+   ],
+   "label": {
+    "rect": [
+     406.1,
+     305,
+     49.5,
+     30
+    ],
+    "family": "Sora",
+    "size": 12,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   17,
+   63,
+   466,
+   39
+  ],
+  "text": [
+   52,
+   74,
+   199.4,
+   17
+  ],
+  "style": {
+   "family": "Sora",
+   "size": 13,
+   "color": "rgb(147, 149, 150)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   17,
+   362,
+   466,
+   34
+  ],
+  "text": [
+   63,
+   370,
+   52.9,
+   18
+  ],
+  "style": {
+   "family": "Sora",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   17,
+   362,
+   34,
+   34
+  ]
+ },
+ "look": "pink-city",
+ "accent": "#F08CB5",
+ "text": "#F2F0EC",
+ "bg": "#101820"
+}

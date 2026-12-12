@@ -1,0 +1,311 @@
+{
+ "size": [
+  470,
+  459
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    21,
+    180,
+    46,
+    210
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     35,
+     323.6,
+     18,
+     56.4
+    ],
+    "family": "Big Shoulders Display ExtraBold",
+    "size": 15,
+    "color": "rgb(19, 27, 34)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": true,
+    "rot180": true
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    75,
+    230,
+    46,
+    160
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     89,
+     348.1,
+     18,
+     31.9
+    ],
+    "family": "Big Shoulders Display ExtraBold",
+    "size": 15,
+    "color": "rgb(19, 27, 34)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": true,
+    "rot180": true
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    129,
+    140,
+    46,
+    250
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     143,
+     297,
+     18,
+     83
+    ],
+    "family": "Big Shoulders Display ExtraBold",
+    "size": 15,
+    "color": "rgb(19, 27, 34)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": true,
+    "rot180": true
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    183,
+    260,
+    46,
+    130
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     197,
+     278.2,
+     18,
+     101.8
+    ],
+    "family": "Big Shoulders Display ExtraBold",
+    "size": 15,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": true,
+    "rot180": true
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    237,
+    200,
+    46,
+    190
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     251,
+     339.9,
+     18,
+     40.1
+    ],
+    "family": "Big Shoulders Display ExtraBold",
+    "size": 15,
+    "color": "rgb(19, 27, 34)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": true,
+    "rot180": true
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    291,
+    160,
+    46,
+    230
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     305,
+     282.1,
+     18,
+     97.9
+    ],
+    "family": "Big Shoulders Display ExtraBold",
+    "size": 15,
+    "color": "rgb(19, 27, 34)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": true,
+    "rot180": true
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  },
+  {
+   "app": "Task Manager",
+   "slot": [
+    345,
+    270,
+    46,
+    120
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     359,
+     289.1,
+     18,
+     90.9
+    ],
+    "family": "Big Shoulders Display ExtraBold",
+    "size": 15,
+    "color": "rgb(19, 27, 34)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": true,
+    "rot180": true
+   },
+   "svg": false,
+   "default": "lucid-task-manager.desktop"
+  },
+  {
+   "app": "Welcome",
+   "slot": [
+    399,
+    215,
+    46,
+    175
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     413,
+     320.9,
+     18,
+     59.1
+    ],
+    "family": "Big Shoulders Display ExtraBold",
+    "size": 15,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": true,
+    "rot180": true
+   },
+   "svg": false,
+   "default": "lucid-welcome.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   21,
+   69,
+   428,
+   39
+  ],
+  "text": [
+   56,
+   80,
+   149.6,
+   17
+  ],
+  "style": {
+   "family": "Archivo Narrow Medium",
+   "size": 13,
+   "color": "rgb(148, 151, 151)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   21,
+   406,
+   428,
+   34
+  ],
+  "text": [
+   67,
+   414,
+   39.7,
+   18
+  ],
+  "style": {
+   "family": "Archivo Narrow Medium",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   21,
+   406,
+   34,
+   34
+  ]
+ },
+ "look": "city-eye",
+ "accent": "#4195C1",
+ "text": "#F2F0EC",
+ "bg": "#131B22"
+}

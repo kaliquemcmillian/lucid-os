@@ -1,0 +1,311 @@
+{
+ "size": [
+  520,
+  436
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    20,
+    104,
+    480,
+    33
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     57.2,
+     112,
+     62.4,
+     17
+    ],
+    "family": "JetBrains Mono",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    20,
+    137,
+    480,
+    33
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     57.2,
+     145,
+     39,
+     17
+    ],
+    "family": "JetBrains Mono",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    20,
+    170,
+    480,
+    33
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     57.2,
+     178,
+     93.6,
+     17
+    ],
+    "family": "JetBrains Mono",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    20,
+    203,
+    480,
+    33
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     57.2,
+     211,
+     117,
+     17
+    ],
+    "family": "JetBrains Mono",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    20,
+    236,
+    480,
+    33
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     57.2,
+     244,
+     39,
+     17
+    ],
+    "family": "JetBrains Mono",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    20,
+    269,
+    480,
+    33
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     57.2,
+     277,
+     109.2,
+     17
+    ],
+    "family": "JetBrains Mono",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  },
+  {
+   "app": "Task Manager",
+   "slot": [
+    20,
+    302,
+    480,
+    33
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     57.2,
+     310,
+     93.6,
+     17
+    ],
+    "family": "JetBrains Mono",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-task-manager.desktop"
+  },
+  {
+   "app": "Welcome",
+   "slot": [
+    20,
+    335,
+    480,
+    33
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     57.2,
+     343,
+     54.6,
+     17
+    ],
+    "family": "JetBrains Mono",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-welcome.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   20,
+   52,
+   480,
+   40
+  ],
+  "text": [
+   31,
+   63,
+   75.6,
+   18
+  ],
+  "style": {
+   "family": "JetBrains Mono",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   20,
+   382,
+   480,
+   34
+  ],
+  "text": [
+   66,
+   390,
+   58.8,
+   18
+  ],
+  "style": {
+   "family": "JetBrains Mono",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   20,
+   382,
+   34,
+   34
+  ]
+ },
+ "look": "glass-glyph",
+ "accent": "#A79BD0",
+ "text": "#F2F0EC",
+ "bg": "#02050B"
+}

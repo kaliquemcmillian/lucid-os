@@ -1,0 +1,275 @@
+{
+ "size": [
+  500,
+  386
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    26,
+    77,
+    448,
+    34.5
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     26,
+     76,
+     194.4,
+     36
+    ],
+    "family": "Syne ExtraBold",
+    "size": 30,
+    "color": "rgb(11, 10, 11)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    26,
+    111.5,
+    448,
+    34.5
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     26,
+     110.5,
+     110.6,
+     36
+    ],
+    "family": "Syne ExtraBold",
+    "size": 30,
+    "color": "rgb(11, 10, 11)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    26,
+    146,
+    448,
+    34.5
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     26,
+     145,
+     319.2,
+     36
+    ],
+    "family": "Syne ExtraBold",
+    "size": 30,
+    "color": "rgb(11, 10, 11)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    26,
+    180.5,
+    448,
+    34.5
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     26,
+     179.5,
+     385.8,
+     36
+    ],
+    "family": "Syne ExtraBold",
+    "size": 30,
+    "color": "rgb(11, 10, 11)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    26,
+    215,
+    448,
+    34.5
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     26,
+     214,
+     161.9,
+     36
+    ],
+    "family": "Syne ExtraBold",
+    "size": 30,
+    "color": "rgb(11, 10, 11)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    26,
+    279.5,
+    36,
+    36
+   ],
+   "icon": [
+    26,
+    279.5,
+    36,
+    36
+   ],
+   "label": null,
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  },
+  {
+   "app": "Task Manager",
+   "slot": [
+    72,
+    279.5,
+    36,
+    36
+   ],
+   "icon": [
+    72,
+    279.5,
+    36,
+    36
+   ],
+   "label": null,
+   "svg": false,
+   "default": "lucid-task-manager.desktop"
+  },
+  {
+   "app": "Welcome",
+   "slot": [
+    118,
+    279.5,
+    36,
+    36
+   ],
+   "icon": [
+    118,
+    279.5,
+    36,
+    36
+   ],
+   "label": null,
+   "svg": false,
+   "default": "lucid-welcome.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   26,
+   22,
+   448,
+   39
+  ],
+  "text": [
+   61,
+   33,
+   41.6,
+   17
+  ],
+  "style": {
+   "family": "DM Sans",
+   "size": 13,
+   "color": "rgb(11, 10, 11)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   26,
+   339.5,
+   448,
+   34
+  ],
+  "text": [
+   72,
+   347.5,
+   46.7,
+   18
+  ],
+  "style": {
+   "family": "DM Sans",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   26,
+   339.5,
+   34,
+   34
+  ]
+ },
+ "look": "night-bird",
+ "accent": "#F1A331",
+ "text": "#F2F0EC",
+ "bg": "#0B0A0B"
+}

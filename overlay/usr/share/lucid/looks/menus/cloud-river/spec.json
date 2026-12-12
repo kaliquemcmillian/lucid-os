@@ -1,0 +1,351 @@
+{
+ "size": [
+  760,
+  257
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    26,
+    83,
+    76.3,
+    94
+   ],
+   "icon": [
+    26,
+    83,
+    54,
+    54
+   ],
+   "label": {
+    "rect": [
+     26,
+     145,
+     48.1,
+     16
+    ],
+    "family": "Space Grotesk Medium",
+    "size": 12,
+    "color": "rgb(148, 149, 148)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    116.3,
+    83,
+    76.3,
+    94
+   ],
+   "icon": [
+    116.3,
+    83,
+    54,
+    54
+   ],
+   "label": {
+    "rect": [
+     116.3,
+     145,
+     25.9,
+     16
+    ],
+    "family": "Space Grotesk Medium",
+    "size": 12,
+    "color": "rgb(148, 149, 148)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    206.5,
+    83,
+    76.3,
+    94
+   ],
+   "icon": [
+    206.5,
+    83,
+    54,
+    54
+   ],
+   "label": {
+    "rect": [
+     206.5,
+     145,
+     75.5,
+     16
+    ],
+    "family": "Space Grotesk Medium",
+    "size": 12,
+    "color": "rgb(148, 149, 148)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    296.8,
+    83,
+    76.3,
+    94
+   ],
+   "icon": [
+    296.8,
+    83,
+    54,
+    54
+   ],
+   "label": {
+    "rect": [
+     296.8,
+     145,
+     44.7,
+     32
+    ],
+    "family": "Space Grotesk Medium",
+    "size": 12,
+    "color": "rgb(148, 149, 148)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    387,
+    83,
+    76.3,
+    94
+   ],
+   "icon": [
+    387,
+    83,
+    54,
+    54
+   ],
+   "label": {
+    "rect": [
+     387,
+     145,
+     36.8,
+     16
+    ],
+    "family": "Space Grotesk Medium",
+    "size": 12,
+    "color": "rgb(148, 149, 148)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    477.3,
+    83,
+    76.3,
+    94
+   ],
+   "icon": [
+    477.3,
+    83,
+    54,
+    54
+   ],
+   "label": {
+    "rect": [
+     477.3,
+     145,
+     47.8,
+     32
+    ],
+    "family": "Space Grotesk Medium",
+    "size": 12,
+    "color": "rgb(148, 149, 148)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  },
+  {
+   "app": "Task Manager",
+   "slot": [
+    567.5,
+    83,
+    76.3,
+    94
+   ],
+   "icon": [
+    567.5,
+    83,
+    54,
+    54
+   ],
+   "label": {
+    "rect": [
+     567.5,
+     145,
+     50.9,
+     32
+    ],
+    "family": "Space Grotesk Medium",
+    "size": 12,
+    "color": "rgb(148, 149, 148)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-task-manager.desktop"
+  },
+  {
+   "app": "Welcome",
+   "slot": [
+    657.8,
+    83,
+    76.3,
+    94
+   ],
+   "icon": [
+    657.8,
+    83,
+    54,
+    54
+   ],
+   "label": {
+    "rect": [
+     657.8,
+     145,
+     52.4,
+     16
+    ],
+    "family": "Space Grotesk Medium",
+    "size": 12,
+    "color": "rgb(148, 149, 148)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-welcome.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   414,
+   22,
+   320,
+   39
+  ],
+  "text": [
+   449,
+   33,
+   43.5,
+   17
+  ],
+  "style": {
+   "family": "Space Grotesk Medium",
+   "size": 13,
+   "color": "rgb(148, 149, 148)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   26,
+   199,
+   708,
+   34
+  ],
+  "text": [
+   72,
+   207,
+   49.7,
+   18
+  ],
+  "style": {
+   "family": "Space Grotesk Medium",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   26,
+   199,
+   34,
+   34
+  ]
+ },
+ "look": "cloud-river",
+ "accent": "#02B9D5",
+ "text": "#F2F0EC",
+ "bg": "#11171A"
+}

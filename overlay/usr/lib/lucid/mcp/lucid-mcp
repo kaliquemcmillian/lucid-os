@@ -239,6 +239,7 @@ def settings_now():
         "look": look.get("style"),
         "animations": b("org.cinnamon.desktop.interface", "enable-animations"),
         "see_through_menu": not look.get("menu_solid", False),
+        "looks_own_menu": look.get("menu", "art") != "spaces",
         "display_style": look.get("display_style", "cinema"),
         "desktop_icons": b("org.nemo.desktop", "show-desktop-icons"),
         "desktop_computer": b("org.nemo.desktop", "computer-icon-visible"),
@@ -280,11 +281,11 @@ def t_open(a):
 
 
 # ------------------------------------------------------------------ change tools (always confirmed on screen)
-BOOL = {"weather_location", "animations", "see_through_menu", "desktop_icons", "desktop_computer", "desktop_home", "desktop_trash",
+BOOL = {"weather_location", "animations", "see_through_menu", "looks_own_menu", "desktop_icons", "desktop_computer", "desktop_home", "desktop_trash",
         "desktop_drives", "desktop_network", "do_not_disturb", "notification_history"}
 NEMO = {"desktop_icons": "show-desktop-icons", "desktop_computer": "computer-icon-visible", "desktop_home": "home-icon-visible",
         "desktop_trash": "trash-icon-visible", "desktop_drives": "volumes-visible", "desktop_network": "network-icon-visible"}
-NAMES = {"animations": "Animations", "see_through_menu": "See-through menu", "display_style": "Display screens style",
+NAMES = {"animations": "Animations", "see_through_menu": "See-through menu", "looks_own_menu": "Look's own start menu", "display_style": "Display screens style",
          "desktop_icons": "Show icons on the desktop", "desktop_computer": "Computer icon on the desktop",
          "desktop_home": "Home folder icon on the desktop", "desktop_trash": "Trash icon on the desktop",
          "desktop_drives": "Drive icons on the desktop", "desktop_network": "Network icon on the desktop",
@@ -335,6 +336,8 @@ def t_set_setting(a):
                 gset(s, k, "true" if val else "false")
     elif key == "see_through_menu":
         d = jload(lp, {}) or {}; d["menu_solid"] = not val; jsave(lp, d)
+    elif key == "looks_own_menu":
+        d = jload(lp, {}) or {}; d["menu"] = "art" if val else "spaces"; jsave(lp, d)
     elif key == "display_style":
         d = jload(lp, {}) or {}; d["display_style"] = val; jsave(lp, d)
     elif key in NEMO:
@@ -551,7 +554,7 @@ TOOLS = [
          {"address": S, "on": {"type": "boolean"}}, t_keep_connected, change=True, required=["address"]),
     tool("lucid_apps", "Lucid's one-tap apps (creative apps like PhotoCraft, FilmCraft, OBS) and whether each is installed.", {}, t_apps),
     tool("lucid_install_app", "Install one of Lucid's one-tap apps by its id (see lucid_apps).", {"id": S}, t_install_app, change=True, required=["id"]),
-    tool("lucid_set_setting", "Change one Lucid setting. key: look, animations, see_through_menu, display_style, desktop_icons, desktop_computer, desktop_home, desktop_trash, desktop_drives, desktop_network, do_not_disturb, notification_seconds, notification_history, voice, time_zone (like America/Chicago), weather_location (on/off).",
+    tool("lucid_set_setting", "Change one Lucid setting. key: look, animations, see_through_menu, looks_own_menu (on/off: art looks open their own start menu), display_style, desktop_icons, desktop_computer, desktop_home, desktop_trash, desktop_drives, desktop_network, do_not_disturb, notification_seconds, notification_history, voice, time_zone (like America/Chicago), weather_location (on/off).",
          {"key": {"type": "string", "enum": list(NAMES)}, "value": {}}, t_set_setting, change=True, required=["key", "value"]),
     tool("lucid_bluetooth", "Bluetooth actions: power_on, power_off, pair (pair, trust and connect), connect, disconnect, remove. pair/connect/disconnect/remove need the device address.",
          {"action": {"type": "string", "enum": ["power_on", "power_off", "pair", "connect", "disconnect", "remove"]}, "address": S},

@@ -1,0 +1,311 @@
+{
+ "size": [
+  620,
+  369
+ ],
+ "apps": [
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    156,
+    89,
+    122.4,
+    26
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     166,
+     93,
+     102.4,
+     18
+    ],
+    "family": "DM Sans",
+    "size": 14,
+    "color": "rgb(18, 22, 26)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    294.4,
+    89,
+    104.7,
+    26
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     304.4,
+     93,
+     84.7,
+     18
+    ],
+    "family": "DM Sans",
+    "size": 14,
+    "color": "rgb(18, 22, 26)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    0,
+    129,
+    620,
+    54
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     166,
+     147,
+     41.5,
+     18
+    ],
+    "family": "DM Sans",
+    "size": 14,
+    "color": "rgb(18, 22, 26)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    156,
+    197,
+    111.8,
+    26
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     166,
+     201,
+     91.8,
+     18
+    ],
+    "family": "DM Sans",
+    "size": 14,
+    "color": "rgb(18, 22, 26)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  },
+  {
+   "app": "Welcome",
+   "slot": [
+    283.8,
+    197,
+    80.7,
+    26
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     293.8,
+     201,
+     60.7,
+     18
+    ],
+    "family": "DM Sans",
+    "size": 14,
+    "color": "rgb(18, 22, 26)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-welcome.desktop"
+  },
+  {
+   "app": "Settings",
+   "slot": [
+    156,
+    254,
+    73,
+    26
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     166,
+     258,
+     53,
+     18
+    ],
+    "family": "DM Sans",
+    "size": 14,
+    "color": "rgb(18, 22, 26)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Task Manager",
+   "slot": [
+    245,
+    254,
+    108,
+    26
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     255,
+     258,
+     88,
+     18
+    ],
+    "family": "DM Sans",
+    "size": 14,
+    "color": "rgb(18, 22, 26)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-task-manager.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    369,
+    254,
+    49,
+    26
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     379,
+     258,
+     29,
+     18
+    ],
+    "family": "DM Sans",
+    "size": 14,
+    "color": "rgb(18, 22, 26)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   20,
+   18,
+   580,
+   39
+  ],
+  "text": [
+   55,
+   29,
+   183,
+   17
+  ],
+  "style": {
+   "family": "DM Sans",
+   "size": 13,
+   "color": "rgb(148, 148, 148)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   20,
+   313,
+   580,
+   34
+  ],
+  "text": [
+   66,
+   321,
+   46.7,
+   18
+  ],
+  "style": {
+   "family": "DM Sans",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   20,
+   313,
+   34,
+   34
+  ]
+ },
+ "look": "lagoon-dusk",
+ "accent": "#FA9175",
+ "text": "#F2F0EC",
+ "bg": "#12161A"
+}

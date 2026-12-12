@@ -1,0 +1,311 @@
+{
+ "size": [
+  440,
+  314
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    14.6,
+    138,
+    52.8,
+    14
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     14.6,
+     138,
+     52.8,
+     14
+    ],
+    "family": "IBM Plex Mono",
+    "size": 11,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(28, 31, 40)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": true,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    120.5,
+    138,
+    33,
+    14
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     120.5,
+     138,
+     33,
+     14
+    ],
+    "family": "IBM Plex Mono",
+    "size": 11,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(242, 240, 236)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": true,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    216.5,
+    138,
+    33,
+    14
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     216.5,
+     138,
+     33,
+     14
+    ],
+    "family": "IBM Plex Mono",
+    "size": 11,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(242, 240, 236)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": true,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    305.9,
+    138,
+    46.2,
+    14
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     305.9,
+     138,
+     46.2,
+     14
+    ],
+    "family": "IBM Plex Mono",
+    "size": 11,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(242, 240, 236)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": true,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    72.5,
+    194,
+    33,
+    14
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     72.5,
+     194,
+     33,
+     14
+    ],
+    "family": "IBM Plex Mono",
+    "size": 11,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(242, 240, 236)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": true,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    168.5,
+    194,
+    33,
+    14
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     168.5,
+     194,
+     33,
+     14
+    ],
+    "family": "IBM Plex Mono",
+    "size": 11,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(242, 240, 236)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": true,
+   "default": "lucid-transfer.desktop"
+  },
+  {
+   "app": "Task Manager",
+   "slot": [
+    267.8,
+    194,
+    26.8,
+    14
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     267.8,
+     194,
+     26.8,
+     14
+    ],
+    "family": "IBM Plex Mono",
+    "size": 11,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(242, 240, 236)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": true,
+   "default": "lucid-task-manager.desktop"
+  },
+  {
+   "app": "Welcome",
+   "slot": [
+    353.9,
+    194,
+    46.2,
+    14
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     353.9,
+     194,
+     46.2,
+     14
+    ],
+    "family": "IBM Plex Mono",
+    "size": 11,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(242, 240, 236)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": true,
+   "default": "lucid-welcome.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   15,
+   47,
+   410,
+   39
+  ],
+  "text": [
+   50,
+   58,
+   183,
+   17
+  ],
+  "style": {
+   "family": "DM Sans",
+   "size": 13,
+   "color": "rgb(152, 152, 154)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   15,
+   265,
+   410,
+   34
+  ],
+  "text": [
+   61,
+   273,
+   58.8,
+   18
+  ],
+  "style": {
+   "family": "IBM Plex Mono",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   15,
+   265,
+   34,
+   34
+  ]
+ },
+ "look": "gray-glyph",
+ "accent": "#E288B3",
+ "text": "#F2F0EC",
+ "bg": "#1C1F28"
+}

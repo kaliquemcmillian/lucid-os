@@ -1,0 +1,281 @@
+{
+ "size": [
+  520,
+  511
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    21,
+    79,
+    478,
+    53
+   ],
+   "icon": [
+    35,
+    92,
+    30,
+    30
+   ],
+   "label": {
+    "rect": [
+     77,
+     99,
+     82.3,
+     16
+    ],
+    "family": "Montserrat Medium",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "2px",
+    "upper": false,
+    "italic": false,
+    "weight": "700",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    47,
+    138,
+    452,
+    53
+   ],
+   "icon": [
+    61,
+    151,
+    30,
+    30
+   ],
+   "label": {
+    "rect": [
+     103,
+     158,
+     47.5,
+     16
+    ],
+    "family": "Montserrat Medium",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "2px",
+    "upper": false,
+    "italic": false,
+    "weight": "700",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    73,
+    197,
+    426,
+    53
+   ],
+   "icon": [
+    87,
+    210,
+    30,
+    30
+   ],
+   "label": {
+    "rect": [
+     129,
+     217,
+     127.3,
+     16
+    ],
+    "family": "Montserrat Medium",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "2px",
+    "upper": false,
+    "italic": false,
+    "weight": "700",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    99,
+    256,
+    400,
+    53
+   ],
+   "icon": [
+    113,
+    269,
+    30,
+    30
+   ],
+   "label": {
+    "rect": [
+     155,
+     276,
+     154.7,
+     16
+    ],
+    "family": "Montserrat Medium",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "2px",
+    "upper": false,
+    "italic": false,
+    "weight": "700",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    125,
+    315,
+    374,
+    53
+   ],
+   "icon": [
+    139,
+    328,
+    30,
+    30
+   ],
+   "label": {
+    "rect": [
+     181,
+     335,
+     57.3,
+     16
+    ],
+    "family": "Montserrat Medium",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "2px",
+    "upper": false,
+    "italic": false,
+    "weight": "700",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    151,
+    374,
+    348,
+    53
+   ],
+   "icon": [
+    165,
+    387,
+    30,
+    30
+   ],
+   "label": {
+    "rect": [
+     207,
+     394,
+     147,
+     16
+    ],
+    "family": "Montserrat Medium",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "2px",
+    "upper": false,
+    "italic": false,
+    "weight": "700",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   21,
+   22,
+   300,
+   39
+  ],
+  "text": [
+   56,
+   33,
+   183,
+   17
+  ],
+  "style": {
+   "family": "DM Sans",
+   "size": 13,
+   "color": "rgb(148, 144, 152)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   21,
+   458,
+   478,
+   34
+  ],
+  "text": [
+   67,
+   466,
+   46.7,
+   18
+  ],
+  "style": {
+   "family": "DM Sans",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   21,
+   458,
+   34,
+   34
+  ]
+ },
+ "look": "indigo-gold",
+ "accent": "#E39A0B",
+ "text": "#F2F0EC",
+ "bg": "#120B24"
+}

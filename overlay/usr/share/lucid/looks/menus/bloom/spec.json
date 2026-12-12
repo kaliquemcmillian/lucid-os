@@ -1,0 +1,251 @@
+{
+ "size": [
+  460,
+  538
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    27,
+    117,
+    406,
+    45
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     27,
+     126,
+     63.3,
+     26
+    ],
+    "family": "Cardo",
+    "size": 19,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    27,
+    162,
+    406,
+    45
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     27,
+     171,
+     36,
+     26
+    ],
+    "family": "Cardo",
+    "size": 19,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    27,
+    207,
+    406,
+    45
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     27,
+     216,
+     106.8,
+     26
+    ],
+    "family": "Cardo",
+    "size": 19,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    27,
+    252,
+    406,
+    45
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     27,
+     261,
+     134.4,
+     26
+    ],
+    "family": "Cardo",
+    "size": 19,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    27,
+    297,
+    406,
+    45
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     27,
+     306,
+     48.4,
+     26
+    ],
+    "family": "Cardo",
+    "size": 19,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    27,
+    342,
+    406,
+    45
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     27,
+     351,
+     118.7,
+     26
+    ],
+    "family": "Cardo",
+    "size": 19,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   27,
+   78,
+   406,
+   39
+  ],
+  "text": [
+   62,
+   89,
+   199.4,
+   17
+  ],
+  "style": {
+   "family": "Sora",
+   "size": 13,
+   "color": "rgb(150, 149, 150)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   27,
+   485,
+   406,
+   34
+  ],
+  "text": [
+   73,
+   493,
+   52.9,
+   18
+  ],
+  "style": {
+   "family": "Sora",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   27,
+   485,
+   34,
+   34
+  ]
+ },
+ "look": "bloom",
+ "accent": "#C59B88",
+ "text": "#F2F0EC",
+ "bg": "#16171F"
+}

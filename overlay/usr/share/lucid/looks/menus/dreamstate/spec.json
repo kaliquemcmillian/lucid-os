@@ -1,0 +1,281 @@
+{
+ "size": [
+  480,
+  619
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    21,
+    212,
+    438,
+    50
+   ],
+   "icon": [
+    34,
+    222,
+    30,
+    30
+   ],
+   "label": {
+    "rect": [
+     76,
+     228,
+     53,
+     18
+    ],
+    "family": "DM Sans",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    21,
+    270,
+    438,
+    50
+   ],
+   "icon": [
+    34,
+    280,
+    30,
+    30
+   ],
+   "label": {
+    "rect": [
+     76,
+     286,
+     29,
+     18
+    ],
+    "family": "DM Sans",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    21,
+    328,
+    438,
+    50
+   ],
+   "icon": [
+    34,
+    338,
+    30,
+    30
+   ],
+   "label": {
+    "rect": [
+     76,
+     344,
+     84.7,
+     18
+    ],
+    "family": "DM Sans",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    21,
+    386,
+    438,
+    50
+   ],
+   "icon": [
+    34,
+    396,
+    30,
+    30
+   ],
+   "label": {
+    "rect": [
+     76,
+     402,
+     102.4,
+     18
+    ],
+    "family": "DM Sans",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    21,
+    444,
+    438,
+    50
+   ],
+   "icon": [
+    34,
+    454,
+    30,
+    30
+   ],
+   "label": {
+    "rect": [
+     76,
+     460,
+     41.5,
+     18
+    ],
+    "family": "DM Sans",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    21,
+    502,
+    438,
+    50
+   ],
+   "icon": [
+    34,
+    512,
+    30,
+    30
+   ],
+   "label": {
+    "rect": [
+     76,
+     518,
+     91.8,
+     18
+    ],
+    "family": "DM Sans",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   21,
+   161,
+   438,
+   39
+  ],
+  "text": [
+   56,
+   172,
+   183,
+   17
+  ],
+  "style": {
+   "family": "DM Sans",
+   "size": 13,
+   "color": "rgb(146, 145, 144)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   21,
+   566,
+   438,
+   34
+  ],
+  "text": [
+   67,
+   574,
+   46.7,
+   18
+  ],
+  "style": {
+   "family": "DM Sans",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   21,
+   566,
+   34,
+   34
+  ]
+ },
+ "look": "dreamstate",
+ "accent": "#EC7C9C",
+ "text": "#F2F0EC",
+ "bg": "#0E0D10"
+}

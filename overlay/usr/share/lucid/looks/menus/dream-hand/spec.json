@@ -1,0 +1,246 @@
+{
+ "size": [
+  420,
+  512
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    35,
+    238,
+    62,
+    150
+   ],
+   "icon": [
+    47,
+    251,
+    38,
+    38
+   ],
+   "label": {
+    "rect": [
+     42.4,
+     297,
+     47.1,
+     14
+    ],
+    "family": "Sora Light",
+    "size": 11,
+    "color": "rgb(151, 150, 148)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    107,
+    178,
+    62,
+    210
+   ],
+   "icon": [
+    119,
+    191,
+    38,
+    38
+   ],
+   "label": {
+    "rect": [
+     125.5,
+     237,
+     24.9,
+     14
+    ],
+    "family": "Sora Light",
+    "size": 11,
+    "color": "rgb(151, 150, 148)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    179,
+    148,
+    62,
+    240
+   ],
+   "icon": [
+    191,
+    161,
+    38,
+    38
+   ],
+   "label": {
+    "rect": [
+     190.5,
+     207,
+     39.1,
+     28
+    ],
+    "family": "Sora Light",
+    "size": 11,
+    "color": "rgb(151, 150, 148)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    251,
+    183,
+    62,
+    205
+   ],
+   "icon": [
+    263,
+    196,
+    38,
+    38
+   ],
+   "label": {
+    "rect": [
+     260.5,
+     242,
+     43,
+     28
+    ],
+    "family": "Sora Light",
+    "size": 11,
+    "color": "rgb(151, 150, 148)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    323,
+    258,
+    62,
+    130
+   ],
+   "icon": [
+    335,
+    271,
+    38,
+    38
+   ],
+   "label": {
+    "rect": [
+     336.1,
+     317,
+     35.8,
+     14
+    ],
+    "family": "Sora Light",
+    "size": 11,
+    "color": "rgb(151, 150, 148)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   24,
+   83,
+   372,
+   39
+  ],
+  "text": [
+   59,
+   94,
+   197.9,
+   17
+  ],
+  "style": {
+   "family": "Sora Light",
+   "size": 13,
+   "color": "rgb(151, 150, 148)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   24,
+   458,
+   372,
+   34
+  ],
+  "text": [
+   70,
+   466,
+   52,
+   18
+  ],
+  "style": {
+   "family": "Sora Light",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   24,
+   458,
+   34,
+   34
+  ]
+ },
+ "look": "dream-hand",
+ "accent": "#8ABDD6",
+ "text": "#F2F0EC",
+ "bg": "#19191B"
+}

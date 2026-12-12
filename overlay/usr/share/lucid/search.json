@@ -131,7 +131,7 @@
   {
    "name": "Personalization",
    "sub": "Settings › Personalization",
-   "kw": "look style color wallpaper background sounds size theme windows fit",
+   "kw": "look style color wallpaper background sounds size theme windows fit start menu",
    "icon": "applications-graphics-symbolic",
    "cmd": "lucid-settings --page personalize",
    "kind": "settings"
@@ -364,6 +364,14 @@
    "name": "See-through menu",
    "sub": "Settings › Personalization",
    "kw": "Lucid Spaces as glass with a soft shadow. Turn off for a solid menu.",
+   "icon": "applications-graphics-symbolic",
+   "cmd": "lucid-settings --page personalize",
+   "kind": "setting"
+  },
+  {
+   "name": "Look's own start menu",
+   "sub": "Settings › Personalization",
+   "kw": "Looks made from art open their own start menu, drawn from the artwork. Turn off to use Lucid Spaces with every look. All apps is one click away in both. Looks own start menu",
    "icon": "applications-graphics-symbolic",
    "cmd": "lucid-settings --page personalize",
    "kind": "setting"

@@ -1,6 +1,18 @@
 {
  "updates": [
   {
+   "id": 36,
+   "date": "Dec 12, 2026",
+   "title": "Every art look gets its own start menu",
+   "items": [
+    "All 25 art looks now open their own start menu, drawn from the look's artwork: apps around Eclipse's black sun, a skyline of apps in City Eye, a little building in Pink City, a poster in Red Block, and 21 more, each one different.",
+    "Search, your picture, Lock, Restart, Power and All apps are in every one. Start typing to search, and All apps opens Lucid Spaces.",
+    "The taskbar marks your open apps with the look's own symbol (the eye, the moon, the red block), and some looks give the taskbar its own trim.",
+    "Pop-up menus, notifications and Alt+Tab wear the look's window frame. The lock screen clock uses the look's letters.",
+    "Prefer Lucid Spaces? Settings › Personalization › Look's own start menu switches it off. Claude can switch it too, after you press OK on screen."
+   ]
+  },
+  {
    "id": 35,
    "date": "Dec 12, 2026",
    "title": "25 new looks, made from your art",
@@ -712,6 +724,11 @@
      "Weather location switch",
      "Turn the weather's location lookup off in Privacy & security.",
      "lucid-settings --page privacy"
+    ],
+    [
+     "Look's own start menu",
+     "Each art look opens its own start menu, drawn from its artwork. Switch to Lucid Spaces in Personalization.",
+     "lucid-settings --page personalize"
     ]
    ]
   }

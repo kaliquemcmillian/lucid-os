@@ -192,7 +192,52 @@ stage {{ color: {tx}; }}
 .lucid-hud-orb {{ background-color: {rgba(sf, 0.95)}; border: 1px solid {rgba(acc, 0.55)}; border-radius: 999px; }}
 .lucid-hud-orb:hover {{ border-color: {acc}; }}
 .lucid-hud-ticker {{ background-color: {rgba(bg, 0.95)}; border-top: 1px solid {rgba(acc, 0.5)}; padding: 7px 18px; }}
-"""
+""" + art_shell_css(s, acc)
+
+
+# Art looks: the open-app marker in the taskbar is the look's own mark (taken from its art), the
+# taskbar gets the look's trim, and pop-ups, menus and Alt+Tab wear the look's window frame.
+EDGES = {
+    "stripe": "border-left: 4px solid {a1};", "ticks": "border: 1px solid {line}; border-top: 2px solid {a1};",
+    "band": "border-top: 8px solid {a1};", "double": "border: 3px solid {a2};", "tabs": "border-bottom: 3px solid {a1};",
+    "notch": "border-top: 2px solid {a1};", "notch2": "border-bottom: 2px solid {a1};", "edge-right": "border-right: 3px solid {a2};",
+    "mono": "border: 1px solid {line};", "spectrum": "border-top: 3px solid {a1}; border-bottom: 3px solid {a2};",
+    "brackets": "border: 1px solid {a2};", "solid": "border: 2px solid {a2};", "minimal": "border: none; border-bottom: 1px solid {a2};",
+    "status": "border-left: 8px solid {a1};", "sidebar": "border-left: 18px solid {line};", "grid": "border: 1px solid {a1};",
+    "offset": "border: 2px solid {tx}; box-shadow: 8px 8px 0 {a1};", "holo": "border: 1px solid {a3};",
+    "block-title": "border-top: 10px solid {a1};", "translucent": "border: 1px solid rgba(255,255,255,0.14);",
+    "violet": "border: 1px solid {a1};", "gold-top": "border-top: 4px solid {a1};", "slash": "border-top: 6px solid #0A0A0A; border-left: 6px solid {a1};",
+    "stack": "border: 1px solid {line}; box-shadow: 8px 8px 0 {a1};",
+}
+
+
+def art_shell_css(s, acc):
+    if not s.get("art_look"):
+        return ""
+    a2, a3, tx = s.get("accent2", acc), s.get("accent3", acc), s["text"]
+    out = []
+    mark = s.get("mark", "")
+    if mark and os.path.exists(mark):
+        out.append(".grouped-window-list-item-box:active, .grouped-window-list-item-box:checked, .grouped-window-list-item-box:focus,"
+                   " .window-list-item-box:active, .window-list-item-box:checked, .window-list-item-box:focus"
+                   " {{ background-image: url('{m}'); background-position: center bottom; background-size: 10px 10px; }}".format(m=mark))
+    deco = s.get("panel_deco", "")
+    if deco == "accent-bar":
+        out.append(".panel-top, .panel-bottom {{ background-color: {a}; color: {on}; }} .panel-top .applet-label, .panel-bottom .applet-label {{ color: {on}; }}"
+                   .format(a=acc, on=on_color(acc)))
+    elif deco == "band":
+        out.append(".panel-bottom {{ border-top: 4px solid {a}; }} .panel-top {{ border-bottom: 4px solid {a}; }}".format(a=acc))
+    elif deco in ("rule-accent", "rule-text"):
+        c = acc if deco == "rule-accent" else tx
+        out.append(".panel-bottom {{ border-top: 2px solid {c}; }} .panel-top {{ border-bottom: 2px solid {c}; }}".format(c=c))
+    edge = EDGES.get(s.get("frame", ""), "")
+    if edge:
+        edge = edge.format(a1=acc, a2=a2, a3=a3, tx=tx, line=rgba(tx, 0.16))
+        out.append(".popup-menu-content, .menu, .switcher-list, .osd-window, .notification, #notification {{ border-radius: 0; {e} }}".format(e=edge))
+    title = (s.get("fonts") or {}).get("title")
+    if title:
+        out.append(".switcher-list .thumbnail-label, .switcher-list .item-box .label, .osd-window .osd-monitor-label {{ font-family: \"{f}\"; }}".format(f=title))
+    return "\n".join(out) + "\n"
 
 
 def write_shell_theme(s, acc):
@@ -649,6 +694,25 @@ def import_sound(path, ev):
 
 
 # ---------------------------------------------------------------- main actions
+def apply_lock(cfg, s):
+    """Lock screen: the look's wallpaper is already there; the clock and date take the look's own letters.
+    Lucid only changes these if it set them itself (your own choice in Screensaver settings stays)."""
+    sch = "org.cinnamon.desktop.screensaver"
+    fonts = s.get("fonts") or {}
+    mine = cfg.get("lucid_set_lockfonts")
+    cur = (gget(sch, "font-time") or "").strip().strip("'")
+    if mine is not None and cur and cur != mine.get("time"):
+        return                                   # you picked your own clock font: leave it
+    if s.get("art_look") and fonts.get("title"):
+        t, d = "%s 64" % fonts["title"], "%s 18" % fonts.get("ui", fonts["title"])
+        gset(sch, "font-time", gv(t)); gset(sch, "font-date", gv(d))
+        cfg["lucid_set_lockfonts"] = {"time": t, "date": d}
+    elif mine is not None:
+        for k in ("font-time", "font-date"):
+            subprocess.run(["gsettings", "reset", sch, k], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        cfg.pop("lucid_set_lockfonts", None)
+
+
 def apply(cfg, db, sid=None):
     sid = sid or cfg["style"] or db["default"]
     s = style_by_id(db, sid)
@@ -666,6 +730,10 @@ def apply(cfg, db, sid=None):
     hud(s, acc)
     wallpaper(s, acc)
     apply_sounds(cfg, s)
+    try:
+        apply_lock(cfg, s)
+    except Exception as e:
+        print("lock:", e, file=sys.stderr)
     try:
         adapt(cfg)
     except Exception as e:

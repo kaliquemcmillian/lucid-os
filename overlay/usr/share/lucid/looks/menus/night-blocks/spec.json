@@ -1,0 +1,251 @@
+{
+ "size": [
+  520,
+  458
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    19,
+    75,
+    482,
+    39
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     34,
+     85,
+     73.4,
+     19
+    ],
+    "family": "Rajdhani SemiBold",
+    "size": 15,
+    "color": "rgb(17, 17, 16)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "2px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    53,
+    122,
+    448,
+    39
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     68,
+     132,
+     42.8,
+     19
+    ],
+    "family": "Rajdhani SemiBold",
+    "size": 15,
+    "color": "rgb(17, 17, 16)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "2px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    87,
+    169,
+    414,
+    39
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     102,
+     179,
+     110.1,
+     19
+    ],
+    "family": "Rajdhani SemiBold",
+    "size": 15,
+    "color": "rgb(17, 17, 16)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "2px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    121,
+    216,
+    380,
+    39
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     136,
+     226,
+     135.7,
+     19
+    ],
+    "family": "Rajdhani SemiBold",
+    "size": 15,
+    "color": "rgb(17, 17, 16)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "2px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    155,
+    263,
+    346,
+    39
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     170,
+     273,
+     50.9,
+     19
+    ],
+    "family": "Rajdhani SemiBold",
+    "size": 15,
+    "color": "rgb(17, 17, 16)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "2px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    189,
+    310,
+    312,
+    39
+   ],
+   "icon": null,
+   "label": {
+    "rect": [
+     204,
+     320,
+     128.9,
+     19
+    ],
+    "family": "Rajdhani SemiBold",
+    "size": 15,
+    "color": "rgb(17, 17, 16)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "2px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   97.6,
+   9,
+   409.4,
+   39
+  ],
+  "text": [
+   132.6,
+   20,
+   43.5,
+   17
+  ],
+  "style": {
+   "family": "Space Grotesk Medium",
+   "size": 13,
+   "color": "rgb(148, 146, 144)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   19,
+   409,
+   482,
+   34
+  ],
+  "text": [
+   65,
+   417,
+   49.7,
+   18
+  ],
+  "style": {
+   "family": "Space Grotesk Medium",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   19,
+   409,
+   34,
+   34
+  ]
+ },
+ "look": "night-blocks",
+ "accent": "#78B1AA",
+ "text": "#F2F0EC",
+ "bg": "#111110"
+}

@@ -515,7 +515,9 @@
      "anchor": "top-right"
     }
    ],
-   "about": "Icon rail on the left, windows marked with a coral edge, still-water lines."
+   "about": "Icon rail on the left, windows marked with a coral edge, still-water lines.",
+   "mark": "/usr/share/lucid/looks/marks/lagoon.svg",
+   "panel_deco": ""
   },
   {
    "id": "cloud-river",
@@ -563,7 +565,9 @@
      "anchor": "top-left"
     }
    ],
-   "about": "Thin top bar, frameless floating windows, a river of lines."
+   "about": "Thin top bar, frameless floating windows, a river of lines.",
+   "mark": "/usr/share/lucid/looks/marks/cloud-river.svg",
+   "panel_deco": ""
   },
   {
    "id": "eclipse",
@@ -616,7 +620,9 @@
      "anchor": "top-right"
     }
    ],
-   "about": "Centered top bar, corner-tick frames, a big clock under the eclipse."
+   "about": "Centered top bar, corner-tick frames, a big clock under the eclipse.",
+   "mark": "/usr/share/lucid/looks/marks/eclipse.svg",
+   "panel_deco": ""
   },
   {
    "id": "third-eye",
@@ -664,7 +670,9 @@
      "anchor": "top-right"
     }
    ],
-   "about": "Bold gold band on every window, poster lettering, an iris on the desktop."
+   "about": "Bold gold band on every window, poster lettering, an iris on the desktop.",
+   "mark": "/usr/share/lucid/looks/marks/third-eye.svg",
+   "panel_deco": "band"
   },
   {
    "id": "sun-garden",
@@ -713,7 +721,9 @@
      "clock": true
     }
    ],
-   "about": "Garden-deck bar, double-line frames, warm serif titles."
+   "about": "Garden-deck bar, double-line frames, warm serif titles.",
+   "mark": "/usr/share/lucid/looks/marks/sun-garden.svg",
+   "panel_deco": "rule-accent"
   },
   {
    "id": "city-eye",
@@ -769,7 +779,9 @@
      "anchor": "center-right"
     }
    ],
-   "about": "Top bar plus a right rail, tabbed windows, tall city lettering."
+   "about": "Top bar plus a right rail, tabbed windows, tall city lettering.",
+   "mark": "/usr/share/lucid/looks/marks/city-eye.svg",
+   "panel_deco": ""
   },
   {
    "id": "lagoon-dusk",
@@ -818,7 +830,9 @@
      "anchor": "top-left"
     }
    ],
-   "about": "Floating top strip, cut-corner windows, dusk bands."
+   "about": "Floating top strip, cut-corner windows, dusk bands.",
+   "mark": "/usr/share/lucid/looks/marks/lagoon-dusk.svg",
+   "panel_deco": ""
   },
   {
    "id": "twin-moons",
@@ -867,7 +881,9 @@
      "anchor": "top-right"
     }
    ],
-   "about": "Bar split in two, condensed titles, two moons over the peaks."
+   "about": "Bar split in two, condensed titles, two moons over the peaks.",
+   "mark": "/usr/share/lucid/looks/marks/twin-moons.svg",
+   "panel_deco": ""
   },
   {
    "id": "holo-wave",
@@ -915,7 +931,9 @@
      "anchor": "top-left"
     }
    ],
-   "about": "Rail on the right, typewriter labels, chrome wave lines."
+   "about": "Rail on the right, typewriter labels, chrome wave lines.",
+   "mark": "/usr/share/lucid/looks/marks/holo-wave.svg",
+   "panel_deco": ""
   },
   {
    "id": "prism-tower",
@@ -963,7 +981,9 @@
      "anchor": "top-right"
     }
    ],
-   "about": "Top bar, a spectrum stripe on every window, line-drawn towers."
+   "about": "Top bar, a spectrum stripe on every window, line-drawn towers.",
+   "mark": "/usr/share/lucid/looks/marks/prism-tower.svg",
+   "panel_deco": ""
   },
   {
    "id": "glass-glyph",
@@ -1011,7 +1031,9 @@
      "anchor": "top-right"
     }
    ],
-   "about": "Code-style letters, corner-bracket frames, a glowing grid."
+   "about": "Code-style letters, corner-bracket frames, a glowing grid.",
+   "mark": "/usr/share/lucid/looks/marks/glass-glyph.svg",
+   "panel_deco": ""
   },
   {
    "id": "geo-cloud",
@@ -1059,7 +1081,9 @@
      "anchor": "top-right"
     }
    ],
-   "about": "Angled bar ends, double cut corners, diamond picture frame."
+   "about": "Angled bar ends, double cut corners, diamond picture frame.",
+   "mark": "/usr/share/lucid/looks/marks/geo-cloud.svg",
+   "panel_deco": "rule-accent"
   },
   {
    "id": "night-bird",
@@ -1107,7 +1131,9 @@
      "anchor": "top-left"
     }
    ],
-   "about": "Solid color bars, heavy titles, wing chevrons."
+   "about": "Solid color bars, heavy titles, wing chevrons.",
+   "mark": "/usr/share/lucid/looks/marks/night-bird.svg",
+   "panel_deco": "accent-bar"
   },
   {
    "id": "dream-hand",
@@ -1156,7 +1182,9 @@
      "anchor": "top-right"
     }
    ],
-   "about": "Corner blocks instead of a bar, quiet frames, soft contour lines."
+   "about": "Corner blocks instead of a bar, quiet frames, soft contour lines.",
+   "mark": "/usr/share/lucid/looks/marks/dream-hand.svg",
+   "panel_deco": ""
   },
   {
    "id": "many-eyes",
@@ -1204,7 +1232,9 @@
      "anchor": "top-right"
     }
    ],
-   "about": "Rail with status dots, live-status window titles, a field of eyes."
+   "about": "Rail with status dots, live-status window titles, a field of eyes.",
+   "mark": "/usr/share/lucid/looks/marks/many-eyes.svg",
+   "panel_deco": ""
   },
   {
    "id": "jungle-sun",
@@ -1256,7 +1286,9 @@
      "anchor": "bottom-left"
     }
    ],
-   "about": "Bottom bar plus a left widget column, side-panel windows, tall grass."
+   "about": "Bottom bar plus a left widget column, side-panel windows, tall grass.",
+   "mark": "/usr/share/lucid/looks/marks/jungle-sun.svg",
+   "panel_deco": ""
   },
   {
    "id": "gray-glyph",
@@ -1312,7 +1344,9 @@
      "anchor": "top-right"
     }
    ],
-   "about": "Hairline bars top and bottom, ruled windows, an isometric grid."
+   "about": "Hairline bars top and bottom, ruled windows, an isometric grid.",
+   "mark": "/usr/share/lucid/looks/marks/gray-glyph.svg",
+   "panel_deco": ""
   },
   {
    "id": "sky-collage",
@@ -1360,7 +1394,9 @@
      "anchor": "top-right"
     }
    ],
-   "about": "Color-block app tabs, cut-paper shadows, collage shapes."
+   "about": "Color-block app tabs, cut-paper shadows, collage shapes.",
+   "mark": "/usr/share/lucid/looks/marks/sky-collage.svg",
+   "panel_deco": "rule-text"
   },
   {
    "id": "dreamstate",
@@ -1408,7 +1444,9 @@
      "anchor": "top-right"
     }
    ],
-   "about": "Inset bar, glowing window edges, Dream City wall to wall."
+   "about": "Inset bar, glowing window edges, Dream City wall to wall.",
+   "mark": "/usr/share/lucid/looks/marks/dreamstate.svg",
+   "panel_deco": "rule-accent"
   },
   {
    "id": "night-blocks",
@@ -1457,7 +1495,9 @@
      "anchor": "top-left"
     }
    ],
-   "about": "Corner blocks, block-label titles, Night Blocks wall to wall."
+   "about": "Corner blocks, block-label titles, Night Blocks wall to wall.",
+   "mark": "/usr/share/lucid/looks/marks/night-blocks.svg",
+   "panel_deco": ""
   },
   {
    "id": "bloom",
@@ -1506,7 +1546,9 @@
      "anchor": "top-right"
     }
    ],
-   "about": "Centered top bar, see-through windows, Bloom wall to wall."
+   "about": "Centered top bar, see-through windows, Bloom wall to wall.",
+   "mark": "/usr/share/lucid/looks/marks/bloom.svg",
+   "panel_deco": ""
   },
   {
    "id": "midnight",
@@ -1554,7 +1596,9 @@
      "anchor": "top-right"
     }
    ],
-   "about": "Lucid's violet and Michroma letters, sharpened, with orbit lines."
+   "about": "Lucid's violet and Michroma letters, sharpened, with orbit lines.",
+   "mark": "/usr/share/lucid/looks/marks/midnight.svg",
+   "panel_deco": ""
   },
   {
    "id": "indigo-gold",
@@ -1602,7 +1646,9 @@
      "anchor": "top-left"
     }
    ],
-   "about": "Gold deck bar, gold-topped windows, terraces under a gold sun."
+   "about": "Gold deck bar, gold-topped windows, terraces under a gold sun.",
+   "mark": "/usr/share/lucid/looks/marks/indigo-gold.svg",
+   "panel_deco": "rule-accent"
   },
   {
    "id": "red-block",
@@ -1654,7 +1700,9 @@
      "anchor": "top-right"
     }
    ],
-   "about": "Poster-style blocks: a red wedge on every window, black beams, heavy type."
+   "about": "Poster-style blocks: a red wedge on every window, black beams, heavy type.",
+   "mark": "/usr/share/lucid/looks/marks/red-block.svg",
+   "panel_deco": ""
   },
   {
    "id": "pink-city",
@@ -1704,7 +1752,9 @@
      "clock": true
     }
    ],
-   "about": "Stacked-floor windows like little buildings, a floating top strip, an isometric dream city."
+   "about": "Stacked-floor windows like little buildings, a floating top strip, an isometric dream city.",
+   "mark": "/usr/share/lucid/looks/marks/pink-city.svg",
+   "panel_deco": ""
   }
  ]
 }
