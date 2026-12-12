@@ -4,6 +4,9 @@
   bring it back. Every update after 1.0.0 gets a What's New entry at the top of `overlay/usr/share/lucid/whats-new.json`
   with `id` = previous id + 1 (internal only), `version` (1.0.1, 1.1.0 …, shown to people), date, short title and
   plain-word items, and the build is dispatched with that version. Welcome shows it plus the two before it.
+- **Every look has its own sound set** (`/usr/share/sounds/lucid-<look id>`, made by `/home/claude/lucid-design/sounds/make_sounds.py`),
+  all built from that look's sign-in melody and all soft, gentle and dreamy like Lagoon and Cloud River (Kalique approved those two as
+  the standard). The Lucid chime (`/usr/share/lucid/lucid-chime.oga`) always stays: Setup plays it and Dreamstate's set is its family.
 - **Lucid checks for updates on its own** (`lucid-update-notify`: hourly, after waking, switchable in Settings › Update).
 - **Updates never reset anything.** Every update carries everything over (settings, files, sign-in) and cleans up after
   itself. Lucid has no automatic reset of people's settings, ever.
