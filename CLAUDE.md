@@ -10,8 +10,9 @@
 - **Permanent look rule (Kalique's, locked in).** Every Lucid look is made from Kalique McMillian's artwork, and every
   look gets its own start menu, taskbar, pop-ups, app switcher and lock screen designed from that same artwork (the art
   as the backdrop, real apps, search, you and power placed live, like `looks/menus/<look>/`). No generic looks.
-  The Lucid L always appears as a small glass stamp somewhere in every look's wallpaper, made to work with that look's
-  art without distracting from it (`/home/claude/lucid-design/glass_l.py`). Never remove the Lucid logo.
+  **Never put anything on Kalique's artwork** — no logo, stamp or text baked into the wallpapers; the art ships as made.
+  The Lucid L lives in Lucid itself instead: the taskbar start button, the boot screen and the sign-in screen.
+  Never remove the Lucid logo from those.
 - If the update adds a new part of Lucid, also add it to the `features` list in the same file ("Everything Lucid has").
 - Never dispatch a build while another one is running (each build replaces the release files).
 - **Everything must be searchable.** The Lucid Spaces search and the Settings search read `overlay/usr/share/lucid/search.json`,
