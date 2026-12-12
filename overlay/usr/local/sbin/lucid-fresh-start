@@ -1,0 +1,117 @@
+#!/usr/bin/python3 -I
+"""Lucid OS 1.0.0 fresh start: runs once, at the first startup after a computer updates to 1.0.0.
+
+Computers that ran Lucid before 1.0.0 start over as if Lucid was just installed from the USB:
+your guide says hello, Welcome walks you through again, every Lucid setting is back to its default,
+and PIN and face sign-in are set up again (Settings › Accounts › Sign-in options).
+
+Kept, always: your files, your installed apps, Wi-Fi and your account and password.
+Nothing is deleted. Your old Lucid settings are moved to ~/.config/lucid-before-1.0.0, and your old
+sign-in setup to /var/lib/lucid/before-1.0.0 (admin only), in case anything needs to come back.
+
+Computers installed from the 1.0.0 USB are marked done at install and never reset. After 1.0.0 every
+update carries everything over; this never runs again (marker: /var/lib/lucid/fresh-start-done).
+"""
+import json, os, pwd, shutil, sys, time
+
+RELEASE = "1.0.0"
+MARK = "/var/lib/lucid/fresh-start-done"
+SIGNIN = "/var/lib/lucid/signin"
+SAVED = "/var/lib/lucid/before-" + RELEASE
+LOG = "/var/log/lucid-fresh-start.log"
+
+
+def log(msg):
+    try:
+        with open(LOG, "a") as f:
+            f.write("%s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), msg))
+    except OSError:
+        pass
+
+
+def chown_tree(path, uid, gid):
+    for root, dirs, files in os.walk(path):
+        for n in [root] + [os.path.join(root, x) for x in dirs + files]:
+            try:
+                os.lchown(n, uid, gid)
+            except OSError:
+                pass
+
+
+def free_name(path):
+    if not os.path.exists(path):
+        return path
+    n = 2
+    while os.path.exists("%s-%d" % (path, n)):
+        n += 1
+    return "%s-%d" % (path, n)
+
+
+def reset_user(pw):
+    home, uid, gid = pw.pw_dir, pw.pw_uid, pw.pw_gid
+    cfg = os.path.join(home, ".config")
+    try:
+        if json.load(open(os.path.join(cfg, "lucid", "hello.json"))).get("done") is False:
+            return                    # just installed and not signed in yet: already a fresh start
+    except Exception:
+        pass
+    keep = free_name(os.path.join(cfg, "lucid-before-" + RELEASE))
+    os.makedirs(keep, exist_ok=True)
+    old = {}
+    try:
+        old = json.load(open(os.path.join(cfg, "lucid", "hello.json")))
+    except Exception:
+        pass
+    # Lucid's own settings, the desktop's settings (look, panels, menus) and the panel parts' settings
+    for src, name in ((os.path.join(cfg, "lucid"), "lucid"), (os.path.join(cfg, "dconf", "user"), "dconf-user"),
+                      (os.path.join(cfg, "cinnamon", "spices"), "cinnamon-spices")):
+        if os.path.exists(src):
+            shutil.move(src, os.path.join(keep, name))
+    # start like a new install: guide hello, then Welcome, then What's New and the tutorials from the top
+    if not old.get("guide"):
+        # no guide picked before: the first of Lucid's voices says hello, as Setup offers it first
+        try:
+            v = json.load(open("/usr/share/lucid/voices/voices.json")).get("voices", [])[0]
+            old["guide"], old["guide_name"] = v.get("id", ""), v.get("name", "")
+        except Exception:
+            pass
+    real = (pw.pw_gecos or "").split(",")[0].strip() or pw.pw_name
+    lucid = os.path.join(cfg, "lucid")
+    os.makedirs(lucid, exist_ok=True)
+    json.dump({"guide": old.get("guide", ""), "guide_name": old.get("guide_name", ""), "name": real.split(" ")[0],
+               "speak": old.get("speak", True), "done": False}, open(os.path.join(lucid, "hello.json"), "w"), indent=1)
+    json.dump({"show_at_startup": True, "seen_update": 0}, open(os.path.join(lucid, "welcome.json"), "w"), indent=1)
+    chown_tree(keep, uid, gid)
+    chown_tree(lucid, uid, gid)
+    try:
+        os.chown(cfg, uid, gid)
+    except OSError:
+        pass
+    # PIN and face sign-in: set up again after the first sign-in, like a new install
+    s = os.path.join(SIGNIN, pw.pw_name)
+    if os.path.isdir(s):
+        os.makedirs(SAVED, mode=0o700, exist_ok=True)
+        os.chmod(SAVED, 0o700)
+        shutil.move(s, free_name(os.path.join(SAVED, "signin-" + pw.pw_name)))
+    log("fresh start for %s (old settings in %s)" % (pw.pw_name, keep))
+
+
+def main():
+    if os.path.exists(MARK):
+        return 0
+    if "boot=casper" in open("/proc/cmdline").read():
+        return 0                      # the live USB: nothing to reset
+    for pw in pwd.getpwall():
+        if 1000 <= pw.pw_uid < 60000 and pw.pw_dir.startswith("/home/") and os.path.isdir(pw.pw_dir):
+            try:
+                reset_user(pw)
+            except Exception as e:
+                log("could not reset %s: %s" % (pw.pw_name, e))
+    os.makedirs(os.path.dirname(MARK), exist_ok=True)
+    with open(MARK, "w") as f:
+        f.write(RELEASE + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

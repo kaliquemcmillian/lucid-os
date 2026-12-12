@@ -11,7 +11,7 @@ Permissions ("look, and change with my OK"):
 """
 import glob, html, json, os, re, shutil, subprocess, sys, time
 
-VERSION = "1.0"
+VERSION = "1.0.0"
 PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"]
 HOME = os.path.expanduser("~")
 CFG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
@@ -269,7 +269,7 @@ def voice_list():
 
 def t_whats_new(_a):
     ups = (jload("/usr/share/lucid/whats-new.json", {}) or {}).get("updates", [])[:3]
-    return "\n\n".join("Update %s · %s · %s\n- %s" % (u["id"], u["title"], u.get("date", ""), "\n- ".join(u.get("items", []))) for u in ups)
+    return "\n\n".join("Version %s · %s · %s\n- %s" % (u.get("version", ""), u["title"], u.get("date", ""), "\n- ".join(u.get("items", []))) for u in ups)
 
 
 def t_open(a):

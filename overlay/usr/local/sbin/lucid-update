@@ -34,7 +34,7 @@ def fetch(url, timeout=30):
 
 
 def current():
-    d = {"version": "1.0", "build": "0", "commit": ""}
+    d = {"version": "1.0.0", "build": "0", "commit": ""}
     try:
         for line in open(BUILD):
             if "=" in line:

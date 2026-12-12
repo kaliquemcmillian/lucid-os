@@ -62,7 +62,7 @@ class App(Adw.Application):
             self.box.append(ui.button("Try again", True, self.check))
             return
         cur = d["current"]
-        self.box.append(ui.label("You have Lucid %s from %s." % (cur.get("version", "1.0"), nice(cur.get("build"))), "lucid-sub"))
+        self.box.append(ui.label("You have Lucid %s from %s." % (cur.get("version", "1.0.0"), nice(cur.get("build"))), "lucid-sub"))
         if not d.get("ready"):
             self.box.append(ui.card(ui.label("●  Lucid is up to date", "lucid-big lucid-ok"),
                                     ui.label("Apps and system updates come through the App Store.", "lucid-sub")))

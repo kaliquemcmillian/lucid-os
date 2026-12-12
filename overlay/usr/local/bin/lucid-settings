@@ -1479,7 +1479,7 @@ class Settings(Adw.Application):
                  ("Processor", hw.get("cpu", {}).get("name", "")), ("Memory", "%s GB" % hw.get("ram_gb", "?"))]
         for g in hw.get("gpus", []):
             items.append(("Graphics", g.get("name", "")))
-        items += [("Lucid", "Lucid OS %s (build %s)" % (b.get("version", "1.0"), b.get("build", "?"))), ("Computer name", os.uname().nodename)]
+        items += [("Lucid", "Lucid OS %s (build %s)" % (b.get("version", "1.0.0"), b.get("build", "?"))), ("Computer name", os.uname().nodename)]
         for t, v in items:
             box.append(row(t, v))
         box.append(btn("Copy", cb=lambda: (report.copy("\n".join("%s: %s" % x for x in items)), self.toast("Copied"))))

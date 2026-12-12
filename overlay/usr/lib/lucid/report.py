@@ -21,7 +21,7 @@ def _read(p):
 def computer_summary():
     lines = []
     b = dict(l.strip().split("=", 1) for l in _read(BUILD).splitlines() if "=" in l)
-    lines.append("Lucid %s (build %s)" % (b.get("version", "1.0"), b.get("build", "unknown")))
+    lines.append("Lucid %s (build %s)" % (b.get("version", "1.0.0"), b.get("build", "unknown")))
     try:
         h = json.load(open(HW))
         m = h.get("machine", {})

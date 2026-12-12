@@ -1,8 +1,12 @@
 # Lucid OS — rules for every change
 
-- **Every Lucid update gets a What's New entry.** Before dispatching a build that changes anything people can see or use,
-  add a new entry at the top of `overlay/usr/share/lucid/whats-new.json` (`id` = previous id + 1, date, short title,
-  plain-word items). Welcome shows it after the update, plus the two updates before it and the full log.
+- **Lucid OS 1.0.0 is the first release (id 37).** The test-version history before it was cleared on purpose: never
+  bring it back. Every update after 1.0.0 gets a What's New entry at the top of `overlay/usr/share/lucid/whats-new.json`
+  with `id` = previous id + 1 (internal only), `version` (1.0.1, 1.1.0 …, shown to people), date, short title and
+  plain-word items, and the build is dispatched with that version. Welcome shows it plus the two before it.
+- **The 1.0.0 fresh start happens once and never again** (`lucid-fresh-start`, marker `/var/lib/lucid/fresh-start-done`).
+  Every later update carries everything over (settings, files, sign-in) and cleans up after itself. Never reset people's
+  settings in an update.
 - If the update adds a new part of Lucid, also add it to the `features` list in the same file ("Everything Lucid has").
 - Never dispatch a build while another one is running (each build replaces the release files).
 - **Everything must be searchable.** The Lucid Spaces search and the Settings search read `overlay/usr/share/lucid/search.json`,

@@ -137,6 +137,7 @@ if dpkg -s blueman >/dev/null 2>&1; then DEBIAN_FRONTEND=noninteractive apt-get 
 /usr/local/sbin/lucid-voices-admin install || echo "Lucid's voices will be installed with the next update (or Settings › Accessibility)."
 systemctl enable systemd-timesyncd.service || true
 systemctl enable lucid-boot-ok.service || true
+systemctl enable lucid-fresh-start.service || true
 systemctl enable systemd-resolved.service
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
 dconf update || true

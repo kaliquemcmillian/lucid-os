@@ -283,7 +283,7 @@ class Welcome(Adw.Application):
         for m in ("top", "bottom", "start", "end"):
             getattr(box, "set_margin_" + m)(18)
         for u in older:
-            ex = Gtk.Expander(label="Update %s  ·  %s  ·  %s" % (u.get("id", ""), u.get("title", ""), u.get("date", "")))
+            ex = Gtk.Expander(label="Version %s  ·  %s  ·  %s" % (u.get("version", ""), u.get("title", ""), u.get("date", "")))
             inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
             inner.set_margin_start(18)
             inner.set_margin_top(6)
@@ -301,19 +301,19 @@ class Welcome(Adw.Application):
         ups = sorted(data.get("updates", []), key=lambda u: -u.get("id", 0))
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         box.append(ui.label("What's New", "lucid-title"))
-        if ups:
-            box.append(ui.label("Lucid has had %d updates since %s." % (len(ups), ups[-1].get("date", "")), "lucid-sub"))
+        if len(ups) > 1:
+            box.append(ui.label("Lucid has had %d updates since version %s on %s." % (len(ups) - 1, ups[-1].get("version", "1.0.0"), ups[-1].get("date", "")), "lucid-sub"))
         # New since you last looked (on a fresh install: the latest update), then always the two updates before it.
         # Always the 3 latest updates; everything older is in the Update archive.
         shown = ups[:3]
         new = shown[:1]
 
         def card_for(u, tag):
-            items = [ui.label(u.get("title", ""), "lucid-big"), ui.label("Update %s  ·  %s  ·  %s" % (u.get("id", ""), u.get("date", ""), tag), "lucid-sub lucid-accent")]
+            items = [ui.label(u.get("title", ""), "lucid-big"), ui.label("Version %s  ·  %s  ·  %s" % (u.get("version", ""), u.get("date", ""), tag), "lucid-sub lucid-accent")]
             for it in u.get("items", []):
                 items.append(ui.label("•  " + it, "lucid-sub"))
             return ui.card(*items)
-        box.append(ui.label("New in this update", "lucid-big"))
+        box.append(ui.label("New in this update" if len(ups) > 1 else "The first release", "lucid-big"))
         for u in shown[:len(new)]:
             box.append(card_for(u, "New"))
         if shown[len(new):]:
