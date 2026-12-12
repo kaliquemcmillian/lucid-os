@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid City Eye
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

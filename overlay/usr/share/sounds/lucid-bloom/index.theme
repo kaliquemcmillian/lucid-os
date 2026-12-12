@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Bloom
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

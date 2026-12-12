@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Twin Moons
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

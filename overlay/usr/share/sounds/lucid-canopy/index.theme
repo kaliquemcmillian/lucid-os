@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Canopy
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

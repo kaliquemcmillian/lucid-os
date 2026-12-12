@@ -21,7 +21,7 @@ import faces  # noqa: E402
 from lucidui import Adw, Gdk, GLib, Gtk  # noqa: E402
 
 VOICES = "/usr/share/lucid/voices/voices.json"
-SOUND = "/usr/share/sounds/lucid-nebula/stereo/desktop-login.oga"
+SOUND = "/usr/share/lucid/lucid-chime.oga"  # the Lucid chime
 STYLES = "/usr/share/lucid/looks/styles.json"
 THUMBS = "/usr/share/lucid/looks/thumbs"
 CHOICES = "/tmp/lucid-setup-choices.json"

@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Gold Range
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

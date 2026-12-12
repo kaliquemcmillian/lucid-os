@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Pink Static
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

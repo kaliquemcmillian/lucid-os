@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Glass Glyph
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

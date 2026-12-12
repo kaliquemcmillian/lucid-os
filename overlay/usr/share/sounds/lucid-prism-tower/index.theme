@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Prism Tower
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

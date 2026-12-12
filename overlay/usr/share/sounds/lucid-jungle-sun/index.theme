@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Jungle Sun
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

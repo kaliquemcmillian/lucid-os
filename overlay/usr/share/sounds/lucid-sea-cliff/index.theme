@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Sea Cliff
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

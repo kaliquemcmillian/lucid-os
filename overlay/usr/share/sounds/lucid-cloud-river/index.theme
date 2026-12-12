@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Cloud River
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

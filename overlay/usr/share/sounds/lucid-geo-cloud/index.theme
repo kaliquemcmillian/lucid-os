@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Geo Cloud
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

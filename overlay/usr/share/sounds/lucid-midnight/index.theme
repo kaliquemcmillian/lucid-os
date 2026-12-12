@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Midnight
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Gray Glyph
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo
