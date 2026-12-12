@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Lucid update check
-Comment=Checks for Lucid updates and tells you when one is ready
+Comment=Looks for Lucid updates on its own (hourly, after waking up) and tells you when one is ready
 Exec=/usr/local/bin/lucid-update-notify
 NoDisplay=true
 OnlyShowIn=X-Cinnamon;

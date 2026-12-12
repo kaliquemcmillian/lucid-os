@@ -2607,6 +2607,26 @@ class Settings(Adw.Application):
         box.append(inner)
         up = self.embed(mod.App, inner)
         up.check()
+        upf = os.path.expanduser("~/.config/lucid/update.json")
+        def up_get():
+            try:
+                return json.load(open(upf)).get("auto_check", True)
+            except Exception:
+                return True
+        def up_set(v):
+            d = {}
+            try:
+                d = json.load(open(upf))
+            except Exception:
+                pass
+            d["auto_check"] = v
+            os.makedirs(os.path.dirname(upf), exist_ok=True)
+            json.dump(d, open(upf, "w"), indent=1)
+            self.toast("Lucid looks for updates on its own" if v else "Automatic update checks off")
+        auto = Gtk.Switch(active=up_get(), valign=Gtk.Align.CENTER)
+        auto.connect("notify::active", lambda w, _p: up_set(w.get_active()))
+        box.append(row("Check for updates automatically", "Lucid looks for new updates every hour and right after your computer wakes up, "
+                       "and tells you the moment one is ready. Nothing installs without you.", auto, icon="lucid-update"))
         box.append(row("What's New", "What changed in each update, and everything Lucid has", icon="lucid-update",
                        on_click=lambda: launch(["lucid-welcome", "--page", "whatsnew"])))
 

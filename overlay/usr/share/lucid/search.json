@@ -609,6 +609,14 @@
    "kind": "setting"
   },
   {
+   "name": "Check for updates automatically",
+   "sub": "Settings › Lucid Update",
+   "kw": "Lucid looks for new updates every hour and right after your computer wakes up, and tells you the moment one is ready. Nothing installs without you.",
+   "icon": "software-update-available-symbolic",
+   "cmd": "lucid-settings --page update",
+   "kind": "setting"
+  },
+  {
    "name": "What's New",
    "sub": "Settings › Lucid Update",
    "kw": "What changed in each update, and everything Lucid has Whats New",
@@ -1574,6 +1582,14 @@
    "kw": "Looks and Setup",
    "icon": "lucid-os",
    "cmd": "lucid-settings --page privacy",
+   "kind": "feature"
+  },
+  {
+   "name": "Automatic update checks",
+   "sub": "Lucid looks for updates every hour and after waking up. Switch it off in Settings › Update.",
+   "kw": "Looks and Setup",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page update",
    "kind": "feature"
   }
  ]

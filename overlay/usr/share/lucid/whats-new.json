@@ -7,9 +7,9 @@
    "title": "Lucid OS 1.0.0: welcome to the first release",
    "items": [
     "Lucid OS is a Linux distro based on Ubuntu, with the Cinnamon desktop, made for creators, everyday use and gaming, with security and privacy first.",
-    "25 looks made from Kalique McMillian's art, each with its own start menu, taskbar, window frames, widgets, lock screen and sounds, and the Lucid L in glass on every wallpaper. Dreamstate is the default.",
+    "25 looks made from Kalique McMillian's art, each with its own start menu, taskbar, window frames, widgets, lock screen and sounds, and a small glass Lucid stamp in every wallpaper. Dreamstate is the default.",
     "Lucid Setup, your guide, Welcome, Lucid Spaces, Lucid Settings, Task Manager, Transfer, Windows in a window, PIN and face sign-in, Home Tunnel, and much more: everything is listed below in Everything Lucid has.",
-    "Every update from here on carries your settings and files over and cleans up after itself."
+    "Lucid looks for updates on its own, every hour and right after your computer wakes up, and tells you the moment one is ready. Every update carries your settings and files over and cleans up after itself."
    ]
   }
  ],
@@ -361,6 +361,11 @@
      "Look's own start menu",
      "Each art look opens its own start menu, drawn from its artwork. Switch to Lucid Spaces in Personalization.",
      "lucid-settings --page personalize"
+    ],
+    [
+     "Automatic update checks",
+     "Lucid looks for updates every hour and after waking up. Switch it off in Settings › Update.",
+     "lucid-settings --page update"
     ]
    ]
   }

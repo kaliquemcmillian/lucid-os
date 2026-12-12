@@ -1,19 +1,38 @@
 #!/bin/bash
-# Tells you when a new Lucid is ready (checks shortly after login, then once a day).
+# Lucid looks for updates on its own and tells you the moment one is ready:
+# shortly after you sign in, then every hour, right after the computer wakes up, and every
+# 10 minutes while there's no internet yet. Off: Settings › Update › Check for updates automatically.
 grep -q 'boot=casper' /proc/cmdline && exit 0
-SEEN="${XDG_CONFIG_HOME:-$HOME/.config}/lucid/update-notified"
-mkdir -p "$(dirname "$SEEN")"
-sleep 120
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}/lucid"
+SEEN="$CFG/update-notified"
+mkdir -p "$CFG"
+auto_on() {
+  python3 -c 'import json,sys,os; p=os.path.expanduser("~/.config/lucid/update.json")
+try: d=json.load(open(p))
+except Exception: d={}
+sys.exit(0 if d.get("auto_check", True) else 1)'
+}
+sleep 60
+last=0
 while true; do
-  out=$(/usr/local/sbin/lucid-update check 2>/dev/null)
-  if echo "$out" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d.get("ok") and d.get("ready") else 1)' 2>/dev/null; then
-    b=$(echo "$out" | python3 -c 'import json,sys; print(json.load(sys.stdin)["newest"]["build"])')
-    if [ "$(cat "$SEEN" 2>/dev/null)" != "$b" ]; then
-      echo "$b" > "$SEEN"
-      act=$(notify-send -a "Update Lucid" -i lucid-update -A update="Update now" -w \
-            "A new Lucid is ready" "New features and fixes. One click to install; a restore point is made first." 2>/dev/null)
-      [ "$act" = update ] && lucid-settings --page update &
+  now=$(date +%s)
+  if auto_on && [ $((now - last)) -ge 3600 ]; then
+    out=$(/usr/local/sbin/lucid-update check 2>/dev/null)
+    if echo "$out" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d.get("ok") else 1)' 2>/dev/null; then
+      last=$now
+      if echo "$out" | python3 -c 'import json,sys; sys.exit(0 if json.load(sys.stdin).get("ready") else 1)' 2>/dev/null; then
+        b=$(echo "$out" | python3 -c 'import json,sys; print(json.load(sys.stdin)["newest"]["build"])')
+        v=$(echo "$out" | python3 -c 'import json,sys; print(json.load(sys.stdin)["newest"].get("version") or "")')
+        if [ "$(cat "$SEEN" 2>/dev/null)" != "$b" ]; then
+          echo "$b" > "$SEEN"
+          act=$(notify-send -a "Update Lucid" -i lucid-update -A update="Update now" -w \
+                "Lucid ${v} is ready" "New features and fixes. One click to install; a restore point is made first." 2>/dev/null)
+          [ "$act" = update ] && lucid-settings --page update &
+        fi
+      fi
     fi
   fi
-  sleep 86400
+  # short naps, so a computer that just woke up (or just got internet) checks within minutes
+  before=$(date +%s); sleep 600; after=$(date +%s)
+  [ $((after - before)) -gt 1200 ] && last=0
 done
