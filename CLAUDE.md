@@ -4,9 +4,8 @@
   bring it back. Every update after 1.0.0 gets a What's New entry at the top of `overlay/usr/share/lucid/whats-new.json`
   with `id` = previous id + 1 (internal only), `version` (1.0.1, 1.1.0 …, shown to people), date, short title and
   plain-word items, and the build is dispatched with that version. Welcome shows it plus the two before it.
-- **The 1.0.0 fresh start happens once and never again** (`lucid-fresh-start`, marker `/var/lib/lucid/fresh-start-done`).
-  Every later update carries everything over (settings, files, sign-in) and cleans up after itself. Never reset people's
-  settings in an update.
+- **Updates never reset anything.** Every update carries everything over (settings, files, sign-in) and cleans up after
+  itself. Lucid has no automatic reset of people's settings, ever.
 - **Permanent look rule (Kalique's, locked in).** Every Lucid look is made from Kalique McMillian's artwork, and every
   look gets its own start menu, taskbar, pop-ups, app switcher and lock screen designed from that same artwork (the art
   as the backdrop, real apps, search, you and power placed live, like `looks/menus/<look>/`). No generic looks.

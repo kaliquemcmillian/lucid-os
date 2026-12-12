@@ -22,7 +22,6 @@ SERVICES = {
     "lucid-watch.timer": "Watches for problems Lucid Doctor can fix",
     "lucid-10bit-guard.service": "Turns 10-bit color back off if it stops the screen from starting",
     "lucid-boot-ok.service": "Marks a startup as good, so a broken update can be rolled back",
-    "lucid-fresh-start.service": "Once only: the Lucid OS 1.0.0 fresh start after updating (never runs again)",
     "lucid-speed.service": "Applies your Speed choices at startup",
     "lucid-tunnel-nat.service": "Home Tunnel: shares this computer's internet with your devices",
     "preload.service": "Open apps faster: learns your apps and loads them early",
