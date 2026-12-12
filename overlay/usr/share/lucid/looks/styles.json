@@ -1,81 +1,1710 @@
 {
-  "default": "command-deck",
-  "presets": ["#8F7BFF", "#5AA9FF", "#2BD9C4", "#3FD68A", "#B8FF3B", "#F2C66D", "#FF8A3D", "#FF3B4E", "#FF5FA8", "#B8B8C8"],
-  "tray": ["systray@cinnamon.org", "xapp-status@cinnamon.org", "notifications@cinnamon.org", "removable-drives@cinnamon.org", "network@cinnamon.org", "sound@cinnamon.org", "power@cinnamon.org", "calendar@cinnamon.org"],
-  "styles": [
-    {"id": "command-deck", "name": "Command Deck", "sound": "command-deck",
-     "accent": "#8F7BFF", "bg": "#0F0D1F", "surface": "#15122B", "surface2": "#1E1A3D", "text": "#ECEAF6", "sub": "#A9A4C7",
-     "wall": {"source": "original", "dark": "#07060F"}, "radius": 6, "panel_alpha": 0.94,
-     "panels": [{"pos": "bottom", "height": 44, "left": ["menu", "windows"], "right": ["tray"]}],
-     "hud": [{"mode": "stats", "anchor": "top-right"}]},
-
-    {"id": "dream-deck", "name": "Dream Deck", "sound": "dream-deck",
-     "accent": "#B3A6FF", "bg": "#100E22", "surface": "#1A1735", "surface2": "#241F48", "text": "#F1EEFF", "sub": "#ABA5CF",
-     "wall": {"source": "original", "dark": "#07060F"}, "radius": 18, "panel_alpha": 0.72,
-     "panels": [{"pos": "bottom", "height": 48, "left": ["menu", "windows"], "right": ["tray"]}],
-     "hud": [{"mode": "stats", "anchor": "top-right"}]},
-
-    {"id": "night-drive", "name": "Night Drive", "sound": "night-drive",
-     "accent": "#2BD9C4", "accent2": "#FF4FA3", "bg": "#061214", "surface": "#0B1C1F", "surface2": "#10272B", "text": "#E4F7F5", "sub": "#7FA7A3",
-     "wall": {"source": "tint", "dark": "#020807"}, "radius": 2, "panel_alpha": 0.95,
-     "panels": [{"pos": "top", "height": 34, "left": ["menu"], "right": ["tray"]},
-                {"pos": "right", "height": 52, "left": ["windows"], "right": []}],
-     "hud": []},
-
-    {"id": "obsidian", "name": "Obsidian", "sound": "obsidian",
-     "accent": "#F2C66D", "bg": "#0C0B09", "surface": "#15130F", "surface2": "#1F1C16", "text": "#F3EEE2", "sub": "#9C927F",
-     "wall": {"source": "tint", "dark": "#0A0805"}, "radius": 4, "panel_alpha": 0.9,
-     "panels": [{"pos": "top", "height": 40, "left": [], "center": ["menu", "windows"], "right": ["tray"]}],
-     "hud": [{"mode": "clock", "anchor": "top-right"}, {"mode": "stats-mini", "anchor": "top-left"}]},
-
-    {"id": "crimson-ops", "name": "Crimson Ops", "sound": "crimson-ops",
-     "accent": "#FF3B4E", "bg": "#0E0608", "surface": "#160A0D", "surface2": "#221014", "text": "#F3E6E8", "sub": "#9B7D82",
-     "wall": {"source": "tint", "dark": "#070203"}, "radius": 0, "panel_alpha": 0.95,
-     "panels": [{"pos": "top", "height": 54, "left": ["menu", "windows"], "right": ["tray"]}],
-     "hud": [{"mode": "ticker", "anchor": "bottom-left"}]},
-
-    {"id": "arctic", "name": "Arctic", "sound": "arctic",
-     "accent": "#6FB8FF", "bg": "#0E141E", "surface": "#141C28", "surface2": "#1C2738", "text": "#E8F0FA", "sub": "#8FA3BD",
-     "wall": {"source": "tint", "dark": "#05060D"}, "radius": 2, "panel_alpha": 0.92,
-     "panels": [{"pos": "left", "height": 64, "left": ["menu", "windows"], "right": ["tray"]}],
-     "hud": [{"mode": "stats", "anchor": "top-right"}]},
-
-    {"id": "overclock", "name": "Overclock", "sound": "overclock",
-     "accent": "#B8FF3B", "bg": "#070A05", "surface": "#0D120A", "surface2": "#141C0F", "text": "#EEF6E4", "sub": "#8E9C7D",
-     "wall": {"source": "tint", "dark": "#030502"}, "radius": 0, "panel_alpha": 0.0,
-     "panels": [{"pos": "bottom", "height": 48, "left": ["menu", "windows"], "right": ["tray"]}],
-     "hud": [{"mode": "gpu", "anchor": "top-right"}]},
-
-    {"id": "stealth", "name": "Stealth", "sound": "stealth",
-     "accent": "#E6E6E6", "bg": "#0A0A0A", "surface": "#111111", "surface2": "#1A1A1A", "text": "#E8E8E8", "sub": "#8C8C8C",
-     "wall": {"source": "tint", "dark": "#050505"}, "radius": 0, "panel_alpha": 0.0,
-     "panels": [{"pos": "top", "height": 30, "left": ["menu"], "right": ["tray"]},
-                {"pos": "bottom", "height": 34, "left": ["windows"], "right": []}],
-     "hud": []},
-
-    {"id": "emerald", "name": "Emerald", "sound": "emerald",
-     "accent": "#3FD68A", "bg": "#080C0A", "surface": "#0E1511", "surface2": "#15201A", "text": "#E6F2EB", "sub": "#7F9A8B",
-     "wall": {"source": "tint", "dark": "#04070A"}, "radius": 0, "panel_alpha": 0.92,
-     "panels": [{"pos": "top", "height": 44, "left": ["menu", "workspaces", "windows"], "right": ["tray"]}],
-     "hud": [{"mode": "clockstats", "anchor": "bottom-right"}]},
-
-    {"id": "sage", "name": "Sage", "sound": "sage",
-     "accent": "#B5C99A", "bg": "#121410", "surface": "#191C16", "surface2": "#22271E", "text": "#ECEFE6", "sub": "#8E977F",
-     "wall": {"source": "tint", "dark": "#0C0E0B"}, "radius": 3, "panel_alpha": 0.9,
-     "panels": [{"pos": "right", "height": 56, "left": ["menu", "windows"], "right": ["tray"]}],
-     "hud": [{"mode": "grid", "anchor": "bottom-left"}, {"mode": "vclock", "anchor": "center-right"}]},
-
-    {"id": "nebula", "name": "Nebula", "sound": "nebula",
-     "accent": "#8F7BFF", "bg": "#0F0D1F", "surface": "#18142F", "surface2": "#221D44", "text": "#ECEAF6", "sub": "#A9A4C7",
-     "wall": {"source": "original", "dark": "#05040C"}, "radius": 14, "panel_alpha": 0.0,
-     "panels": [{"pos": "top", "height": 34, "left": ["windows"], "right": ["tray"]}],
-     "hud": [{"mode": "arc", "anchor": "bottom-left"}, {"mode": "stats-line", "anchor": "top-right"}]},
-
-    {"id": "lucid-mint", "name": "Lucid Mint", "sound": "lucid-mint",
-     "accent": "#8F7BFF", "bg": "#0F0D1F", "surface": "#15122B", "surface2": "#1E1A3D", "text": "#ECEAF6", "sub": "#A9A4C7",
-     "wall": {"source": "original", "dark": "#07060F"}, "radius": 18, "panel_alpha": 0.94,
-     "menu_label": "Menu",
-     "panels": [{"pos": "bottom", "height": 40, "left": ["menu", "windows"], "right": ["tray"]}],
-     "hud": []}
-  ]
+ "default": "command-deck",
+ "presets": [
+  "#8F7BFF",
+  "#5AA9FF",
+  "#2BD9C4",
+  "#3FD68A",
+  "#B8FF3B",
+  "#F2C66D",
+  "#FF8A3D",
+  "#FF3B4E",
+  "#FF5FA8",
+  "#B8B8C8"
+ ],
+ "tray": [
+  "systray@cinnamon.org",
+  "xapp-status@cinnamon.org",
+  "notifications@cinnamon.org",
+  "removable-drives@cinnamon.org",
+  "network@cinnamon.org",
+  "sound@cinnamon.org",
+  "power@cinnamon.org",
+  "calendar@cinnamon.org"
+ ],
+ "styles": [
+  {
+   "id": "command-deck",
+   "name": "Command Deck",
+   "sound": "command-deck",
+   "accent": "#8F7BFF",
+   "bg": "#0F0D1F",
+   "surface": "#15122B",
+   "surface2": "#1E1A3D",
+   "text": "#ECEAF6",
+   "sub": "#A9A4C7",
+   "wall": {
+    "source": "original",
+    "dark": "#07060F"
+   },
+   "radius": 6,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "stats",
+     "anchor": "top-right"
+    }
+   ]
+  },
+  {
+   "id": "dream-deck",
+   "name": "Dream Deck",
+   "sound": "dream-deck",
+   "accent": "#B3A6FF",
+   "bg": "#100E22",
+   "surface": "#1A1735",
+   "surface2": "#241F48",
+   "text": "#F1EEFF",
+   "sub": "#ABA5CF",
+   "wall": {
+    "source": "original",
+    "dark": "#07060F"
+   },
+   "radius": 18,
+   "panel_alpha": 0.72,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 48,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "stats",
+     "anchor": "top-right"
+    }
+   ]
+  },
+  {
+   "id": "night-drive",
+   "name": "Night Drive",
+   "sound": "night-drive",
+   "accent": "#2BD9C4",
+   "accent2": "#FF4FA3",
+   "bg": "#061214",
+   "surface": "#0B1C1F",
+   "surface2": "#10272B",
+   "text": "#E4F7F5",
+   "sub": "#7FA7A3",
+   "wall": {
+    "source": "tint",
+    "dark": "#020807"
+   },
+   "radius": 2,
+   "panel_alpha": 0.95,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 34,
+     "left": [
+      "menu"
+     ],
+     "right": [
+      "tray"
+     ]
+    },
+    {
+     "pos": "right",
+     "height": 52,
+     "left": [
+      "windows"
+     ],
+     "right": []
+    }
+   ],
+   "hud": []
+  },
+  {
+   "id": "obsidian",
+   "name": "Obsidian",
+   "sound": "obsidian",
+   "accent": "#F2C66D",
+   "bg": "#0C0B09",
+   "surface": "#15130F",
+   "surface2": "#1F1C16",
+   "text": "#F3EEE2",
+   "sub": "#9C927F",
+   "wall": {
+    "source": "tint",
+    "dark": "#0A0805"
+   },
+   "radius": 4,
+   "panel_alpha": 0.9,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 40,
+     "left": [],
+     "center": [
+      "menu",
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "clock",
+     "anchor": "top-right"
+    },
+    {
+     "mode": "stats-mini",
+     "anchor": "top-left"
+    }
+   ]
+  },
+  {
+   "id": "crimson-ops",
+   "name": "Crimson Ops",
+   "sound": "crimson-ops",
+   "accent": "#FF3B4E",
+   "bg": "#0E0608",
+   "surface": "#160A0D",
+   "surface2": "#221014",
+   "text": "#F3E6E8",
+   "sub": "#9B7D82",
+   "wall": {
+    "source": "tint",
+    "dark": "#070203"
+   },
+   "radius": 0,
+   "panel_alpha": 0.95,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 54,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "ticker",
+     "anchor": "bottom-left"
+    }
+   ]
+  },
+  {
+   "id": "arctic",
+   "name": "Arctic",
+   "sound": "arctic",
+   "accent": "#6FB8FF",
+   "bg": "#0E141E",
+   "surface": "#141C28",
+   "surface2": "#1C2738",
+   "text": "#E8F0FA",
+   "sub": "#8FA3BD",
+   "wall": {
+    "source": "tint",
+    "dark": "#05060D"
+   },
+   "radius": 2,
+   "panel_alpha": 0.92,
+   "panels": [
+    {
+     "pos": "left",
+     "height": 64,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "stats",
+     "anchor": "top-right"
+    }
+   ]
+  },
+  {
+   "id": "overclock",
+   "name": "Overclock",
+   "sound": "overclock",
+   "accent": "#B8FF3B",
+   "bg": "#070A05",
+   "surface": "#0D120A",
+   "surface2": "#141C0F",
+   "text": "#EEF6E4",
+   "sub": "#8E9C7D",
+   "wall": {
+    "source": "tint",
+    "dark": "#030502"
+   },
+   "radius": 0,
+   "panel_alpha": 0.0,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 48,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "gpu",
+     "anchor": "top-right"
+    }
+   ]
+  },
+  {
+   "id": "stealth",
+   "name": "Stealth",
+   "sound": "stealth",
+   "accent": "#E6E6E6",
+   "bg": "#0A0A0A",
+   "surface": "#111111",
+   "surface2": "#1A1A1A",
+   "text": "#E8E8E8",
+   "sub": "#8C8C8C",
+   "wall": {
+    "source": "tint",
+    "dark": "#050505"
+   },
+   "radius": 0,
+   "panel_alpha": 0.0,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 30,
+     "left": [
+      "menu"
+     ],
+     "right": [
+      "tray"
+     ]
+    },
+    {
+     "pos": "bottom",
+     "height": 34,
+     "left": [
+      "windows"
+     ],
+     "right": []
+    }
+   ],
+   "hud": []
+  },
+  {
+   "id": "emerald",
+   "name": "Emerald",
+   "sound": "emerald",
+   "accent": "#3FD68A",
+   "bg": "#080C0A",
+   "surface": "#0E1511",
+   "surface2": "#15201A",
+   "text": "#E6F2EB",
+   "sub": "#7F9A8B",
+   "wall": {
+    "source": "tint",
+    "dark": "#04070A"
+   },
+   "radius": 0,
+   "panel_alpha": 0.92,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 44,
+     "left": [
+      "menu",
+      "workspaces",
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "clockstats",
+     "anchor": "bottom-right"
+    }
+   ]
+  },
+  {
+   "id": "sage",
+   "name": "Sage",
+   "sound": "sage",
+   "accent": "#B5C99A",
+   "bg": "#121410",
+   "surface": "#191C16",
+   "surface2": "#22271E",
+   "text": "#ECEFE6",
+   "sub": "#8E977F",
+   "wall": {
+    "source": "tint",
+    "dark": "#0C0E0B"
+   },
+   "radius": 3,
+   "panel_alpha": 0.9,
+   "panels": [
+    {
+     "pos": "right",
+     "height": 56,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "grid",
+     "anchor": "bottom-left"
+    },
+    {
+     "mode": "vclock",
+     "anchor": "center-right"
+    }
+   ]
+  },
+  {
+   "id": "nebula",
+   "name": "Nebula",
+   "sound": "nebula",
+   "accent": "#8F7BFF",
+   "bg": "#0F0D1F",
+   "surface": "#18142F",
+   "surface2": "#221D44",
+   "text": "#ECEAF6",
+   "sub": "#A9A4C7",
+   "wall": {
+    "source": "original",
+    "dark": "#05040C"
+   },
+   "radius": 14,
+   "panel_alpha": 0.0,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 34,
+     "left": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "arc",
+     "anchor": "bottom-left"
+    },
+    {
+     "mode": "stats-line",
+     "anchor": "top-right"
+    }
+   ]
+  },
+  {
+   "id": "lucid-mint",
+   "name": "Lucid Mint",
+   "sound": "lucid-mint",
+   "accent": "#8F7BFF",
+   "bg": "#0F0D1F",
+   "surface": "#15122B",
+   "surface2": "#1E1A3D",
+   "text": "#ECEAF6",
+   "sub": "#A9A4C7",
+   "wall": {
+    "source": "original",
+    "dark": "#07060F"
+   },
+   "radius": 18,
+   "panel_alpha": 0.94,
+   "menu_label": "Menu",
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 40,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": []
+  },
+  {
+   "id": "lagoon",
+   "name": "Lagoon",
+   "art_look": true,
+   "sound": "nebula",
+   "accent": "#F7717F",
+   "accent2": "#46A6A3",
+   "accent3": "#A85D6B",
+   "bg": "#14181C",
+   "surface": "#212528",
+   "surface2": "#2C2F33",
+   "text": "#F2F0EC",
+   "sub": "#959595",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/lagoon.jpg",
+    "dark": "#14181C"
+   },
+   "art": "/usr/share/lucid/looks/art/lagoon.jpg",
+   "fonts": {
+    "title": "Syne Bold",
+    "ui": "Sora"
+   },
+   "frame": "stripe",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "left",
+     "height": 48,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Icon rail on the left, windows marked with a coral edge, still-water lines."
+  },
+  {
+   "id": "cloud-river",
+   "name": "Cloud River",
+   "art_look": true,
+   "sound": "sage",
+   "accent": "#02B9D5",
+   "accent2": "#FC7B98",
+   "accent3": "#1198B1",
+   "bg": "#11171A",
+   "surface": "#1E2427",
+   "surface2": "#292E31",
+   "text": "#F2F0EC",
+   "sub": "#949594",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/cloud-river.jpg",
+    "dark": "#11171A"
+   },
+   "art": "/usr/share/lucid/looks/art/cloud-river.jpg",
+   "fonts": {
+    "title": "Sora Light",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "float",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 30,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Thin top bar, frameless floating windows, a river of lines."
+  },
+  {
+   "id": "eclipse",
+   "name": "Eclipse",
+   "art_look": true,
+   "sound": "obsidian",
+   "accent": "#E46B7B",
+   "accent2": "#64ACA5",
+   "accent3": "#DE7C7E",
+   "bg": "#0B0B0C",
+   "surface": "#181819",
+   "surface2": "#232324",
+   "text": "#F2F0EC",
+   "sub": "#91908E",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/eclipse.jpg",
+    "dark": "#0B0B0C"
+   },
+   "art": "/usr/share/lucid/looks/art/eclipse.jpg",
+   "fonts": {
+    "title": "Instrument Serif",
+    "ui": "DM Sans"
+   },
+   "frame": "ticks",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "bigclock",
+     "anchor": "center"
+    },
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Centered top bar, corner-tick frames, a big clock under the eclipse."
+  },
+  {
+   "id": "third-eye",
+   "name": "Third Eye",
+   "art_look": true,
+   "sound": "overclock",
+   "accent": "#FCBD24",
+   "accent2": "#D02B61",
+   "accent3": "#0A8B97",
+   "bg": "#111318",
+   "surface": "#1E2025",
+   "surface2": "#292B2F",
+   "text": "#F2F0EC",
+   "sub": "#949393",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/third-eye.jpg",
+    "dark": "#111318"
+   },
+   "art": "/usr/share/lucid/looks/art/third-eye.jpg",
+   "fonts": {
+    "title": "Bebas Neue",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "band",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Bold gold band on every window, poster lettering, an iris on the desktop."
+  },
+  {
+   "id": "sun-garden",
+   "name": "Sun Garden",
+   "art_look": true,
+   "sound": "emerald",
+   "accent": "#E1977F",
+   "accent2": "#539F99",
+   "accent3": "#9B9383",
+   "bg": "#141518",
+   "surface": "#212225",
+   "surface2": "#2C2C2F",
+   "text": "#F2F0EC",
+   "sub": "#959493",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/sun-garden.jpg",
+    "dark": "#141518"
+   },
+   "art": "/usr/share/lucid/looks/art/sun-garden.jpg",
+   "fonts": {
+    "title": "Fraunces SemiBold",
+    "ui": "Sora"
+   },
+   "frame": "double",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right",
+     "clock": true
+    }
+   ],
+   "about": "Garden-deck bar, double-line frames, warm serif titles."
+  },
+  {
+   "id": "city-eye",
+   "name": "City Eye",
+   "art_look": true,
+   "sound": "arctic",
+   "accent": "#4195C1",
+   "accent2": "#D96F99",
+   "accent3": "#D6AE8F",
+   "bg": "#131B22",
+   "surface": "#20282E",
+   "surface2": "#2B3238",
+   "text": "#F2F0EC",
+   "sub": "#949797",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/city-eye.jpg",
+    "dark": "#131B22"
+   },
+   "art": "/usr/share/lucid/looks/art/city-eye.jpg",
+   "fonts": {
+    "title": "Big Shoulders Display ExtraBold",
+    "ui": "Archivo Narrow Medium"
+   },
+   "frame": "tabs",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 34,
+     "left": [
+      "menu"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    },
+    {
+     "pos": "right",
+     "height": 48,
+     "left": [
+      "windows"
+     ],
+     "center": [],
+     "right": []
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "center-right"
+    }
+   ],
+   "about": "Top bar plus a right rail, tabbed windows, tall city lettering."
+  },
+  {
+   "id": "lagoon-dusk",
+   "name": "Lagoon Dusk",
+   "art_look": true,
+   "sound": "dream-deck",
+   "accent": "#FA9175",
+   "accent2": "#5BA297",
+   "accent3": "#C07175",
+   "bg": "#12161A",
+   "surface": "#1F2327",
+   "surface2": "#2A2D31",
+   "text": "#F2F0EC",
+   "sub": "#949494",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/lagoon-dusk.jpg",
+    "dark": "#12161A"
+   },
+   "art": "/usr/share/lucid/looks/art/lagoon-dusk.jpg",
+   "fonts": {
+    "title": "Krona One",
+    "ui": "DM Sans"
+   },
+   "frame": "notch",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Floating top strip, cut-corner windows, dusk bands."
+  },
+  {
+   "id": "twin-moons",
+   "name": "Twin Moons",
+   "art_look": true,
+   "sound": "night-drive",
+   "accent": "#CD677A",
+   "accent2": "#6D959B",
+   "accent3": "#C9A391",
+   "bg": "#141210",
+   "surface": "#211F1D",
+   "surface2": "#2C2A28",
+   "text": "#F2F0EC",
+   "sub": "#959390",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/twin-moons.jpg",
+    "dark": "#141210"
+   },
+   "art": "/usr/share/lucid/looks/art/twin-moons.jpg",
+   "fonts": {
+    "title": "Saira Condensed SemiBold",
+    "ui": "Sora"
+   },
+   "frame": "edge-right",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Bar split in two, condensed titles, two moons over the peaks."
+  },
+  {
+   "id": "holo-wave",
+   "name": "Holo Wave",
+   "art_look": true,
+   "sound": "stealth",
+   "accent": "#90DCE1",
+   "accent2": "#BF9DC0",
+   "accent3": "#D2C9CD",
+   "bg": "#0A0908",
+   "surface": "#171716",
+   "surface2": "#222221",
+   "text": "#F2F0EC",
+   "sub": "#918F8C",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/holo-wave.jpg",
+    "dark": "#0A0908"
+   },
+   "art": "/usr/share/lucid/looks/art/holo-wave.jpg",
+   "fonts": {
+    "title": "Space Grotesk Medium",
+    "ui": "IBM Plex Mono"
+   },
+   "frame": "mono",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "right",
+     "height": 48,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Rail on the right, typewriter labels, chrome wave lines."
+  },
+  {
+   "id": "prism-tower",
+   "name": "Prism Tower",
+   "art_look": true,
+   "sound": "crimson-ops",
+   "accent": "#64A88F",
+   "accent2": "#B57075",
+   "accent3": "#B59B73",
+   "bg": "#060707",
+   "surface": "#141515",
+   "surface2": "#1F2020",
+   "text": "#F2F0EC",
+   "sub": "#8F8E8C",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/prism-tower.jpg",
+    "dark": "#060707"
+   },
+   "art": "/usr/share/lucid/looks/art/prism-tower.jpg",
+   "fonts": {
+    "title": "Oxanium SemiBold",
+    "ui": "Sora"
+   },
+   "frame": "spectrum",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 40,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Top bar, a spectrum stripe on every window, line-drawn towers."
+  },
+  {
+   "id": "glass-glyph",
+   "name": "Glass Glyph",
+   "art_look": true,
+   "sound": "command-deck",
+   "accent": "#A79BD0",
+   "accent2": "#6FC3C8",
+   "accent3": "#765678",
+   "bg": "#02050B",
+   "surface": "#101318",
+   "surface2": "#1B1E23",
+   "text": "#F2F0EC",
+   "sub": "#8D8D8E",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/glass-glyph.jpg",
+    "dark": "#02050B"
+   },
+   "art": "/usr/share/lucid/looks/art/glass-glyph.jpg",
+   "fonts": {
+    "title": "Major Mono Display",
+    "ui": "JetBrains Mono"
+   },
+   "frame": "brackets",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "left",
+     "height": 48,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Code-style letters, corner-bracket frames, a glowing grid."
+  },
+  {
+   "id": "geo-cloud",
+   "name": "Geo Cloud",
+   "art_look": true,
+   "sound": "nebula",
+   "accent": "#43BCD5",
+   "accent2": "#C284B4",
+   "accent3": "#62789F",
+   "bg": "#0E0E0D",
+   "surface": "#1B1B1A",
+   "surface2": "#262625",
+   "text": "#F2F0EC",
+   "sub": "#92918E",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/geo-cloud.jpg",
+    "dark": "#0E0E0D"
+   },
+   "art": "/usr/share/lucid/looks/art/geo-cloud.jpg",
+   "fonts": {
+    "title": "Chakra Petch SemiBold",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "notch2",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Angled bar ends, double cut corners, diamond picture frame."
+  },
+  {
+   "id": "night-bird",
+   "name": "Night Bird",
+   "art_look": true,
+   "sound": "sage",
+   "accent": "#F1A331",
+   "accent2": "#F35168",
+   "accent3": "#0C8086",
+   "bg": "#0B0A0B",
+   "surface": "#181718",
+   "surface2": "#232223",
+   "text": "#F2F0EC",
+   "sub": "#918F8E",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/night-bird.jpg",
+    "dark": "#0B0A0B"
+   },
+   "art": "/usr/share/lucid/looks/art/night-bird.jpg",
+   "fonts": {
+    "title": "Syne ExtraBold",
+    "ui": "DM Sans"
+   },
+   "frame": "solid",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 42,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Solid color bars, heavy titles, wing chevrons."
+  },
+  {
+   "id": "dream-hand",
+   "name": "Dream Hand",
+   "art_look": true,
+   "sound": "obsidian",
+   "accent": "#8ABDD6",
+   "accent2": "#CD94BA",
+   "accent3": "#A683B3",
+   "bg": "#19191B",
+   "surface": "#262628",
+   "surface2": "#303032",
+   "text": "#F2F0EC",
+   "sub": "#979694",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/dream-hand.jpg",
+    "dark": "#19191B"
+   },
+   "art": "/usr/share/lucid/looks/art/dream-hand.jpg",
+   "fonts": {
+    "title": "DM Serif Display",
+    "ui": "Sora Light"
+   },
+   "frame": "minimal",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Corner blocks instead of a bar, quiet frames, soft contour lines."
+  },
+  {
+   "id": "many-eyes",
+   "name": "Many Eyes",
+   "art_look": true,
+   "sound": "overclock",
+   "accent": "#F78282",
+   "accent2": "#4C8CA8",
+   "accent3": "#D35A85",
+   "bg": "#0C0E1A",
+   "surface": "#191B27",
+   "surface2": "#242631",
+   "text": "#F2F0EC",
+   "sub": "#919194",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/many-eyes.jpg",
+    "dark": "#0C0E1A"
+   },
+   "art": "/usr/share/lucid/looks/art/many-eyes.jpg",
+   "fonts": {
+    "title": "Tomorrow Medium",
+    "ui": "DM Sans"
+   },
+   "frame": "status",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "left",
+     "height": 48,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Rail with status dots, live-status window titles, a field of eyes."
+  },
+  {
+   "id": "jungle-sun",
+   "name": "Jungle Sun",
+   "art_look": true,
+   "sound": "emerald",
+   "accent": "#EE8E6F",
+   "accent2": "#7AAB84",
+   "accent3": "#E3727E",
+   "bg": "#15171A",
+   "surface": "#222427",
+   "surface2": "#2C2E31",
+   "text": "#F2F0EC",
+   "sub": "#959594",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/jungle-sun.jpg",
+    "dark": "#15171A"
+   },
+   "art": "/usr/share/lucid/looks/art/jungle-sun.jpg",
+   "fonts": {
+    "title": "Archivo Narrow Medium",
+    "ui": "Sora"
+   },
+   "frame": "sidebar",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    },
+    {
+     "mode": "clock",
+     "anchor": "bottom-left"
+    }
+   ],
+   "about": "Bottom bar plus a left widget column, side-panel windows, tall grass."
+  },
+  {
+   "id": "gray-glyph",
+   "name": "Gray Glyph",
+   "art_look": true,
+   "sound": "arctic",
+   "accent": "#E288B3",
+   "accent2": "#6C9AA6",
+   "accent3": "#AEA2BA",
+   "bg": "#1C1F28",
+   "surface": "#282B34",
+   "surface2": "#33353E",
+   "text": "#F2F0EC",
+   "sub": "#98989A",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/gray-glyph.jpg",
+    "dark": "#1C1F28"
+   },
+   "art": "/usr/share/lucid/looks/art/gray-glyph.jpg",
+   "fonts": {
+    "title": "IBM Plex Mono",
+    "ui": "DM Sans"
+   },
+   "frame": "grid",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 28,
+     "left": [
+      "menu"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    },
+    {
+     "pos": "bottom",
+     "height": 34,
+     "left": [],
+     "center": [
+      "windows"
+     ],
+     "right": []
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Hairline bars top and bottom, ruled windows, an isometric grid."
+  },
+  {
+   "id": "sky-collage",
+   "name": "Sky Collage",
+   "art_look": true,
+   "sound": "dream-deck",
+   "accent": "#F4858B",
+   "accent2": "#ECDE88",
+   "accent3": "#7CC1B2",
+   "bg": "#121210",
+   "surface": "#1F1F1D",
+   "surface2": "#2A2A28",
+   "text": "#F2F0EC",
+   "sub": "#949390",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/sky-collage.jpg",
+    "dark": "#121210"
+   },
+   "art": "/usr/share/lucid/looks/art/sky-collage.jpg",
+   "fonts": {
+    "title": "Anton",
+    "ui": "DM Sans"
+   },
+   "frame": "offset",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Color-block app tabs, cut-paper shadows, collage shapes."
+  },
+  {
+   "id": "dreamstate",
+   "name": "Dreamstate",
+   "art_look": true,
+   "sound": "night-drive",
+   "accent": "#EC7C9C",
+   "accent2": "#8FDCC6",
+   "accent3": "#F6B98E",
+   "bg": "#0E0D10",
+   "surface": "#1B1A1D",
+   "surface2": "#262528",
+   "text": "#F2F0EC",
+   "sub": "#929190",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/dreamstate.jpg",
+    "dark": "#0E0D10"
+   },
+   "art": "/usr/share/lucid/looks/art/dreamstate.jpg",
+   "fonts": {
+    "title": "Unbounded SemiBold",
+    "ui": "DM Sans"
+   },
+   "frame": "holo",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Inset bar, glowing window edges, Dream City wall to wall."
+  },
+  {
+   "id": "night-blocks",
+   "name": "Night Blocks",
+   "art_look": true,
+   "sound": "stealth",
+   "accent": "#78B1AA",
+   "accent2": "#D5B098",
+   "accent3": "#9C787A",
+   "bg": "#111110",
+   "surface": "#1E1E1D",
+   "surface2": "#292928",
+   "text": "#F2F0EC",
+   "sub": "#949290",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/night-blocks.jpg",
+    "dark": "#111110"
+   },
+   "art": "/usr/share/lucid/looks/art/night-blocks.jpg",
+   "fonts": {
+    "title": "Rajdhani SemiBold",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "block-title",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Corner blocks, block-label titles, Night Blocks wall to wall."
+  },
+  {
+   "id": "bloom",
+   "name": "Bloom",
+   "art_look": true,
+   "sound": "crimson-ops",
+   "accent": "#C59B88",
+   "accent2": "#8DAF98",
+   "accent3": "#B1AFBE",
+   "bg": "#16171F",
+   "surface": "#23242B",
+   "surface2": "#2D2E35",
+   "text": "#F2F0EC",
+   "sub": "#969596",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/bloom.jpg",
+    "dark": "#16171F"
+   },
+   "art": "/usr/share/lucid/looks/art/bloom.jpg",
+   "fonts": {
+    "title": "Cardo",
+    "ui": "Sora"
+   },
+   "frame": "translucent",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Centered top bar, see-through windows, Bloom wall to wall."
+  },
+  {
+   "id": "midnight",
+   "name": "Midnight",
+   "art_look": true,
+   "sound": "command-deck",
+   "accent": "#8F7BFF",
+   "accent2": "#4D3BB8",
+   "accent3": "#A595FF",
+   "bg": "#0B0918",
+   "surface": "#181725",
+   "surface2": "#23222F",
+   "text": "#F2F0EC",
+   "sub": "#918F93",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/midnight.jpg",
+    "dark": "#0B0918"
+   },
+   "art": "/usr/share/lucid/looks/art/midnight.jpg",
+   "fonts": {
+    "title": "Michroma",
+    "ui": "DM Sans"
+   },
+   "frame": "violet",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 40,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Lucid's violet and Michroma letters, sharpened, with orbit lines."
+  },
+  {
+   "id": "indigo-gold",
+   "name": "Indigo Gold",
+   "art_look": true,
+   "sound": "nebula",
+   "accent": "#E39A0B",
+   "accent2": "#A56338",
+   "accent3": "#F6EBD9",
+   "bg": "#120B24",
+   "surface": "#1F1830",
+   "surface2": "#2A233A",
+   "text": "#F2F0EC",
+   "sub": "#949098",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/indigo-gold.jpg",
+    "dark": "#120B24"
+   },
+   "art": "/usr/share/lucid/looks/art/indigo-gold.jpg",
+   "fonts": {
+    "title": "Montserrat Medium",
+    "ui": "DM Sans"
+   },
+   "frame": "gold-top",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Gold deck bar, gold-topped windows, terraces under a gold sun."
+  },
+  {
+   "id": "red-block",
+   "name": "Red Block",
+   "art_look": true,
+   "sound": "sage",
+   "accent": "#D7322E",
+   "accent2": "#E9E1D1",
+   "accent3": "#E9E1D1",
+   "bg": "#0E0C0B",
+   "surface": "#1B1918",
+   "surface2": "#262423",
+   "text": "#F2F0EC",
+   "sub": "#92908E",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/red-block.jpg",
+    "dark": "#0E0C0B"
+   },
+   "art": "/usr/share/lucid/looks/art/red-block.jpg",
+   "fonts": {
+    "title": "Archivo Black",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "slash",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "right",
+     "height": 48,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "bigclock",
+     "anchor": "center"
+    },
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Poster-style blocks: a red wedge on every window, black beams, heavy type."
+  },
+  {
+   "id": "pink-city",
+   "name": "Pink City",
+   "art_look": true,
+   "sound": "obsidian",
+   "accent": "#F08CB5",
+   "accent2": "#3FB8C9",
+   "accent3": "#F6A25E",
+   "bg": "#101820",
+   "surface": "#1D252C",
+   "surface2": "#282F36",
+   "text": "#F2F0EC",
+   "sub": "#939596",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/pink-city.jpg",
+    "dark": "#101820"
+   },
+   "art": "/usr/share/lucid/looks/art/pink-city.jpg",
+   "fonts": {
+    "title": "Outfit Medium",
+    "ui": "Sora"
+   },
+   "frame": "stack",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right",
+     "clock": true
+    }
+   ],
+   "about": "Stacked-floor windows like little buildings, a floating top strip, an isometric dream city."
+  }
+ ]
 }

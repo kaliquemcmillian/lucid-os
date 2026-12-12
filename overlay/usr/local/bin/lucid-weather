@@ -43,6 +43,12 @@ def save(path, d):
 
 
 def location():
+    # Settings › Privacy & security › Weather finds your town (off: no lookup at all)
+    try:
+        if json.load(open(os.path.expanduser("~/.config/lucid/privacy.json"))).get("weather_location", True) is False:
+            return None
+    except Exception:
+        pass
     try:
         old = json.load(open(LOC))
         if time.time() - old.get("at", 0) < 6 * 3600:
@@ -71,6 +77,13 @@ def main():
         old = None
     loc = location()
     if not loc:
+        try:
+            off = json.load(open(os.path.expanduser("~/.config/lucid/privacy.json"))).get("weather_location", True) is False
+        except Exception:
+            off = False
+        if off:
+            save(CACHE, {"ok": False, "error": "Weather location is off (Settings › Privacy & security).", "at": time.time()})
+            return 1
         if not (old and old.get("ok")):
             save(CACHE, {"ok": False, "error": "Couldn't find your town. Check the internet.", "at": time.time()})
         return 1

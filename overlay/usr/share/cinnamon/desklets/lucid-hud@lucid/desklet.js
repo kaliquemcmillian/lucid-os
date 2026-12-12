@@ -88,6 +88,7 @@ class LucidHud extends Desklet.Desklet {
         try { cfg = JSON.parse(raw).items[this.id] || {}; } catch (e) {}
         this.mode = cfg.mode || "stats";
         this.anchor = cfg.anchor || "top-right";
+        this.cfg = cfg;
         this.lastCpu = null;
         this.labels = {};
         this.ifc = new Gio.Settings({schema_id: "org.cinnamon.desktop.interface"});
@@ -149,6 +150,11 @@ class LucidHud extends Desklet.Desklet {
             if (menus && menus.length) { menus[0].menu.toggle(); return; }
         } catch (e) {}
         Util.spawnCommandLine("lucid-settings");
+    }
+
+    fontStyle(pt) {
+        let f = (this.cfg && this.cfg.font) ? "font-family: '" + this.cfg.font.replace(/'/g, "") + "'; " : "";
+        return f + "font-size: " + pt + "pt;";
     }
 
     build() {
@@ -220,6 +226,30 @@ class LucidHud extends Desklet.Desklet {
             }
             grid.add_child(row);
             r.add_child(grid);
+        } else if (m === "artboard") {
+            // The look's own art, shown whole in a tall spot (sharp corners). Click it to change your look.
+            let W = 240, H = 360;
+            try {
+                let [fmt, iw, ih] = imports.gi.GdkPixbuf.Pixbuf.get_file_info(this.cfg.art || "");
+                if (iw && ih) H = Math.round(W * ih / iw);
+            } catch (e) {}
+            let card = new St.BoxLayout({vertical: true, style: "spacing: 10px;"});
+            let art = new St.Button({reactive: true, style: "width: " + W + "px; height: " + H + "px; border: 1px solid rgba(255,255,255,0.14); " +
+                "background-image: url(\"" + (this.cfg.art || "") + "\"); background-size: " + W + "px " + H + "px; border-radius: 0;"});
+            art.connect("clicked", () => Util.spawnCommandLine("lucid-your-look"));
+            card.add_child(art);
+            if (this.cfg.clock) {
+                this.labels.clock = new St.Label({text: "", style_class: "lucid-hud-big", style: this.fontStyle(34)});
+                this.labels.date = new St.Label({text: "", style_class: "lucid-hud-k lucid-hud-acc"});
+                card.add_child(this.labels.clock); card.add_child(this.labels.date);
+            }
+            r.add_child(card);
+        } else if (m === "bigclock") {
+            this.labels.clock = new St.Label({text: "", style_class: "lucid-hud-big", style: this.fontStyle(96) + " text-align: center;"});
+            this.labels.date = new St.Label({text: "", style_class: "lucid-hud-k lucid-hud-acc", style: "text-align: center;"});
+            this.labels.clock.set_x_align(Clutter.ActorAlign.CENTER);
+            this.labels.date.set_x_align(Clutter.ActorAlign.CENTER);
+            r.add_child(this.labels.clock); r.add_child(this.labels.date);
         } else if (m === "arc") {
             let W = 300;
             let area = new St.Widget({style: "width: " + W + "px; height: " + W + "px;"});
@@ -287,6 +317,7 @@ class LucidHud extends Desklet.Desklet {
             if (a.indexOf("right") >= 0) x = wa.x + wa.width - w - M;
             if (a.indexOf("bottom") >= 0) y = wa.y + wa.height - h - M;
             if (a === "center-right") y = wa.y + Math.round((wa.height - h) / 2);
+            if (a === "center") { x = wa.x + Math.round((wa.width - w) / 2); y = wa.y + Math.round((wa.height - h) / 2); }
             if (this.mode === "arc") { x = wa.x; y = wa.y + wa.height - h; }
             if (this.mode === "ticker") { x = wa.x; y = wa.y + wa.height - h; this.root.get_children()[0].set_width(wa.width); }
             this.actor.set_position(Math.round(x), Math.round(y));

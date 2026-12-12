@@ -1,680 +1,719 @@
 {
-  "updates": [
-    {
-      "id": 34,
-      "date": "Dec 11, 2026",
-      "title": "The right time, with Windows too",
-      "items": [
-        "When Windows is on the same computer, Lucid now saves the built-in clock the way Windows does, so the time no longer jumps hours when you switch between them.",
-        "Settings › Time & language › Share the clock with Windows: Automatic (finds Windows on any drive), Always or Never.",
-        "If your time zone was never set, Lucid asks you to pick it once at sign-in. Nothing is looked up online.",
-        "Claude can set your time zone for you too, after you press OK on screen."
-      ]
-    },
-    {
-      "id": 33,
-      "date": "Dec 11, 2026",
-      "title": "Lucid Reader and your welcome letter",
-      "items": [
-        "The PDF viewer is now Lucid Reader, in Lucid's own midnight and violet look, with its own icon.",
-        "Double-click any PDF and it opens in Lucid Reader. It also reads comics (CBZ, CBR) and other documents.",
-        "Lucid wrote you a welcome letter: Welcome › Read your welcome letter. New accounts find it in Documents too."
-      ]
-    },
-    {
-      "id": 32,
-      "date": "Dec 11, 2026",
-      "title": "Lucid cleans up after itself",
-      "items": [
-        "Every Lucid update now cleans up after itself: apps Lucid no longer comes with, program parts nothing uses anymore, old kernels, downloaded install files, unused Flatpak parts and system logs older than 4 weeks.",
-        "This update removes the creative apps Lucid used to come with: GIMP, Inkscape, Kdenlive, darktable, Shotcut, OBS, Audacity, Krita, Blender and HandBrake. PDFs open in your browser.",
-        "Your files and each app's settings are never touched. Only the apps are removed.",
-        "Lucid checks each removal first: if taking an app out would pull something else in or take something else with it, the app stays and Lucid tells you which one.",
-        "Want one back? OBS, Audacity, Krita, Blender, Shotcut and HandBrake are one tap away in Welcome › Your Apps, next to PhotoCraft, VectorCraft, FilmCraft, LightCraft and PdfCraft. Anything you put back yourself stays.",
-        "See what was cleaned and how much space came back in Settings › Storage, where you can also turn this off or clean up now."
-      ]
-    },
-    {
-      "id": 31,
-      "date": "Dec 11, 2026",
-      "title": "Lucid's voices",
-      "items": [
-        "Lucid has its own voices: Malik, John and Joe, and Simone, Norma and Kristin.",
-        "Malik, John and Simone are brand-new voices made for Lucid. John speaks with an easy country pace, and Norma with a North Indian accent.",
-        "Pick one in Settings › Accessibility › Lucid's voice, and press Play a sample to hear it.",
-        "The voices run on this computer, with no internet. Nothing you have read out loud is sent anywhere.",
-        "Claude can change Lucid's voice for you too, after you press OK on screen."
-      ]
-    },
-    {
-      "id": 30,
-      "date": "Dec 11, 2026",
-      "title": "Move in from another Linux",
-      "items": [
-        "Lucid Transfer now brings everything over from Linux Mint, Ubuntu, Pop!_OS, Debian or Fedora.",
-        "Same computer: if your old Linux is on another drive, Lucid finds it and brings everything straight over. It only reads, so your old Linux isn't changed.",
-        "Another computer: Lucid Transfer for Linux (a .deb for Mint, Ubuntu, Pop!_OS and Debian, an .rpm for Fedora) packs everything onto a USB or external drive.",
-        "Comes over: your folders, the other folders you made, app settings, browsers with bookmarks, passwords and open tabs, Steam games with their Proton saves, Wi-Fi and wallpaper.",
-        "Your apps: Lucid checks your old app list and gets back the ones it doesn't have yet in one tap.",
-        "Your keys (SSH, GPG and saved passwords) only come if you turn them on, and are locked with a code on the drive.",
-        "Nothing is lost: where Lucid already had a file or setting, its copy is kept beside yours."
-      ]
-    },
-    {
-      "id": 29,
-      "date": "Dec 11, 2026",
-      "title": "Faster Lucid, Lucid Bluetooth and one-tap apps",
-      "items": [
-        "Speed: open apps faster, smooth under load, Settings and Welcome ready instantly, compressed memory, smoother games. Each one has its own switch in Settings › System › Speed.",
-        "Background: see everything Lucid runs on its own and turn any of it off. Settings › System › Background.",
-        "Lucid Bluetooth: a new Bluetooth page with Keep connected (reconnects in seconds), Use as my speaker, battery levels and easy pairing for old and new devices.",
-        "Bluetooth stays connected: no power saving on the Bluetooth chip, no fighting with Wi-Fi, and speakers stay on music-quality sound.",
-        "Bluetooth security: hidden except while you add a device, nothing pairs unless you say yes, a private changing address, and an optional Strict security switch.",
-        "Display: everything is in Settings › Display now, including rotating screens, where each screen sits, mirroring and the main screen.",
-        "Lighter download: creative apps are now one tap away in Welcome › Your Apps. PhotoCraft, VectorCraft, FilmCraft, LightCraft and PdfCraft from ArtCraft, plus OBS, Audacity, Krita, Blender, Shotcut and HandBrake.",
-        "Welcome: Next and Back walk you through every page, and Claude is first in Your Apps.",
-        "Lucid Doctor checks speed too: memory, power mode, startup time and programs using a lot of the processor.",
-        "Fixed: Task Manager didn't open."
-      ]
-    },
-    {
-      "id": 28,
-      "date": "Dec 11, 2026",
-      "title": "Claude in Lucid",
-      "items": [
-        "Get Claude in one tap: Lucid installs the official Claude app from Anthropic and connects it to your Lucid tools. Find it in Welcome › Your Apps, or search Claude.",
-        "Lucid tools for Claude: Claude can check your devices, Bluetooth, USB, graphics, games, logs and settings, and fix things.",
-        "Claude always asks your OK on Lucid's own screen before it changes anything. Admin changes still ask for your password.",
-        "Ask Claude from Lucid Doctor and Report a problem: your report is copied, ready to paste into Claude."
-      ]
-    },
-    {
-      "id": 27,
-      "date": "Dec 10, 2026",
-      "title": "Notification history and desktop icons",
-      "items": [
-        "Missed a notification? Lucid keeps a history you can search, in Settings › System › Notifications. It stays on this computer, and only you can read it.",
-        "Type in Lucid Spaces to find old notifications too.",
-        "Choose how long pop-ups stay on screen, from 4 seconds to 1 minute.",
-        "Desktop icons like Linux Mint: show Computer, Home folder, Trash, Drives and Network on your desktop. Settings › Personalization.",
-        "Search Trash or Recycle Bin to open it."
-      ]
-    },
-    {
-      "id": 26,
-      "date": "Dec 10, 2026",
-      "title": "Search everything, a solid menu choice and a shorter What's New",
-      "items": [
-        "Search finds everything in Lucid: every setting, every look, every Welcome page, features and hotkeys. Type in Lucid Spaces or in Settings.",
-        "Pick a look from search: type its name, like Command Deck, and choose it.",
-        "See-through menu choice in Settings › Personalization: glass with a soft shadow, or solid.",
-        "What's New shows the newest update and the two before it. Older ones move to the Update archive."
-      ]
-    },
-    {
-      "id": 25,
-      "date": "Dec 10, 2026",
-      "title": "Home Tunnel, VPNs, a faster menu and an Animations switch",
-      "items": [
-        "Home Tunnel: a locked tunnel from your devices to your home internet. Use it on public Wi-Fi, and reach your home computer and files from anywhere. You own both ends. Settings › Network & internet › VPN & Home Tunnel.",
-        "Pair a device with a one-time code while you're on your home Wi-Fi. Each device keeps its own key and never sends it.",
-        "Home Tunnel rests by itself while you're on your home Wi-Fi and turns back on when you leave.",
-        "VPNs: add the file your VPN company gave you (.conf or .ovpn) and turn it on or off with one switch.",
-        "Lucid Spaces opens faster and smoother, especially on built-in graphics.",
-        "Animations switch in Settings › Personalization: turn it off and everything appears instantly."
-      ]
-    },
-    {
-      "id": 24,
-      "date": "Dec 10, 2026",
-      "title": "Three styles for your display screens",
-      "items": [
-        "Pick how Super+P and Settings › Display look: Cinema, Console or Gallery. The choice is at the top of Settings › Display.",
-        "Cinema: your own wallpaper on every screen picture, a big screen preview and Picture / Motion / Color / Monitor tabs.",
-        "Console: clear keys for Super+P, and dials with big numbers for refresh rate, screen size, Lucid size and night light.",
-        "Gallery: frosted glass over your wallpaper, with big type and a clean list of your screen's settings."
-      ]
-    },
-    {
-      "id": 23,
-      "date": "Dec 10, 2026",
-      "title": "Lucid Spaces menu and new display screens",
-      "items": [
-        "Lucid Spaces, Lucid's own menu: Create, Play and Everyday side by side, with search, your recent files, Lucid's quick actions and power. Press Super or click the Lucid L.",
-        "Start typing as soon as it opens to search every app.",
-        "Super+P Display Modes has a new look: a wide sheet with a picture and a short line for each way to use your screens.",
-        "Settings › Display is redesigned: your screens drawn to scale at the top, then Picture, Size, Motion, Color and Monitor sections."
-      ]
-    },
-    {
-      "id": 22,
-      "date": "Dec 10, 2026",
-      "title": "Display: smooth motion and color",
-      "items": [
-        "Always use the fastest refresh rate: a switch, so you can turn Lucid's automatic choice off.",
-        "Adaptive-Sync (FreeSync), the free VESA standard: an on/off switch for screens that support it.",
-        "10-bit color for smoother gradients when editing. If a screen can't start with it, Lucid turns it back off.",
-        "Color profiles: pick one for each screen, or add a profile file from your screen's maker or a calibrator.",
-        "Monitor controls (VESA DDC/CI): change an external monitor's brightness, contrast and color from Settings.",
-        "Lucid Game Mode (HDR) on the sign-in screen: HDR games on HDR screens with AMD graphics."
-      ]
-    },
-    {
-      "id": 21,
-      "date": "Dec 10, 2026",
-      "title": "Mac-style window tiling",
-      "items": [
-        "Drag a window to the left or right edge for half the screen, or to a corner for a quarter.",
-        "Hold Alt while dragging a window to see every spot right away: halves, quarters, top, bottom and Fill.",
-        "Drag a tiled window away and it goes back to its own size.",
-        "Double-click a title bar to fill the screen.",
-        "Mac-style keys: Super+Alt+F fill, Super+Alt+C center, Super+Alt+B back to the size it had before."
-      ]
-    },
-    {
-      "id": 20,
-      "date": "Dec 10, 2026",
-      "title": "What's New",
-      "items": [
-        "What's New in Welcome: after every update, Lucid shows what changed.",
-        "A list of everything Lucid has, all in one place, with a button to open each part."
-      ]
-    },
-    {
-      "id": 19,
-      "date": "Dec 10, 2026",
-      "title": "Moving in from Windows or Mac",
-      "items": [
-        "Lucid Transfer: brings your files, Wi-Fi, wallpaper and Steam games from Windows or a Mac, and shows how to get each program back.",
-        "Bring my Windows or Start fresh: your old Windows with its programs (a slim clone), or a clean new Windows, in Lucid's Windows box.",
-        "The full Windows desktop opens inside a normal Lucid window. Ctrl+Alt+Enter switches to full screen and back.",
-        "Windows programs: Lucid keeps trying fixes until a program runs, and remembers what worked.",
-        "Mac box on Intel Macs: your Mac (from Time Machine) or a fresh macOS, in a Lucid window.",
-        "Get Lucid OS and Lucid Transfer for Mac are on the download page."
-      ]
-    },
-    {
-      "id": 18,
-      "date": "Dec 10, 2026",
-      "title": "Easier to find",
-      "items": [
-        "Press Super and type \"update\" to find Lucid Update, or \"sign-in\" for Sign-in options."
-      ]
-    },
-    {
-      "id": 17,
-      "date": "Dec 10, 2026",
-      "title": "Thunderbolt and stronger face sign-in",
-      "items": [
-        "USB4 and Thunderbolt like Windows: fast drives and DisplayPort screens, with a Settings page and an ask-first prompt for new devices.",
-        "Face sign-in turns on your camera's infrared light (like Windows Hello) and checks twice before letting you in."
-      ]
-    },
-    {
-      "id": 16,
-      "date": "Dec 10, 2026",
-      "title": "Snap layouts and two sizes",
-      "items": [
-        "Snap layouts like Windows 11: press Super+Z or drag a window to the top, then fill the rest with Snap Assist.",
-        "Two sizes: Lucid size (text, title bars, panel, buttons) and Screen size (the whole screen). Both in Welcome and Settings."
-      ]
-    },
-    {
-      "id": 15,
-      "date": "Dec 10, 2026",
-      "title": "Lucid Settings and widgets",
-      "items": [
-        "Lucid Settings, like Windows Settings, replaces the old system settings. Press Super+I.",
-        "Lucid Widgets: clock and weather, calendar and battery, notes and to-do, music and system. Super+W, or pin them to the desktop.",
-        "Screen capture is built into Lucid: Print Screen, Super+Shift+S, Super+Alt+R, Super+G.",
-        "Lucid hotkeys match Windows."
-      ]
-    },
-    {
-      "id": 14,
-      "date": "Dec 10, 2026",
-      "title": "PIN and face sign-in",
-      "items": [
-        "Sign in, unlock and approve admin prompts with a 4–8 digit PIN or your face.",
-        "Your saved passwords unlock too, kept safe by your computer's security chip.",
-        "Windows open smaller and always stay on screen."
-      ]
-    },
-    {
-      "id": 13,
-      "date": "Dec 10, 2026",
-      "title": "Task Manager, recorder and a roomier screen",
-      "items": [
-        "Lucid Task Manager: see what each app uses and end stuck apps. Ctrl+Shift+Esc.",
-        "Screen size slider to fit more on screen, with a keep-or-go-back check.",
-        "Compact by default: smaller text and tighter buttons, so more fits.",
-        "Screen recorder and screenshots."
-      ]
-    },
-    {
-      "id": 12,
-      "date": "Dec 10, 2026",
-      "title": "Boots straight in",
-      "items": [
-        "No more start-up menu: Lucid boots straight in, like Windows. Hold Shift if you ever need the menu.",
-        "The clock is set right before updates install.",
-        "Lucid Update says if anything didn't install, and tries it again next time."
-      ]
-    },
-    {
-      "id": 11,
-      "date": "Dec 10, 2026",
-      "title": "Game Mode",
-      "items": [
-        "Game Mode: Steam's big controller screen, as an app or a sign-in choice, with Switch to Desktop."
-      ]
-    },
-    {
-      "id": 10,
-      "date": "Dec 10, 2026",
-      "title": "Frozen apps",
-      "items": [
-        "Ctrl+Alt+Delete opens the system monitor. Ctrl+Alt+X lets you click a frozen window to close it."
-      ]
-    },
-    {
-      "id": 9,
-      "date": "Dec 10, 2026",
-      "title": "Starts on its own",
-      "items": [
-        "Lucid starts on its own after a good boot, without waiting at a menu."
-      ]
-    },
-    {
-      "id": 8,
-      "date": "Dec 10, 2026",
-      "title": "Games just work",
-      "items": [
-        "Steam games automatically get the Proton version players say works best, and Lucid switches if a game won't start."
-      ]
-    },
-    {
-      "id": 7,
-      "date": "Dec 10, 2026",
-      "title": "Report a problem",
-      "items": [
-        "Report a problem opens your email with the details filled in, ready to send to Lucid support.",
-        "Lucid Doctor checks sound and the clock correctly and fixes the clock on its own."
-      ]
-    },
-    {
-      "id": 6,
-      "date": "Dec 10, 2026",
-      "title": "Lucid Update",
-      "items": [
-        "One-click updates for installed computers, with a restore point made first. Lucid tells you when one is ready."
-      ]
-    },
-    {
-      "id": 5,
-      "date": "Dec 10, 2026",
-      "title": "Graphics",
-      "items": [
-        "Graphics settings: more memory for built-in AMD graphics, automatic power modes, and Sharper games (FSR)."
-      ]
-    },
-    {
-      "id": 4,
-      "date": "Dec 9, 2026",
-      "title": "Internet out of the box",
-      "items": [
-        "Wired internet works as soon as you plug in.",
-        "Menu text matches your style."
-      ]
-    },
-    {
-      "id": 3,
-      "date": "Dec 9, 2026",
-      "title": "Your Look",
-      "items": [
-        "Your Look: 12 styles with their own colors, and 12 sound sets."
-      ]
-    },
-    {
-      "id": 2,
-      "date": "Dec 9, 2026",
-      "title": "Welcome",
-      "items": [
-        "Lucid Welcome opens after install with your first steps, your apps and help.",
-        "Internet name lookups fixed, so websites open right away."
-      ]
-    },
-    {
-      "id": 1,
-      "date": "Dec 9, 2026",
-      "title": "Lucid OS 1.0",
-      "items": [
-        "The first Lucid: installer, boot animation, Lucid desktop and glass wallpaper.",
-        "Lucid sets itself up for your computer: graphics, screens, sound and restore points.",
-        "Windows in a box, the Windows program runner, Lucid Assistant (private AI on your computer), Lucid Doctor, Display Modes (Super+P) and the eGPU Center."
-      ]
-    }
-  ],
-  "features": [
-    {
-      "group": "Getting around",
-      "items": [
-        [
-          "Lucid Spaces (the menu)",
-          "Press Super: Create, Play and Everyday side by side. Start typing to search.",
-          ""
-        ],
-        [
-          "Lucid hotkeys",
-          "The same hotkeys as Windows. Full list in Help.",
-          "help"
-        ],
-        [
-          "Snap layouts",
-          "Super+Z or drag a window to the top, then Snap Assist fills the rest.",
-          ""
-        ],
-        [
-          "Mac-style tiling",
-          "Drag to an edge or corner, or hold Alt while dragging to pick any spot.",
-          ""
-        ],
-        [
-          "Widgets",
-          "Super+W, or pin them to the desktop.",
-          "lucid-widgets"
-        ],
-        [
-          "Windows that fit",
-          "New windows open smaller and always stay on screen.",
-          ""
-        ],
-        [
-          "Lucid size and Screen size",
-          "Make everything bigger or fit more on screen.",
-          "lucid-settings --page personalize"
-        ],
-        [
-          "Animations switch",
-          "Turn animations off for an instant feel. Settings › Personalization.",
-          "lucid-settings --page personalize"
-        ],
-        [
-          "Search everything",
-          "Type in Lucid Spaces or Settings to find any setting, look, page or hotkey.",
-          ""
-        ],
-        [
-          "See-through menu",
-          "Glass or solid Lucid Spaces. Settings › Personalization.",
-          "lucid-settings --page personalize"
-        ],
-        [
-          "Notification history",
-          "Search every notification you missed. Settings › System › Notifications.",
-          "lucid-settings --page notifications"
-        ],
-        [
-          "Desktop icons",
-          "Show Computer, Home, Trash, Drives and Network on the desktop.",
-          "lucid-settings --page personalize"
-        ],
-        [
-          "Claude in Lucid",
-          "The Claude app, connected to your Lucid tools. It fixes things with your OK.",
-          "lucid-claude"
-        ],
-        [
-          "Speed",
-          "Each speed boost has its own switch.",
-          "lucid-settings --page speed"
-        ],
-        [
-          "Background",
-          "Everything Lucid runs on its own, with a switch for each.",
-          "lucid-settings --page background"
-        ],
-        [
-          "Lucid Bluetooth",
-          "Keep connected, use as my speaker, strong and secure.",
-          "lucid-settings --page bluetooth"
-        ],
-        [
-          "One-tap apps",
-          "Creative apps, one tap away.",
-          "lucid-welcome --page apps"
-        ]
-      ]
-    },
-    {
-      "group": "Moving in",
-      "items": [
-        [
-          "Lucid Transfer",
-          "Bring your files, Wi-Fi, wallpaper, games and programs from Windows, a Mac or another Linux (Mint, Ubuntu, Pop!_OS, Fedora). From Linux it brings your app settings too.",
-          "lucid-settings --page transfer"
-        ]
-      ]
-    },
-    {
-      "group": "Lucid's voices",
-      "items": [
-        [
-          "Lucid's voice",
-          "Six voices that speak on this computer, no internet needed: Malik, John, Joe, Simone, Norma and Kristin.",
-          "lucid-settings --page accessibility"
-        ]
-      ]
-    },
-    {
-      "group": "Security and privacy",
-      "items": [
-        [
-          "PIN and face sign-in",
-          "For the sign-in screen, lock screen and admin prompts.",
-          "lucid-settings --page signin"
-        ],
-        [
-          "Saved passwords, sealed",
-          "Your computer's security chip keeps them safe and unlocks them with your PIN or face.",
-          "lucid-settings --page signin"
-        ],
-        [
-          "Firewall and lock screen",
-          "In Privacy & security.",
-          "lucid-settings --page privacy"
-        ],
-        [
-          "Restore points",
-          "Roll back if a change ever goes wrong. Made before every update.",
-          "lucid-settings --page privacy"
-        ],
-        [
-          "Thunderbolt protection",
-          "New Thunderbolt devices ask first.",
-          "lucid-settings --page thunderbolt"
-        ],
-        [
-          "Home Tunnel",
-          "A locked tunnel from your devices to your home internet. You own both ends.",
-          "lucid-settings --page vpn"
-        ],
-        [
-          "VPNs",
-          "Add any VPN from its file and turn it on with one switch.",
-          "lucid-settings --page vpn"
-        ]
-      ]
-    },
-    {
-      "group": "Apps, Windows and Mac",
-      "items": [
-        [
-          "App Store",
-          "Thousands of free apps in one click.",
-          "gnome-software"
-        ],
-        [
-          "Windows box",
-          "A full Windows desktop in a Lucid window, or Windows programs in their own windows.",
-          "lucid-windows"
-        ],
-        [
-          "Windows programs",
-          "Double-click an .exe. Lucid keeps trying fixes until it runs.",
-          ""
-        ],
-        [
-          "Mac box",
-          "macOS in a Lucid window, on Intel Macs only.",
-          ""
-        ]
-      ]
-    },
-    {
-      "group": "Creating",
-      "items": [
-        [
-          "DaVinci Resolve",
-          "One-click setup for your graphics card.",
-          "lucid-resolve-setup"
-        ],
-        [
-          "Video, photo and design",
-          "Kdenlive, Shotcut, OBS Studio, GIMP, Krita, Inkscape, Blender, darktable and HandBrake are built in.",
-          ""
-        ],
-        [
-          "Music and audio",
-          "Ardour, Audacity and low-latency audio, plus Windows plugins (VST) in Linux music apps.",
-          ""
-        ],
-        [
-          "Screen capture",
-          "Print Screen for screenshots and recordings.",
-          ""
-        ]
-      ]
-    },
-    {
-      "group": "Gaming",
-      "items": [
-        [
-          "Steam with automatic Proton",
-          "Each game gets the version that works best.",
-          "steam"
-        ],
-        [
-          "Game Mode",
-          "Steam's controller screen, as an app or at sign-in.",
-          ""
-        ],
-        [
-          "Graphics and Sharper games",
-          "Power modes, built-in graphics memory and FSR.",
-          "lucid-settings --page graphics"
-        ],
-        [
-          "Game Ready Check",
-          "Checks your computer for gaming.",
-          "lucid-games"
-        ],
-        [
-          "HDR in Game Mode",
-          "Pick Lucid Game Mode (HDR) on the sign-in screen.",
-          ""
-        ]
-      ]
-    },
-    {
-      "group": "Help and care",
-      "items": [
-        [
-          "Lucid Update",
-          "One-click updates with a restore point first.",
-          "lucid-settings --page update"
-        ],
-        [
-          "Lucid Doctor",
-          "Finds and fixes problems.",
-          "lucid-settings --page help"
-        ],
-        [
-          "Lucid Assistant",
-          "Your private AI helper, on your computer. Super+C.",
-          "lucid-assistant"
-        ],
-        [
-          "Lucid Task Manager",
-          "Ctrl+Shift+Esc.",
-          "lucid-task-manager"
-        ],
-        [
-          "Report a problem",
-          "Opens your email with the details filled in.",
-          "lucid-report-problem"
-        ]
-      ]
-    },
-    {
-      "group": "Your computer",
-      "items": [
-        [
-          "Set up for your computer",
-          "Graphics, screens and sound are set up on their own.",
-          ""
-        ],
-        [
-          "Display Modes",
-          "Super+P: Duplicate, Extend, Omni or one screen. Three looks to pick from.",
-          "lucid-display-modes"
-        ],
-        [
-          "USB4 and Thunderbolt",
-          "Fast drives and DisplayPort screens.",
-          "lucid-settings --page thunderbolt"
-        ],
-        [
-          "eGPU",
-          "External graphics cards.",
-          "lucid-settings --page graphics"
-        ],
-        [
-          "Display controls",
-          "Fastest refresh rate, Adaptive-Sync, 10-bit color, color profiles and monitor controls.",
-          "lucid-settings --page display"
-        ]
-      ]
-    },
-    {
-      "group": "Lucid cleans up after itself",
-      "items": [
-        [
-          "Clean up after every update",
-          "Removes what Lucid no longer needs after each update, and shows what it cleaned.",
-          "lucid-settings --page storage"
-        ]
-      ]
-    },
-    {
-      "group": "Lucid Reader",
-      "items": [
-        [
-          "Lucid Reader",
-          "Read PDFs, comics and documents in Lucid's look.",
-          "lucid-reader"
-        ]
-      ]
-    },
-    {
-      "group": "Welcome letter",
-      "items": [
-        [
-          "Your welcome letter",
-          "A letter from Lucid: what to know about your new computer.",
-          "lucid-reader /usr/share/lucid/welcome-letter.pdf"
-        ]
-      ]
-    }
-  ]
+ "updates": [
+  {
+   "id": 35,
+   "date": "Dec 12, 2026",
+   "title": "25 new looks, made from your art",
+   "items": [
+    "25 new looks, each with its own style: its own art, colors, letters, window frames, wallpaper and desktop widgets. Sharp corners and clean lines in all of them. Your 12 first looks are all still here.",
+    "Each look's art sits whole on your desktop. Click it to change your look. Some looks add a big centered clock.",
+    "Lucid Setup now walks you through everything before the install: your guide, your look, your name and picture, and your privacy.",
+    "16 account pictures to pick from, or use your own photo or the camera. Change it anytime in Settings › Accounts › Change your picture.",
+    "Your first sign-in after installing: your guide says hello, Welcome opens, and you can set up your PIN or face. They're set up after you sign in, never during the install.",
+    "New switch: Settings › Privacy & security › Weather finds your town. Off means no location lookup at all. Claude can switch it too, after you press OK on screen.",
+    "The art is screen-size only, with Kalique McMillian's signature and a hidden mark."
+   ]
+  },
+  {
+   "id": 34,
+   "date": "Dec 11, 2026",
+   "title": "The right time, with Windows too",
+   "items": [
+    "When Windows is on the same computer, Lucid now saves the built-in clock the way Windows does, so the time no longer jumps hours when you switch between them.",
+    "Settings › Time & language › Share the clock with Windows: Automatic (finds Windows on any drive), Always or Never.",
+    "If your time zone was never set, Lucid asks you to pick it once at sign-in. Nothing is looked up online.",
+    "Claude can set your time zone for you too, after you press OK on screen."
+   ]
+  },
+  {
+   "id": 33,
+   "date": "Dec 11, 2026",
+   "title": "Lucid Reader and your welcome letter",
+   "items": [
+    "The PDF viewer is now Lucid Reader, in Lucid's own midnight and violet look, with its own icon.",
+    "Double-click any PDF and it opens in Lucid Reader. It also reads comics (CBZ, CBR) and other documents.",
+    "Lucid wrote you a welcome letter: Welcome › Read your welcome letter. New accounts find it in Documents too."
+   ]
+  },
+  {
+   "id": 32,
+   "date": "Dec 11, 2026",
+   "title": "Lucid cleans up after itself",
+   "items": [
+    "Every Lucid update now cleans up after itself: apps Lucid no longer comes with, program parts nothing uses anymore, old kernels, downloaded install files, unused Flatpak parts and system logs older than 4 weeks.",
+    "This update removes the creative apps Lucid used to come with: GIMP, Inkscape, Kdenlive, darktable, Shotcut, OBS, Audacity, Krita, Blender and HandBrake. PDFs open in your browser.",
+    "Your files and each app's settings are never touched. Only the apps are removed.",
+    "Lucid checks each removal first: if taking an app out would pull something else in or take something else with it, the app stays and Lucid tells you which one.",
+    "Want one back? OBS, Audacity, Krita, Blender, Shotcut and HandBrake are one tap away in Welcome › Your Apps, next to PhotoCraft, VectorCraft, FilmCraft, LightCraft and PdfCraft. Anything you put back yourself stays.",
+    "See what was cleaned and how much space came back in Settings › Storage, where you can also turn this off or clean up now."
+   ]
+  },
+  {
+   "id": 31,
+   "date": "Dec 11, 2026",
+   "title": "Lucid's voices",
+   "items": [
+    "Lucid has its own voices: Malik, John and Joe, and Simone, Norma and Kristin.",
+    "Malik, John and Simone are brand-new voices made for Lucid. John speaks with an easy country pace, and Norma with a North Indian accent.",
+    "Pick one in Settings › Accessibility › Lucid's voice, and press Play a sample to hear it.",
+    "The voices run on this computer, with no internet. Nothing you have read out loud is sent anywhere.",
+    "Claude can change Lucid's voice for you too, after you press OK on screen."
+   ]
+  },
+  {
+   "id": 30,
+   "date": "Dec 11, 2026",
+   "title": "Move in from another Linux",
+   "items": [
+    "Lucid Transfer now brings everything over from Linux Mint, Ubuntu, Pop!_OS, Debian or Fedora.",
+    "Same computer: if your old Linux is on another drive, Lucid finds it and brings everything straight over. It only reads, so your old Linux isn't changed.",
+    "Another computer: Lucid Transfer for Linux (a .deb for Mint, Ubuntu, Pop!_OS and Debian, an .rpm for Fedora) packs everything onto a USB or external drive.",
+    "Comes over: your folders, the other folders you made, app settings, browsers with bookmarks, passwords and open tabs, Steam games with their Proton saves, Wi-Fi and wallpaper.",
+    "Your apps: Lucid checks your old app list and gets back the ones it doesn't have yet in one tap.",
+    "Your keys (SSH, GPG and saved passwords) only come if you turn them on, and are locked with a code on the drive.",
+    "Nothing is lost: where Lucid already had a file or setting, its copy is kept beside yours."
+   ]
+  },
+  {
+   "id": 29,
+   "date": "Dec 11, 2026",
+   "title": "Faster Lucid, Lucid Bluetooth and one-tap apps",
+   "items": [
+    "Speed: open apps faster, smooth under load, Settings and Welcome ready instantly, compressed memory, smoother games. Each one has its own switch in Settings › System › Speed.",
+    "Background: see everything Lucid runs on its own and turn any of it off. Settings › System › Background.",
+    "Lucid Bluetooth: a new Bluetooth page with Keep connected (reconnects in seconds), Use as my speaker, battery levels and easy pairing for old and new devices.",
+    "Bluetooth stays connected: no power saving on the Bluetooth chip, no fighting with Wi-Fi, and speakers stay on music-quality sound.",
+    "Bluetooth security: hidden except while you add a device, nothing pairs unless you say yes, a private changing address, and an optional Strict security switch.",
+    "Display: everything is in Settings › Display now, including rotating screens, where each screen sits, mirroring and the main screen.",
+    "Lighter download: creative apps are now one tap away in Welcome › Your Apps. PhotoCraft, VectorCraft, FilmCraft, LightCraft and PdfCraft from ArtCraft, plus OBS, Audacity, Krita, Blender, Shotcut and HandBrake.",
+    "Welcome: Next and Back walk you through every page, and Claude is first in Your Apps.",
+    "Lucid Doctor checks speed too: memory, power mode, startup time and programs using a lot of the processor.",
+    "Fixed: Task Manager didn't open."
+   ]
+  },
+  {
+   "id": 28,
+   "date": "Dec 11, 2026",
+   "title": "Claude in Lucid",
+   "items": [
+    "Get Claude in one tap: Lucid installs the official Claude app from Anthropic and connects it to your Lucid tools. Find it in Welcome › Your Apps, or search Claude.",
+    "Lucid tools for Claude: Claude can check your devices, Bluetooth, USB, graphics, games, logs and settings, and fix things.",
+    "Claude always asks your OK on Lucid's own screen before it changes anything. Admin changes still ask for your password.",
+    "Ask Claude from Lucid Doctor and Report a problem: your report is copied, ready to paste into Claude."
+   ]
+  },
+  {
+   "id": 27,
+   "date": "Dec 10, 2026",
+   "title": "Notification history and desktop icons",
+   "items": [
+    "Missed a notification? Lucid keeps a history you can search, in Settings › System › Notifications. It stays on this computer, and only you can read it.",
+    "Type in Lucid Spaces to find old notifications too.",
+    "Choose how long pop-ups stay on screen, from 4 seconds to 1 minute.",
+    "Desktop icons like Linux Mint: show Computer, Home folder, Trash, Drives and Network on your desktop. Settings › Personalization.",
+    "Search Trash or Recycle Bin to open it."
+   ]
+  },
+  {
+   "id": 26,
+   "date": "Dec 10, 2026",
+   "title": "Search everything, a solid menu choice and a shorter What's New",
+   "items": [
+    "Search finds everything in Lucid: every setting, every look, every Welcome page, features and hotkeys. Type in Lucid Spaces or in Settings.",
+    "Pick a look from search: type its name, like Command Deck, and choose it.",
+    "See-through menu choice in Settings › Personalization: glass with a soft shadow, or solid.",
+    "What's New shows the newest update and the two before it. Older ones move to the Update archive."
+   ]
+  },
+  {
+   "id": 25,
+   "date": "Dec 10, 2026",
+   "title": "Home Tunnel, VPNs, a faster menu and an Animations switch",
+   "items": [
+    "Home Tunnel: a locked tunnel from your devices to your home internet. Use it on public Wi-Fi, and reach your home computer and files from anywhere. You own both ends. Settings › Network & internet › VPN & Home Tunnel.",
+    "Pair a device with a one-time code while you're on your home Wi-Fi. Each device keeps its own key and never sends it.",
+    "Home Tunnel rests by itself while you're on your home Wi-Fi and turns back on when you leave.",
+    "VPNs: add the file your VPN company gave you (.conf or .ovpn) and turn it on or off with one switch.",
+    "Lucid Spaces opens faster and smoother, especially on built-in graphics.",
+    "Animations switch in Settings › Personalization: turn it off and everything appears instantly."
+   ]
+  },
+  {
+   "id": 24,
+   "date": "Dec 10, 2026",
+   "title": "Three styles for your display screens",
+   "items": [
+    "Pick how Super+P and Settings › Display look: Cinema, Console or Gallery. The choice is at the top of Settings › Display.",
+    "Cinema: your own wallpaper on every screen picture, a big screen preview and Picture / Motion / Color / Monitor tabs.",
+    "Console: clear keys for Super+P, and dials with big numbers for refresh rate, screen size, Lucid size and night light.",
+    "Gallery: frosted glass over your wallpaper, with big type and a clean list of your screen's settings."
+   ]
+  },
+  {
+   "id": 23,
+   "date": "Dec 10, 2026",
+   "title": "Lucid Spaces menu and new display screens",
+   "items": [
+    "Lucid Spaces, Lucid's own menu: Create, Play and Everyday side by side, with search, your recent files, Lucid's quick actions and power. Press Super or click the Lucid L.",
+    "Start typing as soon as it opens to search every app.",
+    "Super+P Display Modes has a new look: a wide sheet with a picture and a short line for each way to use your screens.",
+    "Settings › Display is redesigned: your screens drawn to scale at the top, then Picture, Size, Motion, Color and Monitor sections."
+   ]
+  },
+  {
+   "id": 22,
+   "date": "Dec 10, 2026",
+   "title": "Display: smooth motion and color",
+   "items": [
+    "Always use the fastest refresh rate: a switch, so you can turn Lucid's automatic choice off.",
+    "Adaptive-Sync (FreeSync), the free VESA standard: an on/off switch for screens that support it.",
+    "10-bit color for smoother gradients when editing. If a screen can't start with it, Lucid turns it back off.",
+    "Color profiles: pick one for each screen, or add a profile file from your screen's maker or a calibrator.",
+    "Monitor controls (VESA DDC/CI): change an external monitor's brightness, contrast and color from Settings.",
+    "Lucid Game Mode (HDR) on the sign-in screen: HDR games on HDR screens with AMD graphics."
+   ]
+  },
+  {
+   "id": 21,
+   "date": "Dec 10, 2026",
+   "title": "Mac-style window tiling",
+   "items": [
+    "Drag a window to the left or right edge for half the screen, or to a corner for a quarter.",
+    "Hold Alt while dragging a window to see every spot right away: halves, quarters, top, bottom and Fill.",
+    "Drag a tiled window away and it goes back to its own size.",
+    "Double-click a title bar to fill the screen.",
+    "Mac-style keys: Super+Alt+F fill, Super+Alt+C center, Super+Alt+B back to the size it had before."
+   ]
+  },
+  {
+   "id": 20,
+   "date": "Dec 10, 2026",
+   "title": "What's New",
+   "items": [
+    "What's New in Welcome: after every update, Lucid shows what changed.",
+    "A list of everything Lucid has, all in one place, with a button to open each part."
+   ]
+  },
+  {
+   "id": 19,
+   "date": "Dec 10, 2026",
+   "title": "Moving in from Windows or Mac",
+   "items": [
+    "Lucid Transfer: brings your files, Wi-Fi, wallpaper and Steam games from Windows or a Mac, and shows how to get each program back.",
+    "Bring my Windows or Start fresh: your old Windows with its programs (a slim clone), or a clean new Windows, in Lucid's Windows box.",
+    "The full Windows desktop opens inside a normal Lucid window. Ctrl+Alt+Enter switches to full screen and back.",
+    "Windows programs: Lucid keeps trying fixes until a program runs, and remembers what worked.",
+    "Mac box on Intel Macs: your Mac (from Time Machine) or a fresh macOS, in a Lucid window.",
+    "Get Lucid OS and Lucid Transfer for Mac are on the download page."
+   ]
+  },
+  {
+   "id": 18,
+   "date": "Dec 10, 2026",
+   "title": "Easier to find",
+   "items": [
+    "Press Super and type \"update\" to find Lucid Update, or \"sign-in\" for Sign-in options."
+   ]
+  },
+  {
+   "id": 17,
+   "date": "Dec 10, 2026",
+   "title": "Thunderbolt and stronger face sign-in",
+   "items": [
+    "USB4 and Thunderbolt like Windows: fast drives and DisplayPort screens, with a Settings page and an ask-first prompt for new devices.",
+    "Face sign-in turns on your camera's infrared light (like Windows Hello) and checks twice before letting you in."
+   ]
+  },
+  {
+   "id": 16,
+   "date": "Dec 10, 2026",
+   "title": "Snap layouts and two sizes",
+   "items": [
+    "Snap layouts like Windows 11: press Super+Z or drag a window to the top, then fill the rest with Snap Assist.",
+    "Two sizes: Lucid size (text, title bars, panel, buttons) and Screen size (the whole screen). Both in Welcome and Settings."
+   ]
+  },
+  {
+   "id": 15,
+   "date": "Dec 10, 2026",
+   "title": "Lucid Settings and widgets",
+   "items": [
+    "Lucid Settings, like Windows Settings, replaces the old system settings. Press Super+I.",
+    "Lucid Widgets: clock and weather, calendar and battery, notes and to-do, music and system. Super+W, or pin them to the desktop.",
+    "Screen capture is built into Lucid: Print Screen, Super+Shift+S, Super+Alt+R, Super+G.",
+    "Lucid hotkeys match Windows."
+   ]
+  },
+  {
+   "id": 14,
+   "date": "Dec 10, 2026",
+   "title": "PIN and face sign-in",
+   "items": [
+    "Sign in, unlock and approve admin prompts with a 4–8 digit PIN or your face.",
+    "Your saved passwords unlock too, kept safe by your computer's security chip.",
+    "Windows open smaller and always stay on screen."
+   ]
+  },
+  {
+   "id": 13,
+   "date": "Dec 10, 2026",
+   "title": "Task Manager, recorder and a roomier screen",
+   "items": [
+    "Lucid Task Manager: see what each app uses and end stuck apps. Ctrl+Shift+Esc.",
+    "Screen size slider to fit more on screen, with a keep-or-go-back check.",
+    "Compact by default: smaller text and tighter buttons, so more fits.",
+    "Screen recorder and screenshots."
+   ]
+  },
+  {
+   "id": 12,
+   "date": "Dec 10, 2026",
+   "title": "Boots straight in",
+   "items": [
+    "No more start-up menu: Lucid boots straight in, like Windows. Hold Shift if you ever need the menu.",
+    "The clock is set right before updates install.",
+    "Lucid Update says if anything didn't install, and tries it again next time."
+   ]
+  },
+  {
+   "id": 11,
+   "date": "Dec 10, 2026",
+   "title": "Game Mode",
+   "items": [
+    "Game Mode: Steam's big controller screen, as an app or a sign-in choice, with Switch to Desktop."
+   ]
+  },
+  {
+   "id": 10,
+   "date": "Dec 10, 2026",
+   "title": "Frozen apps",
+   "items": [
+    "Ctrl+Alt+Delete opens the system monitor. Ctrl+Alt+X lets you click a frozen window to close it."
+   ]
+  },
+  {
+   "id": 9,
+   "date": "Dec 10, 2026",
+   "title": "Starts on its own",
+   "items": [
+    "Lucid starts on its own after a good boot, without waiting at a menu."
+   ]
+  },
+  {
+   "id": 8,
+   "date": "Dec 10, 2026",
+   "title": "Games just work",
+   "items": [
+    "Steam games automatically get the Proton version players say works best, and Lucid switches if a game won't start."
+   ]
+  },
+  {
+   "id": 7,
+   "date": "Dec 10, 2026",
+   "title": "Report a problem",
+   "items": [
+    "Report a problem opens your email with the details filled in, ready to send to Lucid support.",
+    "Lucid Doctor checks sound and the clock correctly and fixes the clock on its own."
+   ]
+  },
+  {
+   "id": 6,
+   "date": "Dec 10, 2026",
+   "title": "Lucid Update",
+   "items": [
+    "One-click updates for installed computers, with a restore point made first. Lucid tells you when one is ready."
+   ]
+  },
+  {
+   "id": 5,
+   "date": "Dec 10, 2026",
+   "title": "Graphics",
+   "items": [
+    "Graphics settings: more memory for built-in AMD graphics, automatic power modes, and Sharper games (FSR)."
+   ]
+  },
+  {
+   "id": 4,
+   "date": "Dec 9, 2026",
+   "title": "Internet out of the box",
+   "items": [
+    "Wired internet works as soon as you plug in.",
+    "Menu text matches your style."
+   ]
+  },
+  {
+   "id": 3,
+   "date": "Dec 9, 2026",
+   "title": "Your Look",
+   "items": [
+    "Your Look: 12 styles with their own colors, and 12 sound sets."
+   ]
+  },
+  {
+   "id": 2,
+   "date": "Dec 9, 2026",
+   "title": "Welcome",
+   "items": [
+    "Lucid Welcome opens after install with your first steps, your apps and help.",
+    "Internet name lookups fixed, so websites open right away."
+   ]
+  },
+  {
+   "id": 1,
+   "date": "Dec 9, 2026",
+   "title": "Lucid OS 1.0",
+   "items": [
+    "The first Lucid: installer, boot animation, Lucid desktop and glass wallpaper.",
+    "Lucid sets itself up for your computer: graphics, screens, sound and restore points.",
+    "Windows in a box, the Windows program runner, Lucid Assistant (private AI on your computer), Lucid Doctor, Display Modes (Super+P) and the eGPU Center."
+   ]
+  }
+ ],
+ "features": [
+  {
+   "group": "Getting around",
+   "items": [
+    [
+     "Lucid Spaces (the menu)",
+     "Press Super: Create, Play and Everyday side by side. Start typing to search.",
+     ""
+    ],
+    [
+     "Lucid hotkeys",
+     "The same hotkeys as Windows. Full list in Help.",
+     "help"
+    ],
+    [
+     "Snap layouts",
+     "Super+Z or drag a window to the top, then Snap Assist fills the rest.",
+     ""
+    ],
+    [
+     "Mac-style tiling",
+     "Drag to an edge or corner, or hold Alt while dragging to pick any spot.",
+     ""
+    ],
+    [
+     "Widgets",
+     "Super+W, or pin them to the desktop.",
+     "lucid-widgets"
+    ],
+    [
+     "Windows that fit",
+     "New windows open smaller and always stay on screen.",
+     ""
+    ],
+    [
+     "Lucid size and Screen size",
+     "Make everything bigger or fit more on screen.",
+     "lucid-settings --page personalize"
+    ],
+    [
+     "Animations switch",
+     "Turn animations off for an instant feel. Settings › Personalization.",
+     "lucid-settings --page personalize"
+    ],
+    [
+     "Search everything",
+     "Type in Lucid Spaces or Settings to find any setting, look, page or hotkey.",
+     ""
+    ],
+    [
+     "See-through menu",
+     "Glass or solid Lucid Spaces. Settings › Personalization.",
+     "lucid-settings --page personalize"
+    ],
+    [
+     "Notification history",
+     "Search every notification you missed. Settings › System › Notifications.",
+     "lucid-settings --page notifications"
+    ],
+    [
+     "Desktop icons",
+     "Show Computer, Home, Trash, Drives and Network on the desktop.",
+     "lucid-settings --page personalize"
+    ],
+    [
+     "Claude in Lucid",
+     "The Claude app, connected to your Lucid tools. It fixes things with your OK.",
+     "lucid-claude"
+    ],
+    [
+     "Speed",
+     "Each speed boost has its own switch.",
+     "lucid-settings --page speed"
+    ],
+    [
+     "Background",
+     "Everything Lucid runs on its own, with a switch for each.",
+     "lucid-settings --page background"
+    ],
+    [
+     "Lucid Bluetooth",
+     "Keep connected, use as my speaker, strong and secure.",
+     "lucid-settings --page bluetooth"
+    ],
+    [
+     "One-tap apps",
+     "Creative apps, one tap away.",
+     "lucid-welcome --page apps"
+    ]
+   ]
+  },
+  {
+   "group": "Moving in",
+   "items": [
+    [
+     "Lucid Transfer",
+     "Bring your files, Wi-Fi, wallpaper, games and programs from Windows, a Mac or another Linux (Mint, Ubuntu, Pop!_OS, Fedora). From Linux it brings your app settings too.",
+     "lucid-settings --page transfer"
+    ]
+   ]
+  },
+  {
+   "group": "Lucid's voices",
+   "items": [
+    [
+     "Lucid's voice",
+     "Six voices that speak on this computer, no internet needed: Malik, John, Joe, Simone, Norma and Kristin.",
+     "lucid-settings --page accessibility"
+    ]
+   ]
+  },
+  {
+   "group": "Security and privacy",
+   "items": [
+    [
+     "PIN and face sign-in",
+     "For the sign-in screen, lock screen and admin prompts.",
+     "lucid-settings --page signin"
+    ],
+    [
+     "Saved passwords, sealed",
+     "Your computer's security chip keeps them safe and unlocks them with your PIN or face.",
+     "lucid-settings --page signin"
+    ],
+    [
+     "Firewall and lock screen",
+     "In Privacy & security.",
+     "lucid-settings --page privacy"
+    ],
+    [
+     "Restore points",
+     "Roll back if a change ever goes wrong. Made before every update.",
+     "lucid-settings --page privacy"
+    ],
+    [
+     "Thunderbolt protection",
+     "New Thunderbolt devices ask first.",
+     "lucid-settings --page thunderbolt"
+    ],
+    [
+     "Home Tunnel",
+     "A locked tunnel from your devices to your home internet. You own both ends.",
+     "lucid-settings --page vpn"
+    ],
+    [
+     "VPNs",
+     "Add any VPN from its file and turn it on with one switch.",
+     "lucid-settings --page vpn"
+    ]
+   ]
+  },
+  {
+   "group": "Apps, Windows and Mac",
+   "items": [
+    [
+     "App Store",
+     "Thousands of free apps in one click.",
+     "gnome-software"
+    ],
+    [
+     "Windows box",
+     "A full Windows desktop in a Lucid window, or Windows programs in their own windows.",
+     "lucid-windows"
+    ],
+    [
+     "Windows programs",
+     "Double-click an .exe. Lucid keeps trying fixes until it runs.",
+     ""
+    ],
+    [
+     "Mac box",
+     "macOS in a Lucid window, on Intel Macs only.",
+     ""
+    ]
+   ]
+  },
+  {
+   "group": "Creating",
+   "items": [
+    [
+     "DaVinci Resolve",
+     "One-click setup for your graphics card.",
+     "lucid-resolve-setup"
+    ],
+    [
+     "Video, photo and design",
+     "Kdenlive, Shotcut, OBS Studio, GIMP, Krita, Inkscape, Blender, darktable and HandBrake are built in.",
+     ""
+    ],
+    [
+     "Music and audio",
+     "Ardour, Audacity and low-latency audio, plus Windows plugins (VST) in Linux music apps.",
+     ""
+    ],
+    [
+     "Screen capture",
+     "Print Screen for screenshots and recordings.",
+     ""
+    ]
+   ]
+  },
+  {
+   "group": "Gaming",
+   "items": [
+    [
+     "Steam with automatic Proton",
+     "Each game gets the version that works best.",
+     "steam"
+    ],
+    [
+     "Game Mode",
+     "Steam's controller screen, as an app or at sign-in.",
+     ""
+    ],
+    [
+     "Graphics and Sharper games",
+     "Power modes, built-in graphics memory and FSR.",
+     "lucid-settings --page graphics"
+    ],
+    [
+     "Game Ready Check",
+     "Checks your computer for gaming.",
+     "lucid-games"
+    ],
+    [
+     "HDR in Game Mode",
+     "Pick Lucid Game Mode (HDR) on the sign-in screen.",
+     ""
+    ]
+   ]
+  },
+  {
+   "group": "Help and care",
+   "items": [
+    [
+     "Lucid Update",
+     "One-click updates with a restore point first.",
+     "lucid-settings --page update"
+    ],
+    [
+     "Lucid Doctor",
+     "Finds and fixes problems.",
+     "lucid-settings --page help"
+    ],
+    [
+     "Lucid Assistant",
+     "Your private AI helper, on your computer. Super+C.",
+     "lucid-assistant"
+    ],
+    [
+     "Lucid Task Manager",
+     "Ctrl+Shift+Esc.",
+     "lucid-task-manager"
+    ],
+    [
+     "Report a problem",
+     "Opens your email with the details filled in.",
+     "lucid-report-problem"
+    ]
+   ]
+  },
+  {
+   "group": "Your computer",
+   "items": [
+    [
+     "Set up for your computer",
+     "Graphics, screens and sound are set up on their own.",
+     ""
+    ],
+    [
+     "Display Modes",
+     "Super+P: Duplicate, Extend, Omni or one screen. Three looks to pick from.",
+     "lucid-display-modes"
+    ],
+    [
+     "USB4 and Thunderbolt",
+     "Fast drives and DisplayPort screens.",
+     "lucid-settings --page thunderbolt"
+    ],
+    [
+     "eGPU",
+     "External graphics cards.",
+     "lucid-settings --page graphics"
+    ],
+    [
+     "Display controls",
+     "Fastest refresh rate, Adaptive-Sync, 10-bit color, color profiles and monitor controls.",
+     "lucid-settings --page display"
+    ]
+   ]
+  },
+  {
+   "group": "Lucid cleans up after itself",
+   "items": [
+    [
+     "Clean up after every update",
+     "Removes what Lucid no longer needs after each update, and shows what it cleaned.",
+     "lucid-settings --page storage"
+    ]
+   ]
+  },
+  {
+   "group": "Lucid Reader",
+   "items": [
+    [
+     "Lucid Reader",
+     "Read PDFs, comics and documents in Lucid's look.",
+     "lucid-reader"
+    ]
+   ]
+  },
+  {
+   "group": "Welcome letter",
+   "items": [
+    [
+     "Your welcome letter",
+     "A letter from Lucid: what to know about your new computer.",
+     "lucid-reader /usr/share/lucid/welcome-letter.pdf"
+    ]
+   ]
+  },
+  {
+   "group": "Looks and Setup",
+   "items": [
+    [
+     "37 looks",
+     "25 made from Kalique McMillian's art, each with its own style, plus the first 12. Pick in Welcome or Settings › Personalization.",
+     "lucid-your-look"
+    ],
+    [
+     "Account pictures",
+     "16 pictures, your own photo or the camera.",
+     "lucid-settings --page accounts"
+    ],
+    [
+     "Lucid Setup",
+     "Your guide, look, name, picture and privacy, picked before the install.",
+     ""
+    ],
+    [
+     "Weather location switch",
+     "Turn the weather's location lookup off in Privacy & security.",
+     "lucid-settings --page privacy"
+    ]
+   ]
+  }
+ ]
 }

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Lucid Hello
+Comment=Once, at your first sign-in after installing: your guide says hello and Welcome opens
+Exec=/usr/local/bin/lucid-hello
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=8

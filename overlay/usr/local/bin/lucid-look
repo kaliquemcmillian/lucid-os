@@ -259,7 +259,52 @@ menu menuitem, .menu menuitem {{ min-height: 20px; padding: 3px 8px; }}
 treeview.view, list row, row {{ min-height: 22px; }}
 notebook > header tab {{ min-height: 22px; padding: 3px 10px; }}
 scale {{ min-height: 8px; }}
-"""
+""" + frame_css(s, acc)
+
+
+def frame_css(s, acc, gtk4=False):
+    """Each art look's own window frame (sharp corners, clean lines). Older looks have no frame and keep theirs."""
+    fr = s.get("frame")
+    if not fr:
+        return ""
+    a2, a3, sf, sf2 = s.get("accent2", acc), s.get("accent3", acc), s["surface"], s["surface2"]
+    on = on_color(acc)
+    tf = (s.get("fonts") or {}).get("title", "")
+    hb = "headerbar, .titlebar"
+    css = "decoration, window.csd, window.csd decoration { border-radius: 0; }\n"
+    if tf:
+        css += f'headerbar .title, headerbar label.title, .titlebar .title, windowtitle .title {{ font-family: "{tf}"; }}\n'
+    rules = {
+        "stripe": f"box-shadow: inset 4px 0 {acc};",
+        "float": f"background: {rgba(sf, 0.80)}; border-bottom: none;",
+        "ticks": f"border-bottom: 1px solid {rgba(acc, 0.45)};",
+        "minimal": f"border-bottom: 1px solid {rgba(a2, 0.35)}; background: {sf};",
+        "translucent": f"background: {rgba(s['bg'], 0.70)}; border-bottom: 1px solid rgba(255,255,255,0.13);",
+        "band": f"background: {acc}; color: {on};",
+        "solid": f"background: {a2}; color: {on_color(a2)};",
+        "double": f"border-bottom: 3px double {a2};",
+        "tabs": f"box-shadow: inset 0 -3px {acc};",
+        "notch": f"box-shadow: inset 0 2px {acc};", "notch2": f"box-shadow: inset 0 -2px {acc}; background: {sf2};",
+        "gold-top": f"box-shadow: inset 0 4px {acc};", "violet": f"border-bottom: 1px solid {rgba(acc, 0.30)};",
+        "edge-right": f"box-shadow: inset -3px 0 {a2};",
+        "mono": f"border-bottom: 1px solid {rgba(acc, 0.25)};", "brackets": f"background: {s['bg']}; box-shadow: inset 18px 2px 0 -16px {a2};",
+        "status": f"border-bottom: 1px solid {rgba(acc, 0.25)}; box-shadow: inset 8px 0 0 -4px {acc};",
+        "sidebar": f"background: {sf2};", "grid": f"border-bottom: 1px solid {acc};",
+        "spectrum": f"background-image: linear-gradient(to right, {acc}, {a3}, {a2}); background-size: 100% 4px; background-repeat: no-repeat; background-color: {sf};",
+        "holo": f"background-image: linear-gradient(120deg, {acc}, {a3}, {a2}); background-size: 100% 2px; background-repeat: no-repeat; background-position: bottom; background-color: {sf};",
+        "slash": f"background-image: linear-gradient(110deg, {acc} 0, {acc} 64px, transparent 64px); background-color: {sf}; box-shadow: inset 0 6px #0A0A0A;",
+        "block-title": f"box-shadow: inset 6px 0 {acc};",
+        "offset": f"border-bottom: 2px solid {s['text']};", "stack": f"border-bottom: 1px solid {rgba(acc, 0.35)};",
+    }
+    if fr in rules:
+        css += f"{hb} {{ {rules[fr]} }}\n"
+    if fr == "offset":
+        css += f"window.csd, decoration {{ box-shadow: 10px 10px 0 {acc}; border: 2px solid {s['text']}; }}\n"
+    if fr == "stack":
+        css += f"window.csd, decoration {{ box-shadow: 6px 6px 0 -1px {acc}, 12px 12px 0 -2px {a2}; }}\n"
+    if fr == "double":
+        css += f"window.csd, decoration {{ border: 3px double {a2}; }}\n"
+    return css
 
 
 def gtk4_css(s, acc):
@@ -295,7 +340,7 @@ headerbar {{ min-height: 40px; }}
 entry, spinbutton {{ min-height: 28px; }}
 row {{ min-height: 36px; }}
 popover.menu modelbutton {{ min-height: 26px; }}
-"""
+""" + frame_css(s, acc, True)
 
 
 def write_gtk_theme(s, acc):
@@ -422,12 +467,17 @@ def adapt(cfg):
     cfg["fit_w"], cfg["fit_h"] = fit
     cfg.setdefault("window_fit", True)
     last = cfg.get("auto_font")
-    for schema, key, fam in (("org.cinnamon.desktop.interface", "font-name", "Inter"),
-                             ("org.gnome.desktop.interface", "font-name", "Inter"),
-                             ("org.cinnamon.desktop.wm.preferences", "titlebar-font", "Inter Bold")):
+    lf = cfg.get("fonts") or {}
+    ui_f, title_f = lf.get("ui") or "Inter", lf.get("title") or "Inter Bold"
+    ours = set(cfg.get("lucid_set_fonts", [])) | {"Inter", "Inter Bold"}
+    for schema, key, fam in (("org.cinnamon.desktop.interface", "font-name", ui_f),
+                             ("org.gnome.desktop.interface", "font-name", ui_f),
+                             ("org.cinnamon.desktop.wm.preferences", "titlebar-font", title_f)):
         cur = gget(schema, key).strip("'\"")
-        if cur in ("", "%s 9" % fam, "%s 10" % fam, "%s %s" % (fam, last)) or cur.startswith("Adwaita Sans"):
+        curfam = re.sub(r"\s+[\d.]+$", "", cur)
+        if cur == "" or curfam in ours or cur.startswith("Adwaita Sans"):
             gset(schema, key, gv("%s %g" % (fam, font)))
+    cfg["lucid_set_fonts"] = sorted(ours | {ui_f, title_f})
     cfg["auto_font"] = font
 
 
@@ -487,7 +537,7 @@ def hud(s, acc):
     items, entries = {}, []
     for i, h in enumerate(s.get("hud", [])):
         did = base + i
-        items[str(did)] = dict(h, accent=acc)
+        items[str(did)] = dict(h, accent=acc, art=s.get("art", ""), font=s.get("fonts", {}).get("title", ""))
         entries.append("lucid-hud@lucid:%d:0:0" % did)
     os.makedirs(CFG_DIR, exist_ok=True)
     with open(os.path.join(CFG_DIR, "hud.json"), "w") as f:
@@ -500,7 +550,9 @@ def hud(s, acc):
 # ---------------------------------------------------------------- wallpaper
 def wallpaper(s, acc):
     w = s["wall"]
-    if w["source"] == "original" and acc.upper() == s["accent"].upper():
+    if w["source"] == "file" and os.path.exists(w.get("file", "")):
+        path = w["file"]
+    elif w["source"] == "original" and acc.upper() == s["accent"].upper():
         path = DEFAULT_WALL
     else:
         os.makedirs(DATA, exist_ok=True)
@@ -603,6 +655,7 @@ def apply(cfg, db, sid=None):
     if not s:
         raise SystemExit("Unknown style: %s" % sid)
     cfg["style"] = sid
+    cfg["fonts"] = s.get("fonts") or {}
     acc = cfg["accents"].get(sid, s["accent"])
     write_gtk_theme(s, acc)
     icon_theme(acc)
@@ -613,6 +666,10 @@ def apply(cfg, db, sid=None):
     hud(s, acc)
     wallpaper(s, acc)
     apply_sounds(cfg, s)
+    try:
+        adapt(cfg)
+    except Exception as e:
+        print("fonts:", e, file=sys.stderr)
     cfg["look_version"] = LOOK_VERSION
     save_cfg(cfg)
 

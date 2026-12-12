@@ -147,7 +147,7 @@
   {
    "name": "Accounts",
    "sub": "Settings › Accounts",
-   "kw": "pin face password sign-in signin login users transfer move windows migrate files",
+   "kw": "pin face password sign-in signin login users transfer move windows migrate files picture photo avatar camera",
    "icon": "avatar-default-symbolic",
    "cmd": "lucid-settings --page accounts",
    "kind": "settings"
@@ -179,7 +179,7 @@
   {
    "name": "Privacy & security",
    "sub": "Settings › Privacy & security",
-   "kw": "lock screen restore points firewall",
+   "kw": "lock screen restore points firewall weather location",
    "icon": "security-high-symbolic",
    "cmd": "lucid-settings --page privacy",
    "kind": "settings"
@@ -564,6 +564,14 @@
    "name": "Restore points",
    "sub": "Settings › Privacy & security",
    "kw": "Go back to an earlier day if something breaks",
+   "icon": "security-high-symbolic",
+   "cmd": "lucid-settings --page privacy",
+   "kind": "setting"
+  },
+  {
+   "name": "Weather finds your town",
+   "sub": "Settings › Privacy & security",
+   "kw": "The weather widget looks up your rough location from your internet address (ipapi.co). Off: no lookup, and the widget shows no weather.",
    "icon": "security-high-symbolic",
    "cmd": "lucid-settings --page privacy",
    "kind": "setting"
@@ -1177,6 +1185,206 @@
    "kind": "look"
   },
   {
+   "name": "Lagoon",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme lagoon",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply lagoon",
+   "kind": "look"
+  },
+  {
+   "name": "Cloud River",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme cloud river",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply cloud-river",
+   "kind": "look"
+  },
+  {
+   "name": "Eclipse",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme eclipse",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply eclipse",
+   "kind": "look"
+  },
+  {
+   "name": "Third Eye",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme third eye",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply third-eye",
+   "kind": "look"
+  },
+  {
+   "name": "Sun Garden",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme sun garden",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply sun-garden",
+   "kind": "look"
+  },
+  {
+   "name": "City Eye",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme city eye",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply city-eye",
+   "kind": "look"
+  },
+  {
+   "name": "Lagoon Dusk",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme lagoon dusk",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply lagoon-dusk",
+   "kind": "look"
+  },
+  {
+   "name": "Twin Moons",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme twin moons",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply twin-moons",
+   "kind": "look"
+  },
+  {
+   "name": "Holo Wave",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme holo wave",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply holo-wave",
+   "kind": "look"
+  },
+  {
+   "name": "Prism Tower",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme prism tower",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply prism-tower",
+   "kind": "look"
+  },
+  {
+   "name": "Glass Glyph",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme glass glyph",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply glass-glyph",
+   "kind": "look"
+  },
+  {
+   "name": "Geo Cloud",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme geo cloud",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply geo-cloud",
+   "kind": "look"
+  },
+  {
+   "name": "Night Bird",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme night bird",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply night-bird",
+   "kind": "look"
+  },
+  {
+   "name": "Dream Hand",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme dream hand",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply dream-hand",
+   "kind": "look"
+  },
+  {
+   "name": "Many Eyes",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme many eyes",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply many-eyes",
+   "kind": "look"
+  },
+  {
+   "name": "Jungle Sun",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme jungle sun",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply jungle-sun",
+   "kind": "look"
+  },
+  {
+   "name": "Gray Glyph",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme gray glyph",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply gray-glyph",
+   "kind": "look"
+  },
+  {
+   "name": "Sky Collage",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme sky collage",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply sky-collage",
+   "kind": "look"
+  },
+  {
+   "name": "Dreamstate",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme dreamstate",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply dreamstate",
+   "kind": "look"
+  },
+  {
+   "name": "Night Blocks",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme night blocks",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply night-blocks",
+   "kind": "look"
+  },
+  {
+   "name": "Bloom",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme bloom",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply bloom",
+   "kind": "look"
+  },
+  {
+   "name": "Midnight",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme midnight",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply midnight",
+   "kind": "look"
+  },
+  {
+   "name": "Indigo Gold",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme indigo gold",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply indigo-gold",
+   "kind": "look"
+  },
+  {
+   "name": "Red Block",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme red block",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply red-block",
+   "kind": "look"
+  },
+  {
+   "name": "Pink City",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme pink city",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply pink-city",
+   "kind": "look"
+  },
+  {
    "name": "Lucid hotkeys",
    "sub": "The same hotkeys as Windows. Full list in Help.",
    "kw": "Getting around",
@@ -1430,6 +1638,30 @@
    "kw": "Welcome letter",
    "icon": "lucid-os",
    "cmd": "lucid-reader /usr/share/lucid/welcome-letter.pdf",
+   "kind": "feature"
+  },
+  {
+   "name": "37 looks",
+   "sub": "25 made from Kalique McMillian's art, each with its own style, plus the first 12. Pick in Welcome or Settings › Personalization.",
+   "kw": "Looks and Setup",
+   "icon": "lucid-os",
+   "cmd": "lucid-your-look",
+   "kind": "feature"
+  },
+  {
+   "name": "Account pictures",
+   "sub": "16 pictures, your own photo or the camera.",
+   "kw": "Looks and Setup",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page accounts",
+   "kind": "feature"
+  },
+  {
+   "name": "Weather location switch",
+   "sub": "Turn the weather's location lookup off in Privacy & security.",
+   "kw": "Looks and Setup",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page privacy",
    "kind": "feature"
   }
  ]

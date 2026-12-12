@@ -157,11 +157,11 @@ PAGES = [
     ("network", "Network & internet", "network-wireless-symbolic", "wifi wi-fi ethernet internet airplane vpn home tunnel wireguard openvpn"),
     ("personalize", "Personalization", "applications-graphics-symbolic", "look style color wallpaper background sounds size theme windows fit"),
     ("apps", "Apps", "view-app-grid-symbolic", "installed uninstall startup default browser"),
-    ("accounts", "Accounts", "avatar-default-symbolic", "pin face password sign-in signin login users transfer move windows migrate files"),
+    ("accounts", "Accounts", "avatar-default-symbolic", "pin face password sign-in signin login users transfer move windows migrate files picture photo avatar camera"),
     ("time", "Time & language", "preferences-system-time-symbolic", "date time zone clock language region"),
     ("gaming", "Gaming", "input-gaming-symbolic", "game mode steam proton sharper fsr"),
     ("accessibility", "Accessibility", "preferences-desktop-accessibility-symbolic", "text size cursor magnifier screen reader"),
-    ("privacy", "Privacy & security", "security-high-symbolic", "lock screen restore points firewall"),
+    ("privacy", "Privacy & security", "security-high-symbolic", "lock screen restore points firewall weather location"),
     ("update", "Lucid Update", "software-update-available-symbolic", "update upgrade whats new what's new changes changelog"),
     ("help", "Help", "help-about-symbolic", "doctor report problem shortcuts assistant"),
 ]
@@ -2381,19 +2381,23 @@ class Settings(Adw.Application):
         box.append(row("Other people on this computer", None, icon="system-users-symbolic", on_click=lambda: launch([CS, "users"])))
 
     def pick_face(self):
-        d = Gtk.FileDialog(title="Choose a picture")
+        """Change your picture: one of Lucid's 16 pictures, your own photo, or the camera."""
+        sys.path.insert(0, "/usr/lib/lucid")
+        import faces
+        dlg = Adw.Dialog(title="Change your picture", content_width=820, content_height=520)
+        tv = Adw.ToolbarView(); tv.add_top_bar(Adw.HeaderBar())
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=12, margin_bottom=18, margin_start=18, margin_end=18)
 
-        def done(dlg, res):
+        def pick(path):
             try:
-                fl = dlg.open_finish(res)
-            except GLib.Error:
-                return
-            try:
-                shutil.copyfile(fl.get_path(), os.path.expanduser("~/.face"))
+                faces.set_face(path)
                 self.toast("Picture changed")
             except Exception as e:  # noqa: BLE001
                 self.toast(str(e))
-        d.open(self.win, None, done)
+        body.append(faces.picker(pick, lambda: self.win))
+        sc = Gtk.ScrolledWindow(vexpand=True); sc.set_child(body)
+        tv.set_content(sc); dlg.set_child(tv)
+        dlg.present(self.win)
 
     def page_signin(self, box):
         import importlib.machinery, importlib.util
@@ -2582,6 +2586,12 @@ class Settings(Adw.Application):
             box.append(row("Firewall", "Blocks connections you didn't ask for", sw, icon="security-high-symbolic"))
         box.append(row("Restore points", "Go back to an earlier day if something breaks", icon="document-revert-symbolic",
                        on_click=lambda: launch(["timeshift-launcher"])))
+        pv = ui.privacy_get()
+        wl = Gtk.Switch(active=pv.get("weather_location", True))
+        wl.connect("notify::active", lambda w, _p: (ui.privacy_set("weather_location", w.get_active()),
+                                                    self.toast("Weather location " + ("on" if w.get_active() else "off"))))
+        box.append(row("Weather finds your town", "The weather widget looks up your rough location from your internet address "
+                       "(ipapi.co). Off: no lookup, and the widget shows no weather.", wl, icon="find-location-symbolic"))
 
     # ================================================================== UPDATE
     def page_update(self, box):

@@ -1,0 +1,76 @@
+#!/usr/bin/python3
+"""Puts your Lucid Setup choices into your new account (runs once, at the end of the install).
+
+Reads /etc/lucid/setup-choices.json (carried over by the installer) and, for the account made during the install:
+  - your look       -> ~/.config/lucid/look.json (Lucid applies it at your first sign-in)
+  - your picture    -> ~/.face and the sign-in screen (AccountsService)
+  - your privacy    -> ~/.config/lucid/privacy.json
+  - Welcome         -> ~/.config/lucid/welcome.json (open at sign-in or not)
+  - your guide      -> ~/.config/lucid/hello.json (lucid-hello says hello once, then marks it done)
+Nothing here is secret: your PIN and face are set up after you sign in, never during the install.
+"""
+import json, os, pwd, shutil
+
+SRC = "/etc/lucid/setup-choices.json"
+FACE = "/etc/lucid/setup-face.jpg"
+
+
+def write(path, data, uid, gid):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(data, f, indent=1)
+    d = os.path.dirname(path)
+    while d.startswith("/home/") and d.count("/") > 2:
+        os.chown(d, uid, gid)
+        d = os.path.dirname(d)
+    os.chown(path, uid, gid)
+
+
+def main():
+    try:
+        c = json.load(open(SRC))
+    except Exception:
+        return 0
+    users = [p for p in pwd.getpwall() if 1000 <= p.pw_uid < 60000 and p.pw_dir.startswith("/home/") and os.path.isdir(p.pw_dir)]
+    for u in users:
+        cfg = os.path.join(u.pw_dir, ".config", "lucid")
+        if c.get("look"):
+            write(os.path.join(cfg, "look.json"), {"style": c["look"]}, u.pw_uid, u.pw_gid)
+        write(os.path.join(cfg, "privacy.json"), c.get("privacy", {}), u.pw_uid, u.pw_gid)
+        try:
+            newest = max(x["id"] for x in json.load(open("/usr/share/lucid/whats-new.json"))["updates"])
+        except Exception:
+            newest = 0
+        # a brand-new install has nothing "new" to show yet: Welcome opens on its home page, not What's New
+        write(os.path.join(cfg, "welcome.json"), {"show_at_startup": bool(c.get("welcome_at_startup", True)), "seen_update": newest},
+              u.pw_uid, u.pw_gid)
+        write(os.path.join(cfg, "hello.json"), {"guide": c.get("guide", ""), "guide_name": c.get("guide_name", ""),
+                                                "name": c.get("name", ""), "speak": bool(c.get("greet", True)), "done": False},
+              u.pw_uid, u.pw_gid)
+        if c.get("face") and os.path.exists(FACE):
+            dst = os.path.join(u.pw_dir, ".face")
+            shutil.copyfile(FACE, dst)
+            os.chown(dst, u.pw_uid, u.pw_gid)
+            os.makedirs("/var/lib/AccountsService/icons", exist_ok=True)
+            os.makedirs("/var/lib/AccountsService/users", exist_ok=True)
+            shutil.copyfile(FACE, "/var/lib/AccountsService/icons/" + u.pw_name)
+            up = "/var/lib/AccountsService/users/" + u.pw_name
+            lines = []
+            if os.path.exists(up):
+                lines = [l for l in open(up).read().splitlines() if not l.startswith("Icon=")]
+            if "[User]" not in lines:
+                lines.insert(0, "[User]")
+            lines.insert(lines.index("[User]") + 1, "Icon=/var/lib/AccountsService/icons/" + u.pw_name)
+            with open(up, "w") as f:
+                f.write("\n".join(lines) + "\n")
+    # the picture was only needed to get here; the choices file holds nothing secret but isn't needed either
+    for p in (FACE, SRC):
+        try:
+            os.unlink(p)
+        except OSError:
+            pass
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

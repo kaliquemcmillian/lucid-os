@@ -280,7 +280,7 @@ def t_open(a):
 
 
 # ------------------------------------------------------------------ change tools (always confirmed on screen)
-BOOL = {"animations", "see_through_menu", "desktop_icons", "desktop_computer", "desktop_home", "desktop_trash",
+BOOL = {"weather_location", "animations", "see_through_menu", "desktop_icons", "desktop_computer", "desktop_home", "desktop_trash",
         "desktop_drives", "desktop_network", "do_not_disturb", "notification_history"}
 NEMO = {"desktop_icons": "show-desktop-icons", "desktop_computer": "computer-icon-visible", "desktop_home": "home-icon-visible",
         "desktop_trash": "trash-icon-visible", "desktop_drives": "volumes-visible", "desktop_network": "network-icon-visible"}
@@ -289,7 +289,8 @@ NAMES = {"animations": "Animations", "see_through_menu": "See-through menu", "di
          "desktop_home": "Home folder icon on the desktop", "desktop_trash": "Trash icon on the desktop",
          "desktop_drives": "Drive icons on the desktop", "desktop_network": "Network icon on the desktop",
          "do_not_disturb": "Do not disturb", "notification_seconds": "How long pop-ups stay",
-         "notification_history": "Keep a notification history", "look": "Lucid look", "voice": "Lucid's voice", "time_zone": "Time zone"}
+         "notification_history": "Keep a notification history", "look": "Lucid look", "voice": "Lucid's voice", "time_zone": "Time zone",
+         "weather_location": "Weather finds your town (rough location from your internet address)"}
 
 
 def t_set_setting(a):
@@ -346,6 +347,8 @@ def t_set_setting(a):
         jsave(os.path.join(CFG, "lucid", "notifications.json"), {"history": val})
     elif key == "voice":
         jsave(os.path.join(CFG, "lucid", "voice.json"), {"voice": val})
+    elif key == "weather_location":
+        pp = os.path.join(CFG, "lucid", "privacy.json"); d = jload(pp, {}) or {}; d["weather_location"] = val; jsave(pp, d)
     elif key == "time_zone":
         c, out = run(["timedatectl", "set-timezone", val], 60)
         if c != 0:
@@ -548,7 +551,7 @@ TOOLS = [
          {"address": S, "on": {"type": "boolean"}}, t_keep_connected, change=True, required=["address"]),
     tool("lucid_apps", "Lucid's one-tap apps (creative apps like PhotoCraft, FilmCraft, OBS) and whether each is installed.", {}, t_apps),
     tool("lucid_install_app", "Install one of Lucid's one-tap apps by its id (see lucid_apps).", {"id": S}, t_install_app, change=True, required=["id"]),
-    tool("lucid_set_setting", "Change one Lucid setting. key: look, animations, see_through_menu, display_style, desktop_icons, desktop_computer, desktop_home, desktop_trash, desktop_drives, desktop_network, do_not_disturb, notification_seconds, notification_history, voice, time_zone (like America/Chicago).",
+    tool("lucid_set_setting", "Change one Lucid setting. key: look, animations, see_through_menu, display_style, desktop_icons, desktop_computer, desktop_home, desktop_trash, desktop_drives, desktop_network, do_not_disturb, notification_seconds, notification_history, voice, time_zone (like America/Chicago), weather_location (on/off).",
          {"key": {"type": "string", "enum": list(NAMES)}, "value": {}}, t_set_setting, change=True, required=["key", "value"]),
     tool("lucid_bluetooth", "Bluetooth actions: power_on, power_off, pair (pair, trust and connect), connect, disconnect, remove. pair/connect/disconnect/remove need the device address.",
          {"action": {"type": "string", "enum": ["power_on", "power_off", "pair", "connect", "disconnect", "remove"]}, "address": S},

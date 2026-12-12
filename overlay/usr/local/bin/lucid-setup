@@ -7,15 +7,26 @@ The guide explains; Lucid's fixed safety rules do the drive work, and nothing is
 
   lucid-setup            start
   lucid-setup --quiet    start without speaking (text only)
+
+Pages: your guide › what I found › your look › you (name + picture) › privacy › ready.
+Your choices are saved to /tmp/lucid-setup-choices.json; the installer carries them onto the new system
+(/etc/lucid/setup-choices.json), and your first sign-in applies them and your guide says hello.
+Your PIN and face are set up after your first sign-in, so they're never written to the USB.
 """
 import json, os, re, subprocess, sys, threading
 
 sys.path.insert(0, "/usr/lib/lucid")
 import lucidui as ui  # noqa: E402
+import faces  # noqa: E402
 from lucidui import Adw, Gdk, GLib, Gtk  # noqa: E402
 
 VOICES = "/usr/share/lucid/voices/voices.json"
 SOUND = "/usr/share/sounds/lucid-nebula/stereo/desktop-login.oga"
+STYLES = "/usr/share/lucid/looks/styles.json"
+THUMBS = "/usr/share/lucid/looks/thumbs"
+CHOICES = "/tmp/lucid-setup-choices.json"
+FACE_OUT = "/tmp/lucid-setup-face.jpg"
+INSTALLER = "/usr/local/bin/lucid-installer"
 QUIET = "--quiet" in sys.argv
 
 CSS = b"""
@@ -37,6 +48,10 @@ button.lset-go:hover { background: #A595FF; }
 button.lset-ghost { background: transparent; color: #F1EEFF; border: 1.5px solid #2A2650; border-radius: 12px; padding: 12px 24px; }
 button.lset-ghost:hover { border-color: #8F7BFF; }
 .lset-ok { color: #3DDC84; } .lset-warn { color: #FFC857; }
+.lset-look { background: #15122B; border: 1px solid rgba(143,123,255,0.16); border-radius: 0; padding: 6px; }
+.lset-look:hover { border-color: rgba(143,123,255,0.55); }
+.lset-look.picked { border: 2px solid #8F7BFF; }
+.lset-entry { font-size: 15pt; min-height: 44px; border-radius: 0; }
 """
 
 
@@ -188,6 +203,10 @@ class Setup(Adw.Application):
         self.voice = Voice()
         self.guide = None
         self.found = None
+        self.look = None
+        self.name = ""
+        self.face = ""
+        self.privacy = {"weather_location": True, "greet": True, "welcome_at_startup": True}
 
     def do_activate(self):
         prov = Gtk.CssProvider(); prov.load_from_data(CSS)
@@ -301,13 +320,129 @@ class Setup(Adw.Application):
                     t += " · %s used" % gb(s["used"])
                 facts.append(lab(t, "lset-warn" if s.get("locked") else "lset-ok"))
         back = Gtk.Button(label="BACK"); back.add_css_class("lset-ghost"); back.connect("clicked", lambda _b: (self.voice.stop(), self.page_guides()))
-        nxt = Gtk.Button(label="CONTINUE"); nxt.add_css_class("lset-go"); nxt.connect("clicked", lambda _b: self.page_choose())
+        nxt = Gtk.Button(label="CONTINUE"); nxt.add_css_class("lset-go"); nxt.connect("clicked", lambda _b: (self.voice.stop(), self.page_look()))
         row = Gtk.Box(spacing=12, halign=Gtk.Align.END); row.append(back); row.append(nxt)
         self.frame("found", head, facts, row)
         if g.get("id"):
             self.voice.say(g["id"], " ".join(words), lambda: orb.add_css_class("talking"), lambda: orb.remove_css_class("talking"))
 
-    # ------------------------------------------------------------ 3. what to do
+    def say(self, text):
+        if self.guide and self.guide.get("id"):
+            self.voice.say(self.guide["id"], text)
+
+    def nav(self, back, nxt_label, nxt, sensitive=True):
+        b = Gtk.Button(label="BACK"); b.add_css_class("lset-ghost"); b.connect("clicked", lambda _b: (self.voice.stop(), back()))
+        n = Gtk.Button(label=nxt_label, sensitive=sensitive); n.add_css_class("lset-go"); n.connect("clicked", lambda _b: (self.voice.stop(), nxt()))
+        row = Gtk.Box(spacing=12, halign=Gtk.Align.END); row.append(b); row.append(n)
+        return row, n
+
+    # ------------------------------------------------------------ 3. your look
+    def page_look(self):
+        try:
+            styles = json.load(open(STYLES))["styles"]
+        except Exception:
+            styles = []
+        say = "Pick your look. Each one has its own art, colors, letters and window style. You can change it anytime."
+        grid = Gtk.FlowBox(max_children_per_line=5, min_children_per_line=3, selection_mode=Gtk.SelectionMode.NONE,
+                           column_spacing=12, row_spacing=12, homogeneous=True)
+        self.look_cards = {}
+        for st in sorted(styles, key=lambda x: (not x.get("art_look"), x["name"])):
+            card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            card.add_css_class("lset-look")
+            pic = Gtk.Picture.new_for_filename(os.path.join(THUMBS, st["id"] + ".jpg"))
+            pic.set_size_request(192, 108); pic.set_content_fit(Gtk.ContentFit.COVER); pic.set_can_shrink(True)
+            card.append(pic)
+            card.append(lab(st["name"], "lset-dim", wrap=False))
+            g = Gtk.GestureClick()
+            g.connect("released", lambda *_a, st=st: self.pick_look(st))
+            card.add_controller(g)
+            card.set_cursor(Gdk.Cursor.new_from_name("pointer"))
+            grid.append(card)
+            self.look_cards[st["id"]] = card
+        row, self.look_next = self.nav(self.page_found, "CONTINUE", self.page_profile, sensitive=bool(self.look))
+        self.frame("look", lab("YOUR LOOK", "lset-h2"), lab(say, "lset-say"), grid, row)
+        if self.look:
+            self.look_cards.get(self.look["id"]) and self.look_cards[self.look["id"]].add_css_class("picked")
+        self.say(say)
+
+    def pick_look(self, st):
+        self.look = st
+        for sid, c in self.look_cards.items():
+            (c.add_css_class if sid == st["id"] else c.remove_css_class)("picked")
+        self.look_next.set_sensitive(True)
+        self.look_next.set_label("CONTINUE WITH %s" % st["name"].upper())
+        self.say(st["name"] + ". " + st.get("about", ""))
+
+    # ------------------------------------------------------------ 4. you
+    def page_profile(self):
+        say = "What should I call you? Then pick your picture: one of Lucid's, your own photo, or the camera."
+        entry = Gtk.Entry(placeholder_text="Your first name", text=self.name)
+        entry.add_css_class("lset-entry")
+        entry.connect("changed", lambda e: setattr(self, "name", e.get_text().strip()))
+        self.face_note = lab(("Picture picked." if self.face else "No picture yet. You can skip this and pick one later in Settings."), "lset-dim")
+
+        def picked(path):
+            try:
+                self.face = faces.square(path, FACE_OUT)
+                self.face_note.set_text("Picture picked.")
+            except Exception as e:  # noqa: BLE001
+                self.face_note.set_text("Couldn't use that picture: %s" % e)
+        row, _n = self.nav(self.page_look, "CONTINUE", self.page_privacy)
+        self.frame("profile", lab("YOU", "lset-h2"), lab(say, "lset-say"), entry, faces.picker(picked, lambda: self.win, size=96),
+                   self.face_note, row)
+        self.say(say)
+
+    # ------------------------------------------------------------ 5. privacy
+    def page_privacy(self):
+        say = "Your privacy. Lucid sends nothing about you anywhere, except what you turn on here. You can change these anytime in Settings."
+        items = [("weather_location", "Weather finds your town",
+                  "The weather widget looks up your rough location from your internet address (ipapi.co). Off: no lookup, no weather."),
+                 ("greet", "Your guide says hello at your first sign-in", "Spoken out loud, once. Off: a quiet welcome on screen."),
+                 ("welcome_at_startup", "Open Welcome when you sign in", "Your Welcome screen, with What's New after every update.")]
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        for key, title, sub in items:
+            r = Gtk.Box(spacing=14); r.add_css_class("lset-card")
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True)
+            col.append(lab(title.upper(), "lset-name")); col.append(lab(sub, "lset-dim"))
+            sw = Gtk.Switch(active=self.privacy[key], valign=Gtk.Align.CENTER)
+            sw.connect("notify::active", lambda w, _p, key=key: self.privacy.__setitem__(key, w.get_active()))
+            r.append(col); r.append(sw)
+            box.append(r)
+        row, _n = self.nav(self.page_profile, "CONTINUE", self.page_ready)
+        self.frame("privacy", lab("PRIVACY", "lset-h2"), lab(say, "lset-say"), box, row)
+        self.say(say)
+
+    # ------------------------------------------------------------ 6. ready
+    def page_ready(self):
+        g = self.guide or {"id": "", "name": "Lucid"}
+        say = ("That's everything I need%s. Next, the installer asks for your language, keyboard and where Lucid goes. "
+               "Nothing is erased until you confirm it there. After your first sign-in, I'll say hello and help you set up your PIN or face."
+               % ((", " + self.name) if self.name else ""))
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); card.add_css_class("lset-card")
+        card.append(lab("YOUR CHOICES", "lset-h2"))
+        card.append(lab("Guide: %s" % g["name"], "lset-dim"))
+        card.append(lab("Look: %s" % (self.look["name"] if self.look else "Command Deck (default)"), "lset-dim"))
+        card.append(lab("Name: %s" % (self.name or "(you'll type it in the installer)"), "lset-dim"))
+        card.append(lab("Picture: %s" % ("picked" if self.face else "none yet"), "lset-dim"))
+        card.append(lab("Weather location: %s · Hello out loud: %s · Welcome at sign-in: %s" % tuple(
+            "on" if self.privacy[k] else "off" for k in ("weather_location", "greet", "welcome_at_startup")), "lset-dim"))
+        row, _n = self.nav(self.page_privacy, "INSTALL LUCID", self.finish)
+        self.frame("ready", lab("READY", "lset-h2"), lab(say, "lset-say"), card, row)
+        self.say(say)
+
+    def finish(self):
+        g = self.guide or {}
+        data = {"guide": g.get("id", ""), "guide_name": g.get("name", ""), "look": self.look["id"] if self.look else "",
+                "name": self.name, "face": "setup-face.jpg" if self.face and os.path.exists(FACE_OUT) else "",
+                "privacy": {"weather_location": self.privacy["weather_location"]},
+                "greet": self.privacy["greet"], "welcome_at_startup": self.privacy["welcome_at_startup"]}
+        with open(CHOICES, "w") as f:
+            json.dump(data, f, indent=1)
+        if os.path.exists(INSTALLER):
+            subprocess.Popen([INSTALLER], start_new_session=True)
+        self.quit()
+
+    # ------------------------------------------------------------ (drive choices: kept for Lucid's drive engine)
     def page_choose(self):
         g = self.guide or {"id": "", "name": "Lucid"}
         r = self.found

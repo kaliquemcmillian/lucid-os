@@ -1,0 +1,38 @@
+#!/usr/bin/python3
+"""Your first sign-in after installing Lucid: your guide says hello, then Welcome opens.
+
+Runs once (~/.config/lucid/hello.json, written by the installer from your Setup choices).
+Speaks only if you left "Your guide says hello" on in Setup (Settings › Accessibility › Lucid's voice has the voices).
+Then it offers your PIN or face sign-in (Settings › Accounts › Sign-in options) — nothing is set up without you.
+"""
+import json, os, shutil, subprocess, time
+
+CFG = os.path.expanduser("~/.config/lucid/hello.json")
+
+
+def main():
+    try:
+        h = json.load(open(CFG))
+    except Exception:
+        return 0
+    if h.get("done"):
+        return 0
+    h["done"] = True
+    with open(CFG, "w") as f:
+        json.dump(h, f, indent=1)
+    name = (h.get("name") or "").strip()
+    guide = h.get("guide_name") or "Lucid"
+    words = ("Welcome home%s. I'm %s. Lucid is set up the way you picked. "
+             "Your Welcome screen is open, and when you're ready, set up your PIN or face sign-in." % ((", " + name) if name else "", guide))
+    time.sleep(3)
+    subprocess.Popen(["/usr/local/bin/lucid-welcome"], start_new_session=True)
+    if shutil.which("notify-send"):
+        subprocess.Popen(["notify-send", "-i", "lucid-os", "-a", "Lucid", "Welcome home%s" % ((", " + name) if name else ""),
+                          "Set up your PIN or face anytime: Settings › Accounts › Sign-in options."])
+    if h.get("speak", True) and h.get("guide"):
+        subprocess.run(["/usr/local/bin/lucid-say", "--voice", h["guide"], words], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

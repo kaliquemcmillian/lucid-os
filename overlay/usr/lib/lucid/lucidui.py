@@ -320,3 +320,24 @@ def speed_set(key, value):
     with open(p + ".new", "w") as f:
         json.dump(d, f, indent=1)
     os.replace(p + ".new", p)
+
+
+# ----------------------------------------------------------------- privacy choices (Setup › Privacy, Settings › Privacy & security)
+PRIVACY = os.path.join(os.path.expanduser("~"), ".config", "lucid", "privacy.json")
+
+
+def privacy_get():
+    try:
+        with open(PRIVACY) as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def privacy_set(key, value):
+    d = privacy_get()
+    d[key] = value
+    os.makedirs(os.path.dirname(PRIVACY), exist_ok=True)
+    with open(PRIVACY + ".tmp", "w") as f:
+        json.dump(d, f, indent=1)
+    os.replace(PRIVACY + ".tmp", PRIVACY)

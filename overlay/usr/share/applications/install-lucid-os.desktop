@@ -2,7 +2,7 @@
 Type=Application
 Name=Install Lucid OS
 Comment=Install Lucid OS on this computer
-Exec=/usr/local/bin/lucid-installer
+Exec=/usr/local/bin/lucid-setup
 Icon=lucid-os
 Terminal=false
 Categories=System;

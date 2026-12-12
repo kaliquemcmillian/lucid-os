@@ -1,0 +1,82 @@
+[
+ {
+  "id": "01-rise",
+  "name": "Rise",
+  "file": "/usr/share/lucid/faces/01-rise.jpg"
+ },
+ {
+  "id": "02-golden-era",
+  "name": "Golden Era",
+  "file": "/usr/share/lucid/faces/02-golden-era.jpg"
+ },
+ {
+  "id": "03-pharaoh",
+  "name": "Pharaoh",
+  "file": "/usr/share/lucid/faces/03-pharaoh.jpg"
+ },
+ {
+  "id": "04-ember",
+  "name": "Ember",
+  "file": "/usr/share/lucid/faces/04-ember.jpg"
+ },
+ {
+  "id": "05-hello",
+  "name": "Hello",
+  "file": "/usr/share/lucid/faces/05-hello.jpg"
+ },
+ {
+  "id": "06-panther",
+  "name": "Panther",
+  "file": "/usr/share/lucid/faces/06-panther.jpg"
+ },
+ {
+  "id": "07-cloud-crown",
+  "name": "Cloud Crown",
+  "file": "/usr/share/lucid/faces/07-cloud-crown.jpg"
+ },
+ {
+  "id": "08-hoops",
+  "name": "Hoops",
+  "file": "/usr/share/lucid/faces/08-hoops.jpg"
+ },
+ {
+  "id": "09-samurai",
+  "name": "Samurai",
+  "file": "/usr/share/lucid/faces/09-samurai.jpg"
+ },
+ {
+  "id": "10-headphones",
+  "name": "Headphones",
+  "file": "/usr/share/lucid/faces/10-headphones.jpg"
+ },
+ {
+  "id": "11-pop-curls",
+  "name": "Pop Curls",
+  "file": "/usr/share/lucid/faces/11-pop-curls.jpg"
+ },
+ {
+  "id": "12-green-room",
+  "name": "Green Room",
+  "file": "/usr/share/lucid/faces/12-green-room.jpg"
+ },
+ {
+  "id": "13-pop-show",
+  "name": "Pop Show",
+  "file": "/usr/share/lucid/faces/13-pop-show.jpg"
+ },
+ {
+  "id": "14-smile",
+  "name": "Smile",
+  "file": "/usr/share/lucid/faces/14-smile.jpg"
+ },
+ {
+  "id": "15-hood-kid",
+  "name": "Hood Kid",
+  "file": "/usr/share/lucid/faces/15-hood-kid.jpg"
+ },
+ {
+  "id": "16-blue-night",
+  "name": "Blue Night",
+  "file": "/usr/share/lucid/faces/16-blue-night.jpg"
+ }
+]
