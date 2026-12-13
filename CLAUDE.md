@@ -30,6 +30,10 @@
   Every size (app icon, 48, 24, 16 px, taskbar start button) shows the art, each rendered from full-resolution art,
   keeping the outline and glowing dot. Boot and sign-in: the art slowly fades in and the dot lights up, about a
   7-second soft cycle. Glass Heartbreak's L is the primary and install logo (installer, Welcome, main brand mark).
+  How it's built: `/home/claude/lucid-design/logo/render_all.py` renders every look's L (looks/logo/<look>/);
+  `brand.py` puts Glass Heartbreak's L on the system icon, installer, sign-in and boot screen. The start button
+  (lucid-menu applet) and Lucid's app icons (lucid-look `logo_icons`) follow the active look. The boot and sign-in
+  screens show Glass Heartbreak's L (making them follow the look would mean rebuilding the boot image on every switch).
   Never put the L on artwork or wallpapers. Never change the default look without asking Kalique.
 - **Glass Heartbreak is the default look (Kalique, Dec 13, 2026).** The looks are listed in a curated order Kalique
   approves (a night of dreaming, never two similar pieces side by side), not in the order they were made.
