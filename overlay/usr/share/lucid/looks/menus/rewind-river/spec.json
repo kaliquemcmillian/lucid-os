@@ -1,0 +1,281 @@
+{
+ "size": [
+  520,
+  471
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    351,
+    135,
+    118.7,
+    36
+   ],
+   "icon": [
+    361,
+    141,
+    24,
+    24
+   ],
+   "label": {
+    "rect": [
+     393,
+     148,
+     66.7,
+     9
+    ],
+    "family": "Syncopate Bold",
+    "size": 9,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": true,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    271,
+    183,
+    90.4,
+    36
+   ],
+   "icon": [
+    281,
+    189,
+    24,
+    24
+   ],
+   "label": {
+    "rect": [
+     313,
+     196,
+     38.4,
+     9
+    ],
+    "family": "Syncopate Bold",
+    "size": 9,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": true,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    331,
+    235,
+    153.5,
+    36
+   ],
+   "icon": [
+    341,
+    241,
+    24,
+    24
+   ],
+   "label": {
+    "rect": [
+     373,
+     248,
+     101.5,
+     9
+    ],
+    "family": "Syncopate Bold",
+    "size": 9,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": true,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    181,
+    263,
+    175.6,
+    36
+   ],
+   "icon": [
+    191,
+    269,
+    24,
+    24
+   ],
+   "label": {
+    "rect": [
+     223,
+     276,
+     123.6,
+     9
+    ],
+    "family": "Syncopate Bold",
+    "size": 9,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": true,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    91,
+    305,
+    98.8,
+    36
+   ],
+   "icon": [
+    101,
+    311,
+    24,
+    24
+   ],
+   "label": {
+    "rect": [
+     133,
+     318,
+     46.8,
+     9
+    ],
+    "family": "Syncopate Bold",
+    "size": 9,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": true,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    171,
+    353,
+    170,
+    36
+   ],
+   "icon": [
+    181,
+    359,
+    24,
+    24
+   ],
+   "label": {
+    "rect": [
+     213,
+     366,
+     118,
+     9
+    ],
+    "family": "Syncopate Bold",
+    "size": 9,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": true,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   21,
+   58,
+   478,
+   39
+  ],
+  "text": [
+   56,
+   69,
+   192.2,
+   17
+  ],
+  "style": {
+   "family": "Space Grotesk Medium",
+   "size": 13,
+   "color": "rgb(153, 154, 158)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   21,
+   417,
+   478,
+   34
+  ],
+  "text": [
+   67,
+   425,
+   49.7,
+   18
+  ],
+  "style": {
+   "family": "Space Grotesk Medium",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   21,
+   417,
+   34,
+   34
+  ]
+ },
+ "look": "rewind-river",
+ "accent": "#F3BA68",
+ "text": "#F2F0EC",
+ "bg": "#1D2433"
+}

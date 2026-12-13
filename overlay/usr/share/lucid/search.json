@@ -1305,99 +1305,99 @@
    "kind": "look"
   },
   {
-   "name": "Sea Cliff",
+   "name": "Cereal Bowl",
    "sub": "Lucid look · choose to use it",
-   "kw": "look style theme sea cliff",
+   "kw": "look style theme cereal bowl",
    "icon": "lucid-look",
-   "cmd": "lucid-look apply sea-cliff",
+   "cmd": "lucid-look apply cereal-bowl",
    "kind": "look"
   },
   {
-   "name": "Mist Wood",
+   "name": "Milk Ocean",
    "sub": "Lucid look · choose to use it",
-   "kw": "look style theme mist wood",
+   "kw": "look style theme milk ocean",
    "icon": "lucid-look",
-   "cmd": "lucid-look apply mist-wood",
+   "cmd": "lucid-look apply milk-ocean",
    "kind": "look"
   },
   {
-   "name": "Summit",
+   "name": "Sneaker Skyline",
    "sub": "Lucid look · choose to use it",
-   "kw": "look style theme summit",
+   "kw": "look style theme sneaker skyline",
    "icon": "lucid-look",
-   "cmd": "lucid-look apply summit",
+   "cmd": "lucid-look apply sneaker-skyline",
    "kind": "look"
   },
   {
-   "name": "Gold Range",
+   "name": "Video Store",
    "sub": "Lucid look · choose to use it",
-   "kw": "look style theme gold range",
+   "kw": "look style theme video store",
    "icon": "lucid-look",
-   "cmd": "lucid-look apply gold-range",
+   "cmd": "lucid-look apply video-store",
    "kind": "look"
   },
   {
-   "name": "Canopy",
+   "name": "Rewind River",
    "sub": "Lucid look · choose to use it",
-   "kw": "look style theme canopy",
+   "kw": "look style theme rewind river",
    "icon": "lucid-look",
-   "cmd": "lucid-look apply canopy",
+   "cmd": "lucid-look apply rewind-river",
    "kind": "look"
   },
   {
-   "name": "Ink Block",
+   "name": "Arcade After Hours",
    "sub": "Lucid look · choose to use it",
-   "kw": "look style theme ink block",
+   "kw": "look style theme arcade after hours",
    "icon": "lucid-look",
-   "cmd": "lucid-look apply ink-block",
+   "cmd": "lucid-look apply arcade-after-hours",
    "kind": "look"
   },
   {
-   "name": "Ink Diamond",
+   "name": "Lantern Harbor",
    "sub": "Lucid look · choose to use it",
-   "kw": "look style theme ink diamond",
+   "kw": "look style theme lantern harbor",
    "icon": "lucid-look",
-   "cmd": "lucid-look apply ink-diamond",
+   "cmd": "lucid-look apply lantern-harbor",
    "kind": "look"
   },
   {
-   "name": "Glitch Grid",
+   "name": "Midnight Greenhouse",
    "sub": "Lucid look · choose to use it",
-   "kw": "look style theme glitch grid",
+   "kw": "look style theme midnight greenhouse",
    "icon": "lucid-look",
-   "cmd": "lucid-look apply glitch-grid",
+   "cmd": "lucid-look apply midnight-greenhouse",
    "kind": "look"
   },
   {
-   "name": "Smoke King",
+   "name": "Glass Heartbreak",
    "sub": "Lucid look · choose to use it",
-   "kw": "look style theme smoke king",
+   "kw": "look style theme glass heartbreak",
    "icon": "lucid-look",
-   "cmd": "lucid-look apply smoke-king",
+   "cmd": "lucid-look apply glass-heartbreak",
    "kind": "look"
   },
   {
-   "name": "Rain Crown",
+   "name": "The Last Dance",
    "sub": "Lucid look · choose to use it",
-   "kw": "look style theme rain crown",
+   "kw": "look style theme the last dance",
    "icon": "lucid-look",
-   "cmd": "lucid-look apply rain-crown",
+   "cmd": "lucid-look apply the-last-dance",
    "kind": "look"
   },
   {
-   "name": "Blue Dragon",
+   "name": "Two Hands, One Heart",
    "sub": "Lucid look · choose to use it",
-   "kw": "look style theme blue dragon",
+   "kw": "look style theme two hands one heart",
    "icon": "lucid-look",
-   "cmd": "lucid-look apply blue-dragon",
+   "cmd": "lucid-look apply two-hands-one-heart",
    "kind": "look"
   },
   {
-   "name": "Pink Static",
+   "name": "Paper Hearts",
    "sub": "Lucid look · choose to use it",
-   "kw": "look style theme pink static",
+   "kw": "look style theme paper hearts",
    "icon": "lucid-look",
-   "cmd": "lucid-look apply pink-static",
+   "cmd": "lucid-look apply paper-hearts",
    "kind": "look"
   },
   {

@@ -1,0 +1,351 @@
+{
+ "size": [
+  500,
+  517
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    20,
+    214,
+    104,
+    112
+   ],
+   "icon": [
+    59,
+    220,
+    26,
+    26
+   ],
+   "label": {
+    "rect": [
+     45.9,
+     288,
+     52.3,
+     19
+    ],
+    "family": "Shippori Mincho SemiBold",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    138.7,
+    214,
+    104,
+    112
+   ],
+   "icon": [
+    177.7,
+    220,
+    26,
+    26
+   ],
+   "label": {
+    "rect": [
+     174.8,
+     288,
+     31.6,
+     19
+    ],
+    "family": "Shippori Mincho SemiBold",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    257.3,
+    214,
+    104,
+    112
+   ],
+   "icon": [
+    296.3,
+    220,
+    26,
+    26
+   ],
+   "label": {
+    "rect": [
+     266.5,
+     288,
+     85.6,
+     19
+    ],
+    "family": "Shippori Mincho SemiBold",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    376,
+    214,
+    104,
+    112
+   ],
+   "icon": [
+    415,
+    220,
+    26,
+    26
+   ],
+   "label": {
+    "rect": [
+     402.2,
+     288,
+     51.5,
+     38
+    ],
+    "family": "Shippori Mincho SemiBold",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    20,
+    338,
+    104,
+    93
+   ],
+   "icon": [
+    59,
+    344,
+    26,
+    26
+   ],
+   "label": {
+    "rect": [
+     51.9,
+     412,
+     40.2,
+     19
+    ],
+    "family": "Shippori Mincho SemiBold",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    138.7,
+    338,
+    104,
+    93
+   ],
+   "icon": [
+    177.7,
+    344,
+    26,
+    26
+   ],
+   "label": {
+    "rect": [
+     142.5,
+     412,
+     96.3,
+     19
+    ],
+    "family": "Shippori Mincho SemiBold",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  },
+  {
+   "app": "Task Manager",
+   "slot": [
+    257.3,
+    338,
+    104,
+    93
+   ],
+   "icon": [
+    296.3,
+    344,
+    26,
+    26
+   ],
+   "label": {
+    "rect": [
+     263.3,
+     412,
+     92.1,
+     19
+    ],
+    "family": "Shippori Mincho SemiBold",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-task-manager.desktop"
+  },
+  {
+   "app": "Welcome",
+   "slot": [
+    376,
+    338,
+    104,
+    93
+   ],
+   "icon": [
+    415,
+    344,
+    26,
+    26
+   ],
+   "label": {
+    "rect": [
+     398.4,
+     412,
+     59.2,
+     19
+    ],
+    "family": "Shippori Mincho SemiBold",
+    "size": 13,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-welcome.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   20,
+   159,
+   460,
+   39
+  ],
+  "text": [
+   55,
+   170,
+   183,
+   17
+  ],
+  "style": {
+   "family": "DM Sans",
+   "size": 13,
+   "color": "rgb(143, 147, 154)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   20,
+   459,
+   460,
+   34
+  ],
+  "text": [
+   66,
+   467,
+   46.7,
+   18
+  ],
+  "style": {
+   "family": "DM Sans",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   20,
+   459,
+   34,
+   34
+  ]
+ },
+ "look": "paper-hearts",
+ "accent": "#DD7E1C",
+ "text": "#F2F0EC",
+ "bg": "#061328"
+}

@@ -4,7 +4,7 @@
 #   sudo FAST=1 ./build.sh          quick test build (zstd, bigger ISO)
 set -euo pipefail
 
-VERSION="${LUCID_VERSION:-1.0.0}"
+VERSION="${LUCID_VERSION:-1.1.0}"
 SUITE=resolute
 MIRROR="${MIRROR:-http://archive.ubuntu.com/ubuntu/}"
 HERE="$(cd "$(dirname "$0")" && pwd)"

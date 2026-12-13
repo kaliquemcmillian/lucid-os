@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Sneaker Skyline
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

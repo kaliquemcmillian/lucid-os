@@ -1,0 +1,351 @@
+{
+ "size": [
+  560,
+  395
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    26,
+    132,
+    182,
+    43
+   ],
+   "icon": [
+    180,
+    139,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     104.8,
+     140,
+     65.2,
+     26
+    ],
+    "family": "Bodoni Moda SemiBold",
+    "size": 17,
+    "color": "rgb(219, 192, 138)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    26,
+    175,
+    182,
+    43
+   ],
+   "icon": [
+    180,
+    182,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     131.7,
+     183,
+     38.3,
+     26
+    ],
+    "family": "Bodoni Moda SemiBold",
+    "size": 17,
+    "color": "rgb(219, 192, 138)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    26,
+    218,
+    182,
+    43
+   ],
+   "icon": [
+    180,
+    225,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     61.3,
+     226,
+     108.7,
+     26
+    ],
+    "family": "Bodoni Moda SemiBold",
+    "size": 17,
+    "color": "rgb(219, 192, 138)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    26,
+    261,
+    182,
+    43
+   ],
+   "icon": [
+    180,
+    268,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     37.3,
+     269,
+     132.7,
+     26
+    ],
+    "family": "Bodoni Moda SemiBold",
+    "size": 17,
+    "color": "rgb(219, 192, 138)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    352,
+    132,
+    182,
+    43
+   ],
+   "icon": [
+    352,
+    139,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     390,
+     140,
+     49.4,
+     26
+    ],
+    "family": "Bodoni Moda SemiBold",
+    "size": 17,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    352,
+    175,
+    182,
+    43
+   ],
+   "icon": [
+    352,
+    182,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     390,
+     183,
+     120.9,
+     26
+    ],
+    "family": "Bodoni Moda SemiBold",
+    "size": 17,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  },
+  {
+   "app": "Task Manager",
+   "slot": [
+    352,
+    218,
+    182,
+    43
+   ],
+   "icon": [
+    352,
+    225,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     390,
+     226,
+     114.6,
+     26
+    ],
+    "family": "Bodoni Moda SemiBold",
+    "size": 17,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-task-manager.desktop"
+  },
+  {
+   "app": "Welcome",
+   "slot": [
+    352,
+    261,
+    182,
+    43
+   ],
+   "icon": [
+    352,
+    268,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     390,
+     269,
+     75.6,
+     26
+    ],
+    "family": "Bodoni Moda SemiBold",
+    "size": 17,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-welcome.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   26,
+   77,
+   508,
+   39
+  ],
+  "text": [
+   61,
+   88,
+   241.8,
+   17
+  ],
+  "style": {
+   "family": "IBM Plex Mono",
+   "size": 13,
+   "color": "rgb(145, 143, 141)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   26,
+   335,
+   508,
+   34
+  ],
+  "text": [
+   72,
+   343,
+   58.8,
+   18
+  ],
+  "style": {
+   "family": "IBM Plex Mono",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   26,
+   335,
+   34,
+   34
+  ]
+ },
+ "look": "two-hands-one-heart",
+ "accent": "#DBC08A",
+ "text": "#F2F0EC",
+ "bg": "#0A0909"
+}

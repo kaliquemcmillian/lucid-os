@@ -1,0 +1,351 @@
+{
+ "size": [
+  480,
+  432
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    28,
+    154,
+    101.5,
+    96
+   ],
+   "icon": [
+    62.8,
+    174,
+    32,
+    32
+   ],
+   "label": {
+    "rect": [
+     56.5,
+     213,
+     44.4,
+     17
+    ],
+    "family": "Cormorant Garamond SemiBold",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    135.5,
+    154,
+    101.5,
+    96
+   ],
+   "icon": [
+    170.3,
+    174,
+    32,
+    32
+   ],
+   "label": {
+    "rect": [
+     173.6,
+     213,
+     25.2,
+     17
+    ],
+    "family": "Cormorant Garamond SemiBold",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    243,
+    154,
+    101.5,
+    96
+   ],
+   "icon": [
+    277.8,
+    174,
+    32,
+    32
+   ],
+   "label": {
+    "rect": [
+     256.8,
+     213,
+     73.8,
+     17
+    ],
+    "family": "Cormorant Garamond SemiBold",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    350.5,
+    154,
+    101.5,
+    96
+   ],
+   "icon": [
+    385.3,
+    174,
+    32,
+    32
+   ],
+   "label": {
+    "rect": [
+     355.8,
+     213,
+     90.8,
+     17
+    ],
+    "family": "Cormorant Garamond SemiBold",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    28,
+    256,
+    101.5,
+    96
+   ],
+   "icon": [
+    62.8,
+    276,
+    32,
+    32
+   ],
+   "label": {
+    "rect": [
+     61.6,
+     315,
+     34.3,
+     17
+    ],
+    "family": "Cormorant Garamond SemiBold",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    135.5,
+    256,
+    101.5,
+    96
+   ],
+   "icon": [
+    170.3,
+    276,
+    32,
+    32
+   ],
+   "label": {
+    "rect": [
+     145.9,
+     315,
+     80.7,
+     17
+    ],
+    "family": "Cormorant Garamond SemiBold",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  },
+  {
+   "app": "Task Manager",
+   "slot": [
+    243,
+    256,
+    101.5,
+    96
+   ],
+   "icon": [
+    277.8,
+    276,
+    32,
+    32
+   ],
+   "label": {
+    "rect": [
+     255.3,
+     315,
+     76.9,
+     17
+    ],
+    "family": "Cormorant Garamond SemiBold",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-task-manager.desktop"
+  },
+  {
+   "app": "Welcome",
+   "slot": [
+    350.5,
+    256,
+    101.5,
+    96
+   ],
+   "icon": [
+    385.3,
+    276,
+    32,
+    32
+   ],
+   "label": {
+    "rect": [
+     376,
+     315,
+     50.5,
+     17
+    ],
+    "family": "Cormorant Garamond SemiBold",
+    "size": 14,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-welcome.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   19,
+   66,
+   442,
+   39
+  ],
+  "text": [
+   54,
+   77,
+   197.9,
+   17
+  ],
+  "style": {
+   "family": "Sora Light",
+   "size": 13,
+   "color": "rgb(149, 151, 166)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   19,
+   377,
+   442,
+   34
+  ],
+  "text": [
+   65,
+   385,
+   52,
+   18
+  ],
+  "style": {
+   "family": "Sora Light",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   19,
+   377,
+   34,
+   34
+  ]
+ },
+ "look": "midnight-greenhouse",
+ "accent": "#D77865",
+ "text": "#F2F0EC",
+ "bg": "#141C46"
+}

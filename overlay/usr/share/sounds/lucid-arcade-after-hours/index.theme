@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Arcade After Hours
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

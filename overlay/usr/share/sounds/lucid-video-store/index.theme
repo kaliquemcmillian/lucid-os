@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Video Store
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo
