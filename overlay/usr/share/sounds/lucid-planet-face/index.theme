@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Planet Face
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Toaster Town
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

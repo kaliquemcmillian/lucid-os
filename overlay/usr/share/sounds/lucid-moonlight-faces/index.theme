@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Moonlight Faces
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

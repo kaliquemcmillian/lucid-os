@@ -17,6 +17,22 @@
   **Never put anything on Kalique's artwork** — no logo, stamp or text baked into the wallpapers; the art ships as made.
   The Lucid L lives in Lucid itself instead: the taskbar start button, the boot screen and the sign-in screen.
   Never remove the Lucid logo from those.
+- **Kalique's signature on all his art (Dec 13, 2026).** Every picture of his artwork inside Lucid carries his signature
+  (made by `/home/claude/lucid-design/sig/mark.py`): look art, art wallpapers, the default wallpaper, profile pictures
+  and the art pieces inside start menus. Unsigned art is not authentic. His signature is his, not a Lucid stamp.
+  Each look's info panel says "Art by Kalique McMillian" with a button to buy it on his own website
+  (kaliquemcmillianproductions.com). The art in Lucid is sold only there, never on Etsy or Zazzle.
+- **The Lucid L logo (approved Dec 13, 2026, mockup "Lucid Primary Logo.html"): "the L is the doorway into the dream".**
+  Same L path, proportions and dot position as `lucid-os.svg` (dot at 309.5,186.9 r 25.9 on the 512 tile), never changed.
+  The look's own art shows through inside the L (cover-fit, centered, no extra zoom; keep faces and the main subject).
+  Solid tile in the look's `bg` color (no gradients, no flat-color L), thin outline in the look's accent, and the dot a
+  white-hot center fading into the accent with a soft halo. Every look gets its own L and the L follows the active look.
+  Every size (app icon, 48, 24, 16 px, taskbar start button) shows the art, each rendered from full-resolution art,
+  keeping the outline and glowing dot. Boot and sign-in: the art slowly fades in and the dot lights up, about a
+  7-second soft cycle. Glass Heartbreak's L is the primary and install logo (installer, Welcome, main brand mark).
+  Never put the L on artwork or wallpapers. Never change the default look without asking Kalique.
+- **Glass Heartbreak is the default look (Kalique, Dec 13, 2026).** The looks are listed in a curated order Kalique
+  approves (a night of dreaming, never two similar pieces side by side), not in the order they were made.
 - If the update adds a new part of Lucid, also add it to the `features` list in the same file ("Everything Lucid has").
 - Never dispatch a build while another one is running (each build replaces the release files).
 - **Everything must be searchable.** The Lucid Spaces search and the Settings search read `overlay/usr/share/lucid/search.json`,

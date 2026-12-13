@@ -1,0 +1,351 @@
+{
+ "size": [
+  520,
+  462
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    26,
+    166,
+    228.5,
+    48
+   ],
+   "icon": [
+    38,
+    176,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     76,
+     177.5,
+     62.1,
+     25
+    ],
+    "family": "Saira Condensed SemiBold",
+    "size": 16,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    26,
+    214,
+    228.5,
+    48
+   ],
+   "icon": [
+    38,
+    224,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     76,
+     225.5,
+     35,
+     25
+    ],
+    "family": "Saira Condensed SemiBold",
+    "size": 16,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    26,
+    262,
+    228.5,
+    48
+   ],
+   "icon": [
+    38,
+    272,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     76,
+     273.5,
+     92.3,
+     25
+    ],
+    "family": "Saira Condensed SemiBold",
+    "size": 16,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    26,
+    310,
+    228.5,
+    48
+   ],
+   "icon": [
+    38,
+    320,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     76,
+     321.5,
+     113,
+     25
+    ],
+    "family": "Saira Condensed SemiBold",
+    "size": 16,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    270.5,
+    166,
+    228.5,
+    48
+   ],
+   "icon": [
+    459,
+    176,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     404.6,
+     177.5,
+     44.4,
+     25
+    ],
+    "family": "Saira Condensed SemiBold",
+    "size": 16,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    270.5,
+    214,
+    228.5,
+    48
+   ],
+   "icon": [
+    459,
+    224,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     341,
+     225.5,
+     108,
+     25
+    ],
+    "family": "Saira Condensed SemiBold",
+    "size": 16,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  },
+  {
+   "app": "Task Manager",
+   "slot": [
+    270.5,
+    262,
+    228.5,
+    48
+   ],
+   "icon": [
+    459,
+    272,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     347.5,
+     273.5,
+     101.5,
+     25
+    ],
+    "family": "Saira Condensed SemiBold",
+    "size": 16,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-task-manager.desktop"
+  },
+  {
+   "app": "Welcome",
+   "slot": [
+    270.5,
+    310,
+    228.5,
+    48
+   ],
+   "icon": [
+    459,
+    320,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     385.1,
+     321.5,
+     63.9,
+     25
+    ],
+    "family": "Saira Condensed SemiBold",
+    "size": 16,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "1px",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-welcome.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   26,
+   115,
+   473,
+   39
+  ],
+  "text": [
+   61,
+   126,
+   192.2,
+   17
+  ],
+  "style": {
+   "family": "Space Grotesk Medium",
+   "size": 13,
+   "color": "rgb(150, 146, 142)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   26,
+   410,
+   473,
+   34
+  ],
+  "text": [
+   72,
+   418,
+   49.7,
+   18
+  ],
+  "style": {
+   "family": "Space Grotesk Medium",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   26,
+   410,
+   34,
+   34
+  ]
+ },
+ "look": "split-street",
+ "accent": "#F0A04A",
+ "text": "#F2F0EC",
+ "bg": "#18100C"
+}

@@ -5,6 +5,9 @@ from lucidui import Gdk, GLib, Gtk, run_bg, label, button, card
 
 LOOK = "/usr/local/bin/lucid-look"
 THUMBS = "/usr/share/lucid/looks/thumbs"
+STYLES = "/usr/share/lucid/looks/styles.json"
+# Kalique McMillian's art in Lucid is sold only on his own website
+ART_SHOP = "https://kaliquemcmillianproductions.com/#art"
 EVENT_NAMES = [
     ("desktop-login", "Startup"), ("desktop-logout", "Log out"), ("message-new-instant", "Notification"),
     ("dialog-warning", "Warning"), ("dialog-error", "Error"), ("audio-volume-change", "Volume"),
@@ -109,6 +112,23 @@ class LookPage(Gtk.Box):
         colors = card(self.color_title, label("Each style keeps its own color.", "lucid-sub"), crow)
         if "look" in sections:
             self.append(colors)
+
+        # the art behind the look: who made it, and where to get it
+        try:
+            self.abouts = {x["id"]: (x.get("about", ""), x.get("art_look", False)) for x in json.load(open(STYLES))["styles"]}
+        except Exception:
+            self.abouts = {}
+        self.art_title = label("", "lucid-big")
+        self.art_sub = label("", "lucid-sub")
+        arow = Gtk.Box(spacing=10)
+        arow.append(label("Art by Kalique McMillian. Every piece in Lucid carries his signature.", "lucid-sub"))
+        arow.append(Gtk.Box(hexpand=True))
+        get = button("Get this art", primary=True, cb=self.open_shop)
+        get.set_tooltip_text("Prints and downloads of Lucid's art are sold only on Kalique McMillian's website")
+        arow.append(get)
+        self.art_card = card(self.art_title, self.art_sub, arow)
+        if "look" in sections:
+            self.append(self.art_card)
 
         # size
         ls, ss = self.lucid_size_card(), self.size_card()
@@ -380,8 +400,20 @@ class LookPage(Gtk.Box):
             self.refresh()
         run_bg(work, done)
 
+    def open_shop(self):
+        from gi.repository import Gio
+        try:
+            Gio.AppInfo.launch_default_for_uri(ART_SHOP, None)
+        except Exception:
+            subprocess.Popen(["xdg-open", ART_SHOP], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
     def refresh(self):
         sid = self.st["style"]
+        about, is_art = getattr(self, "abouts", {}).get(sid, ("", False))
+        if hasattr(self, "art_card"):
+            self.art_card.set_visible(bool(is_art))
+            self.art_title.set_text(self.st["name"])
+            self.art_sub.set_text(about)
         for k, c in self.cards.items():
             (c.add_css_class if k == sid else c.remove_css_class)("selected")
         self.color_title.set_text("Color for " + self.st["name"])

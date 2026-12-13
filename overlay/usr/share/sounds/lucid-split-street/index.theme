@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Split Street
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

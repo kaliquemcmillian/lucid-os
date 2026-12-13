@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Vhs Tower
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

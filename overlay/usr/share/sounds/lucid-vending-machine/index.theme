@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Vending Machine
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

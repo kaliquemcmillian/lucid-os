@@ -1,7 +1,8 @@
-// Lucid OS boot screen — clean: the L fades in, its dot wakes with a soft glow,
-// and a hairline under the logo tracks real boot progress. Sized to any screen.
-Window.SetBackgroundTopColor(0.055, 0.047, 0.114);
-Window.SetBackgroundBottomColor(0.055, 0.047, 0.114);
+// Lucid OS boot screen — "the L is the doorway into the dream": Glass Heartbreak's art slowly fades in
+// inside the L and the dot lights up like waking inside a dream (a soft 7-second cycle).
+// A hairline under the logo tracks real boot progress. Sized to any screen.
+Window.SetBackgroundTopColor(0.075, 0.067, 0.165);
+Window.SetBackgroundBottomColor(0.075, 0.067, 0.165);
 
 W = Window.GetWidth(); H = Window.GetHeight(); X0 = Window.GetX(); Y0 = Window.GetY();
 s = (H * 0.16) / 720;                       // logo is 16% of screen height
@@ -28,13 +29,18 @@ bar_img = Image("bar.png");
 B = Sprite(); B.SetPosition(bx, by, 3);
 
 t = 0; progress = 0;
+// a smooth 0..1..0 shape for the cycle (keyframes like the approved mockup)
+fun ramp(x, a, b) { if (x <= a) return 0; if (x >= b) return 1; v = (x - a) / (b - a); return v * v * (3 - 2 * v); }
 fun refresh() {
   t++;
-  a = Math.Min(1, t / 40);                    // ~1s fade in
-  L.SetOpacity(a); T.SetOpacity(a * 0.9);
-  da = Math.Min(1, Math.Max(0, (t - 30) / 30));
-  D.SetOpacity(da);
-  G.SetOpacity(da * (0.55 + 0.45 * Math.Sin(t / 22)));   // slow breathing glow
+  a = Math.Min(1, t / 40);                    // ~1s fade in of the whole mark
+  c = (t % 350) / 350;                        // one 7-second dream cycle (50 frames a second)
+  dream = 0.15 + 0.85 * (ramp(c, 0, 0.35) - ramp(c, 0.85, 1));
+  dot = 0.35 + 0.65 * (ramp(c, 0.10, 0.40) - ramp(c, 0.85, 1));
+  halo = 0.95 * (ramp(c, 0.15, 0.45) - ramp(c, 0.85, 1));
+  L.SetOpacity(a * dream); T.SetOpacity(a * 0.9);
+  D.SetOpacity(a * dot);
+  G.SetOpacity(a * halo);
   w = Math.Int(bw * progress);
   if (w > 0) { B.SetImage(bar_img.Scale(w, bh)); B.SetOpacity(a); }
 }

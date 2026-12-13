@@ -486,7 +486,7 @@ def apply_lucid_size(cfg, db, s):
     gset("org.gnome.desktop.interface", "text-scaling-factor", "%.2f" % f)
     heights = ["%d:%d" % (i, max(22, int(round(p["height"] * f)))) for i, p in enumerate(s["panels"], 1)]
     gset("org.cinnamon", "panels-height", gv(heights))
-LOOK_VERSION = 3      # 2 = compact sizes, 3 = Lucid Spaces menu; older setups get re-applied once at sign-in
+LOOK_VERSION = 4      # 2 = compact sizes, 3 = Lucid Spaces menu, 4 = the L follows your look; older setups get re-applied once at sign-in (your look and colors stay)
 
 
 # ---------------------------------------------------------------- fit this computer
@@ -729,6 +729,28 @@ def apply_lock(cfg, s):
         cfg.pop("lucid_set_lockfonts", None)
 
 
+def logo_icons(sid):
+    """The Lucid L follows your look: its art inside the L, at every size, for Lucid's own app icons."""
+    src = "/usr/share/lucid/looks/logo/" + sid
+    if not os.path.isdir(src):
+        return
+    base = os.path.join(HOME, ".local", "share", "icons", "hicolor")
+    for n in (16, 22, 24, 32, 48, 64, 128, 256):
+        f = os.path.join(src, "lucid-os-%d.png" % n)
+        if os.path.exists(f):
+            d = os.path.join(base, "%dx%d" % (n, n), "apps")
+            os.makedirs(d, exist_ok=True)
+            shutil.copyfile(f, os.path.join(d, "lucid-os.png"))
+    if os.path.exists(os.path.join(src, "lucid-os.svg")):
+        d = os.path.join(base, "scalable", "apps")
+        os.makedirs(d, exist_ok=True)
+        shutil.copyfile(os.path.join(src, "lucid-os.svg"), os.path.join(d, "lucid-os.svg"))
+    try:
+        os.utime(base, None)                      # tells running apps the icons changed
+    except OSError:
+        pass
+
+
 def apply(cfg, db, sid=None):
     sid = sid or cfg["style"] or db["default"]
     s = style_by_id(db, sid)
@@ -748,6 +770,10 @@ def apply(cfg, db, sid=None):
     apply_lucid_size(cfg, db, s)
     hud(s, acc)
     wallpaper(s, acc)
+    try:
+        logo_icons(sid)
+    except Exception as e:
+        print("logo:", e, file=sys.stderr)
     apply_sounds(cfg, s)
     try:
         apply_lock(cfg, s)

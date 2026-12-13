@@ -1,5 +1,5 @@
 {
- "default": "dreamstate",
+ "default": "glass-heartbreak",
  "presets": [
   "#8F7BFF",
   "#5AA9FF",
@@ -23,6 +23,107 @@
   "calendar@cinnamon.org"
  ],
  "styles": [
+  {
+   "id": "glass-heartbreak",
+   "name": "Glass Heartbreak",
+   "art_look": true,
+   "sound": "glass-heartbreak",
+   "accent": "#D9A54A",
+   "accent2": "#705C8E",
+   "accent3": "#B7A6D6",
+   "bg": "#13112A",
+   "surface": "#211F37",
+   "surface2": "#2D2B41",
+   "text": "#F2F0EC",
+   "sub": "#94929B",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/glass-heartbreak.jpg",
+    "dark": "#13112A"
+   },
+   "art": "/usr/share/lucid/looks/art/glass-heartbreak.jpg",
+   "fonts": {
+    "title": "Playfair Display Medium",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "lines",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Centered top bar, gold-seamed windows, a face of cracked violet glass crying gold.",
+   "mark": "/usr/share/lucid/looks/marks/glass-heartbreak.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "lantern-harbor",
+   "name": "Lantern Harbor",
+   "art_look": true,
+   "sound": "lantern-harbor",
+   "accent": "#D58C53",
+   "accent2": "#729FF0",
+   "accent3": "#F4D9A8",
+   "bg": "#161A33",
+   "surface": "#24283F",
+   "surface2": "#303349",
+   "text": "#F2F0EC",
+   "sub": "#96969E",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/lantern-harbor.jpg",
+    "dark": "#161A33"
+   },
+   "art": "/usr/share/lucid/looks/art/lantern-harbor.jpg",
+   "fonts": {
+    "title": "Cinzel SemiBold",
+    "ui": "DM Sans"
+   },
+   "frame": "peak",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "right",
+     "height": 48,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Rail on the right, lantern-lit window edges, a hillside harbor town at dusk.",
+   "mark": "/usr/share/lucid/looks/marks/lantern-harbor.svg",
+   "panel_deco": "rule-text"
+  },
   {
    "id": "lagoon",
    "name": "Lagoon",
@@ -74,35 +175,35 @@
    "panel_deco": ""
   },
   {
-   "id": "cloud-river",
-   "name": "Cloud River",
+   "id": "church-hat",
+   "name": "Church Hat",
    "art_look": true,
-   "sound": "cloud-river",
-   "accent": "#02B9D5",
-   "accent2": "#FC7B98",
-   "accent3": "#1198B1",
-   "bg": "#11171A",
-   "surface": "#1E2427",
-   "surface2": "#292E31",
+   "sound": "church-hat",
+   "accent": "#E7BF89",
+   "accent2": "#8C77B8",
+   "accent3": "#D7C5C7",
+   "bg": "#1A1830",
+   "surface": "#28263C",
+   "surface2": "#333146",
    "text": "#F2F0EC",
-   "sub": "#949594",
+   "sub": "#97959D",
    "wall": {
     "source": "file",
-    "file": "/usr/share/lucid/looks/walls/cloud-river.jpg",
-    "dark": "#11171A"
+    "file": "/usr/share/lucid/looks/walls/church-hat.jpg",
+    "dark": "#1A1830"
    },
-   "art": "/usr/share/lucid/looks/art/cloud-river.jpg",
+   "art": "/usr/share/lucid/looks/art/church-hat.jpg",
    "fonts": {
-    "title": "Sora Light",
-    "ui": "Space Grotesk Medium"
+    "title": "Bodoni Moda SemiBold",
+    "ui": "Sora"
    },
-   "frame": "float",
+   "frame": "tabs",
    "radius": 0,
    "panel_alpha": 0.94,
    "panels": [
     {
      "pos": "top",
-     "height": 30,
+     "height": 40,
      "left": [
       "menu",
       "windows"
@@ -116,37 +217,37 @@
    "hud": [
     {
      "mode": "artboard",
-     "anchor": "top-left"
+     "anchor": "top-right"
     }
    ],
-   "about": "Thin top bar, frameless floating windows, a river of lines.",
-   "mark": "/usr/share/lucid/looks/marks/cloud-river.svg",
+   "about": "Top bar, collage-tabbed windows, a grandmother in her church hat, praying through the storm.",
+   "mark": "/usr/share/lucid/looks/marks/church-hat.svg",
    "panel_deco": ""
   },
   {
-   "id": "eclipse",
-   "name": "Eclipse",
+   "id": "milk-ocean",
+   "name": "Milk Ocean",
    "art_look": true,
-   "sound": "eclipse",
-   "accent": "#E46B7B",
-   "accent2": "#64ACA5",
-   "accent3": "#DE7C7E",
-   "bg": "#0B0B0C",
-   "surface": "#181819",
-   "surface2": "#232324",
+   "sound": "milk-ocean",
+   "accent": "#F09761",
+   "accent2": "#355B70",
+   "accent3": "#F3E6D0",
+   "bg": "#14213A",
+   "surface": "#222E46",
+   "surface2": "#2E3950",
    "text": "#F2F0EC",
-   "sub": "#91908E",
+   "sub": "#9599A1",
    "wall": {
     "source": "file",
-    "file": "/usr/share/lucid/looks/walls/eclipse.jpg",
-    "dark": "#0B0B0C"
+    "file": "/usr/share/lucid/looks/walls/milk-ocean.jpg",
+    "dark": "#14213A"
    },
-   "art": "/usr/share/lucid/looks/art/eclipse.jpg",
+   "art": "/usr/share/lucid/looks/art/milk-ocean.jpg",
    "fonts": {
-    "title": "Instrument Serif",
-    "ui": "DM Sans"
+    "title": "Yeseva One",
+    "ui": "Sora"
    },
-   "frame": "ticks",
+   "frame": "fall",
    "radius": 0,
    "panel_alpha": 0.94,
    "panels": [
@@ -166,67 +267,13 @@
    ],
    "hud": [
     {
-     "mode": "bigclock",
-     "anchor": "center"
-    },
-    {
      "mode": "artboard",
-     "anchor": "top-right"
+     "anchor": "top-left"
     }
    ],
-   "about": "Centered top bar, corner-tick frames, a big clock under the eclipse.",
-   "mark": "/usr/share/lucid/looks/marks/eclipse.svg",
+   "about": "Floating top strip, milk-white window edges, a calm ocean of milk at dusk.",
+   "mark": "/usr/share/lucid/looks/marks/milk-ocean.svg",
    "panel_deco": ""
-  },
-  {
-   "id": "third-eye",
-   "name": "Third Eye",
-   "art_look": true,
-   "sound": "third-eye",
-   "accent": "#FCBD24",
-   "accent2": "#D02B61",
-   "accent3": "#0A8B97",
-   "bg": "#111318",
-   "surface": "#1E2025",
-   "surface2": "#292B2F",
-   "text": "#F2F0EC",
-   "sub": "#949393",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/third-eye.jpg",
-    "dark": "#111318"
-   },
-   "art": "/usr/share/lucid/looks/art/third-eye.jpg",
-   "fonts": {
-    "title": "Bebas Neue",
-    "ui": "Space Grotesk Medium"
-   },
-   "frame": "band",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "bottom",
-     "height": 44,
-     "left": [
-      "menu",
-      "windows"
-     ],
-     "center": [],
-     "right": [
-      "tray"
-     ]
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "top-right"
-    }
-   ],
-   "about": "Bold gold band on every window, poster lettering, an iris on the desktop.",
-   "mark": "/usr/share/lucid/looks/marks/third-eye.svg",
-   "panel_deco": "band"
   },
   {
    "id": "sun-garden",
@@ -280,752 +327,29 @@
    "panel_deco": "rule-accent"
   },
   {
-   "id": "city-eye",
-   "name": "City Eye",
+   "id": "two-hands-one-heart",
+   "name": "Two Hands, One Heart",
    "art_look": true,
-   "sound": "city-eye",
-   "accent": "#4195C1",
-   "accent2": "#D96F99",
-   "accent3": "#D6AE8F",
-   "bg": "#131B22",
-   "surface": "#20282E",
-   "surface2": "#2B3238",
+   "sound": "two-hands-one-heart",
+   "accent": "#DBC08A",
+   "accent2": "#6C553F",
+   "accent3": "#A47E55",
+   "bg": "#0A0909",
+   "surface": "#191818",
+   "surface2": "#252424",
    "text": "#F2F0EC",
-   "sub": "#949797",
+   "sub": "#918F8D",
    "wall": {
     "source": "file",
-    "file": "/usr/share/lucid/looks/walls/city-eye.jpg",
-    "dark": "#131B22"
+    "file": "/usr/share/lucid/looks/walls/two-hands-one-heart.jpg",
+    "dark": "#0A0909"
    },
-   "art": "/usr/share/lucid/looks/art/city-eye.jpg",
+   "art": "/usr/share/lucid/looks/art/two-hands-one-heart.jpg",
    "fonts": {
-    "title": "Big Shoulders Display ExtraBold",
-    "ui": "Archivo Narrow Medium"
-   },
-   "frame": "tabs",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "top",
-     "height": 34,
-     "left": [
-      "menu"
-     ],
-     "center": [],
-     "right": [
-      "tray"
-     ]
-    },
-    {
-     "pos": "right",
-     "height": 48,
-     "left": [
-      "windows"
-     ],
-     "center": [],
-     "right": []
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "center-right"
-    }
-   ],
-   "about": "Top bar plus a right rail, tabbed windows, tall city lettering.",
-   "mark": "/usr/share/lucid/looks/marks/city-eye.svg",
-   "panel_deco": ""
-  },
-  {
-   "id": "lagoon-dusk",
-   "name": "Lagoon Dusk",
-   "art_look": true,
-   "sound": "lagoon-dusk",
-   "accent": "#FA9175",
-   "accent2": "#5BA297",
-   "accent3": "#C07175",
-   "bg": "#12161A",
-   "surface": "#1F2327",
-   "surface2": "#2A2D31",
-   "text": "#F2F0EC",
-   "sub": "#949494",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/lagoon-dusk.jpg",
-    "dark": "#12161A"
-   },
-   "art": "/usr/share/lucid/looks/art/lagoon-dusk.jpg",
-   "fonts": {
-    "title": "Krona One",
-    "ui": "DM Sans"
-   },
-   "frame": "notch",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "top",
-     "height": 36,
-     "left": [
-      "menu"
-     ],
-     "center": [
-      "windows"
-     ],
-     "right": [
-      "tray"
-     ]
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "top-left"
-    }
-   ],
-   "about": "Floating top strip, cut-corner windows, dusk bands.",
-   "mark": "/usr/share/lucid/looks/marks/lagoon-dusk.svg",
-   "panel_deco": ""
-  },
-  {
-   "id": "twin-moons",
-   "name": "Twin Moons",
-   "art_look": true,
-   "sound": "twin-moons",
-   "accent": "#CD677A",
-   "accent2": "#6D959B",
-   "accent3": "#C9A391",
-   "bg": "#141210",
-   "surface": "#211F1D",
-   "surface2": "#2C2A28",
-   "text": "#F2F0EC",
-   "sub": "#959390",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/twin-moons.jpg",
-    "dark": "#141210"
-   },
-   "art": "/usr/share/lucid/looks/art/twin-moons.jpg",
-   "fonts": {
-    "title": "Saira Condensed SemiBold",
-    "ui": "Sora"
-   },
-   "frame": "edge-right",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "bottom",
-     "height": 44,
-     "left": [
-      "menu"
-     ],
-     "center": [
-      "windows"
-     ],
-     "right": [
-      "tray"
-     ]
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "top-right"
-    }
-   ],
-   "about": "Bar split in two, condensed titles, two moons over the peaks.",
-   "mark": "/usr/share/lucid/looks/marks/twin-moons.svg",
-   "panel_deco": ""
-  },
-  {
-   "id": "holo-wave",
-   "name": "Holo Wave",
-   "art_look": true,
-   "sound": "holo-wave",
-   "accent": "#90DCE1",
-   "accent2": "#BF9DC0",
-   "accent3": "#D2C9CD",
-   "bg": "#0A0908",
-   "surface": "#171716",
-   "surface2": "#222221",
-   "text": "#F2F0EC",
-   "sub": "#918F8C",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/holo-wave.jpg",
-    "dark": "#0A0908"
-   },
-   "art": "/usr/share/lucid/looks/art/holo-wave.jpg",
-   "fonts": {
-    "title": "Space Grotesk Medium",
+    "title": "Bodoni Moda SemiBold",
     "ui": "IBM Plex Mono"
    },
-   "frame": "mono",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "right",
-     "height": 48,
-     "left": [
-      "menu",
-      "windows"
-     ],
-     "center": [],
-     "right": [
-      "tray"
-     ]
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "top-left"
-    }
-   ],
-   "about": "Rail on the right, typewriter labels, chrome wave lines.",
-   "mark": "/usr/share/lucid/looks/marks/holo-wave.svg",
-   "panel_deco": ""
-  },
-  {
-   "id": "prism-tower",
-   "name": "Prism Tower",
-   "art_look": true,
-   "sound": "prism-tower",
-   "accent": "#64A88F",
-   "accent2": "#B57075",
-   "accent3": "#B59B73",
-   "bg": "#060707",
-   "surface": "#141515",
-   "surface2": "#1F2020",
-   "text": "#F2F0EC",
-   "sub": "#8F8E8C",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/prism-tower.jpg",
-    "dark": "#060707"
-   },
-   "art": "/usr/share/lucid/looks/art/prism-tower.jpg",
-   "fonts": {
-    "title": "Oxanium SemiBold",
-    "ui": "Sora"
-   },
-   "frame": "spectrum",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "top",
-     "height": 40,
-     "left": [
-      "menu",
-      "windows"
-     ],
-     "center": [],
-     "right": [
-      "tray"
-     ]
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "top-right"
-    }
-   ],
-   "about": "Top bar, a spectrum stripe on every window, line-drawn towers.",
-   "mark": "/usr/share/lucid/looks/marks/prism-tower.svg",
-   "panel_deco": ""
-  },
-  {
-   "id": "glass-glyph",
-   "name": "Glass Glyph",
-   "art_look": true,
-   "sound": "glass-glyph",
-   "accent": "#A79BD0",
-   "accent2": "#6FC3C8",
-   "accent3": "#765678",
-   "bg": "#02050B",
-   "surface": "#101318",
-   "surface2": "#1B1E23",
-   "text": "#F2F0EC",
-   "sub": "#8D8D8E",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/glass-glyph.jpg",
-    "dark": "#02050B"
-   },
-   "art": "/usr/share/lucid/looks/art/glass-glyph.jpg",
-   "fonts": {
-    "title": "Major Mono Display",
-    "ui": "JetBrains Mono"
-   },
-   "frame": "brackets",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "left",
-     "height": 48,
-     "left": [
-      "menu",
-      "windows"
-     ],
-     "center": [],
-     "right": [
-      "tray"
-     ]
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "top-right"
-    }
-   ],
-   "about": "Code-style letters, corner-bracket frames, a glowing grid.",
-   "mark": "/usr/share/lucid/looks/marks/glass-glyph.svg",
-   "panel_deco": ""
-  },
-  {
-   "id": "geo-cloud",
-   "name": "Geo Cloud",
-   "art_look": true,
-   "sound": "geo-cloud",
-   "accent": "#43BCD5",
-   "accent2": "#C284B4",
-   "accent3": "#62789F",
-   "bg": "#0E0E0D",
-   "surface": "#1B1B1A",
-   "surface2": "#262625",
-   "text": "#F2F0EC",
-   "sub": "#92918E",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/geo-cloud.jpg",
-    "dark": "#0E0E0D"
-   },
-   "art": "/usr/share/lucid/looks/art/geo-cloud.jpg",
-   "fonts": {
-    "title": "Chakra Petch SemiBold",
-    "ui": "Space Grotesk Medium"
-   },
-   "frame": "notch2",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "bottom",
-     "height": 44,
-     "left": [
-      "menu",
-      "windows"
-     ],
-     "center": [],
-     "right": [
-      "tray"
-     ]
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "top-right"
-    }
-   ],
-   "about": "Angled bar ends, double cut corners, diamond picture frame.",
-   "mark": "/usr/share/lucid/looks/marks/geo-cloud.svg",
-   "panel_deco": "rule-accent"
-  },
-  {
-   "id": "night-bird",
-   "name": "Night Bird",
-   "art_look": true,
-   "sound": "night-bird",
-   "accent": "#F1A331",
-   "accent2": "#F35168",
-   "accent3": "#0C8086",
-   "bg": "#0B0A0B",
-   "surface": "#181718",
-   "surface2": "#232223",
-   "text": "#F2F0EC",
-   "sub": "#918F8E",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/night-bird.jpg",
-    "dark": "#0B0A0B"
-   },
-   "art": "/usr/share/lucid/looks/art/night-bird.jpg",
-   "fonts": {
-    "title": "Syne ExtraBold",
-    "ui": "DM Sans"
-   },
-   "frame": "solid",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "top",
-     "height": 42,
-     "left": [
-      "menu",
-      "windows"
-     ],
-     "center": [],
-     "right": [
-      "tray"
-     ]
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "top-left"
-    }
-   ],
-   "about": "Solid color bars, heavy titles, wing chevrons.",
-   "mark": "/usr/share/lucid/looks/marks/night-bird.svg",
-   "panel_deco": "accent-bar"
-  },
-  {
-   "id": "dream-hand",
-   "name": "Dream Hand",
-   "art_look": true,
-   "sound": "dream-hand",
-   "accent": "#8ABDD6",
-   "accent2": "#CD94BA",
-   "accent3": "#A683B3",
-   "bg": "#19191B",
-   "surface": "#262628",
-   "surface2": "#303032",
-   "text": "#F2F0EC",
-   "sub": "#979694",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/dream-hand.jpg",
-    "dark": "#19191B"
-   },
-   "art": "/usr/share/lucid/looks/art/dream-hand.jpg",
-   "fonts": {
-    "title": "DM Serif Display",
-    "ui": "Sora Light"
-   },
-   "frame": "minimal",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "bottom",
-     "height": 36,
-     "left": [
-      "menu"
-     ],
-     "center": [
-      "windows"
-     ],
-     "right": [
-      "tray"
-     ]
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "top-right"
-    }
-   ],
-   "about": "Corner blocks instead of a bar, quiet frames, soft contour lines.",
-   "mark": "/usr/share/lucid/looks/marks/dream-hand.svg",
-   "panel_deco": ""
-  },
-  {
-   "id": "many-eyes",
-   "name": "Many Eyes",
-   "art_look": true,
-   "sound": "many-eyes",
-   "accent": "#F78282",
-   "accent2": "#4C8CA8",
-   "accent3": "#D35A85",
-   "bg": "#0C0E1A",
-   "surface": "#191B27",
-   "surface2": "#242631",
-   "text": "#F2F0EC",
-   "sub": "#919194",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/many-eyes.jpg",
-    "dark": "#0C0E1A"
-   },
-   "art": "/usr/share/lucid/looks/art/many-eyes.jpg",
-   "fonts": {
-    "title": "Tomorrow Medium",
-    "ui": "DM Sans"
-   },
-   "frame": "status",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "left",
-     "height": 48,
-     "left": [
-      "menu",
-      "windows"
-     ],
-     "center": [],
-     "right": [
-      "tray"
-     ]
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "top-right"
-    }
-   ],
-   "about": "Rail with status dots, live-status window titles, a field of eyes.",
-   "mark": "/usr/share/lucid/looks/marks/many-eyes.svg",
-   "panel_deco": ""
-  },
-  {
-   "id": "jungle-sun",
-   "name": "Jungle Sun",
-   "art_look": true,
-   "sound": "jungle-sun",
-   "accent": "#EE8E6F",
-   "accent2": "#7AAB84",
-   "accent3": "#E3727E",
-   "bg": "#15171A",
-   "surface": "#222427",
-   "surface2": "#2C2E31",
-   "text": "#F2F0EC",
-   "sub": "#959594",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/jungle-sun.jpg",
-    "dark": "#15171A"
-   },
-   "art": "/usr/share/lucid/looks/art/jungle-sun.jpg",
-   "fonts": {
-    "title": "Archivo Narrow Medium",
-    "ui": "Sora"
-   },
-   "frame": "sidebar",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "bottom",
-     "height": 44,
-     "left": [
-      "menu",
-      "windows"
-     ],
-     "center": [],
-     "right": [
-      "tray"
-     ]
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "top-left"
-    },
-    {
-     "mode": "clock",
-     "anchor": "bottom-left"
-    }
-   ],
-   "about": "Bottom bar plus a left widget column, side-panel windows, tall grass.",
-   "mark": "/usr/share/lucid/looks/marks/jungle-sun.svg",
-   "panel_deco": ""
-  },
-  {
-   "id": "gray-glyph",
-   "name": "Gray Glyph",
-   "art_look": true,
-   "sound": "gray-glyph",
-   "accent": "#E288B3",
-   "accent2": "#6C9AA6",
-   "accent3": "#AEA2BA",
-   "bg": "#1C1F28",
-   "surface": "#282B34",
-   "surface2": "#33353E",
-   "text": "#F2F0EC",
-   "sub": "#98989A",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/gray-glyph.jpg",
-    "dark": "#1C1F28"
-   },
-   "art": "/usr/share/lucid/looks/art/gray-glyph.jpg",
-   "fonts": {
-    "title": "IBM Plex Mono",
-    "ui": "DM Sans"
-   },
-   "frame": "grid",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "top",
-     "height": 28,
-     "left": [
-      "menu"
-     ],
-     "center": [],
-     "right": [
-      "tray"
-     ]
-    },
-    {
-     "pos": "bottom",
-     "height": 34,
-     "left": [],
-     "center": [
-      "windows"
-     ],
-     "right": []
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "top-right"
-    }
-   ],
-   "about": "Hairline bars top and bottom, ruled windows, an isometric grid.",
-   "mark": "/usr/share/lucid/looks/marks/gray-glyph.svg",
-   "panel_deco": ""
-  },
-  {
-   "id": "sky-collage",
-   "name": "Sky Collage",
-   "art_look": true,
-   "sound": "sky-collage",
-   "accent": "#F4858B",
-   "accent2": "#ECDE88",
-   "accent3": "#7CC1B2",
-   "bg": "#121210",
-   "surface": "#1F1F1D",
-   "surface2": "#2A2A28",
-   "text": "#F2F0EC",
-   "sub": "#949390",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/sky-collage.jpg",
-    "dark": "#121210"
-   },
-   "art": "/usr/share/lucid/looks/art/sky-collage.jpg",
-   "fonts": {
-    "title": "Anton",
-    "ui": "DM Sans"
-   },
-   "frame": "offset",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "bottom",
-     "height": 44,
-     "left": [
-      "menu",
-      "windows"
-     ],
-     "center": [],
-     "right": [
-      "tray"
-     ]
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "top-right"
-    }
-   ],
-   "about": "Color-block app tabs, cut-paper shadows, collage shapes.",
-   "mark": "/usr/share/lucid/looks/marks/sky-collage.svg",
-   "panel_deco": "rule-text"
-  },
-  {
-   "id": "dreamstate",
-   "name": "Dreamstate",
-   "art_look": true,
-   "sound": "dreamstate",
-   "accent": "#EC7C9C",
-   "accent2": "#8FDCC6",
-   "accent3": "#F6B98E",
-   "bg": "#0E0D10",
-   "surface": "#1B1A1D",
-   "surface2": "#262528",
-   "text": "#F2F0EC",
-   "sub": "#929190",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/dreamstate.jpg",
-    "dark": "#0E0D10"
-   },
-   "art": "/usr/share/lucid/looks/art/dreamstate.jpg",
-   "fonts": {
-    "title": "Unbounded SemiBold",
-    "ui": "DM Sans"
-   },
-   "frame": "holo",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "bottom",
-     "height": 44,
-     "left": [
-      "menu",
-      "windows"
-     ],
-     "center": [],
-     "right": [
-      "tray"
-     ]
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "top-right"
-    }
-   ],
-   "about": "Inset bar, glowing window edges, Dream City wall to wall.",
-   "mark": "/usr/share/lucid/looks/marks/dreamstate.svg",
-   "panel_deco": "rule-accent"
-  },
-  {
-   "id": "night-blocks",
-   "name": "Night Blocks",
-   "art_look": true,
-   "sound": "night-blocks",
-   "accent": "#78B1AA",
-   "accent2": "#D5B098",
-   "accent3": "#9C787A",
-   "bg": "#111110",
-   "surface": "#1E1E1D",
-   "surface2": "#292928",
-   "text": "#F2F0EC",
-   "sub": "#949290",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/night-blocks.jpg",
-    "dark": "#111110"
-   },
-   "art": "/usr/share/lucid/looks/art/night-blocks.jpg",
-   "fonts": {
-    "title": "Rajdhani SemiBold",
-    "ui": "Space Grotesk Medium"
-   },
-   "frame": "block-title",
+   "frame": "paper",
    "radius": 0,
    "panel_alpha": 0.94,
    "panels": [
@@ -1049,135 +373,34 @@
      "anchor": "top-left"
     }
    ],
-   "about": "Corner blocks, block-label titles, Night Blocks wall to wall.",
-   "mark": "/usr/share/lucid/looks/marks/night-blocks.svg",
-   "panel_deco": ""
+   "about": "Corner blocks, gold-framed windows, two hands holding one heart of gold and shadow.",
+   "mark": "/usr/share/lucid/looks/marks/two-hands-one-heart.svg",
+   "panel_deco": "rule-accent"
   },
   {
-   "id": "bloom",
-   "name": "Bloom",
+   "id": "toaster-town",
+   "name": "Toaster Town",
    "art_look": true,
-   "sound": "bloom",
-   "accent": "#C59B88",
-   "accent2": "#8DAF98",
-   "accent3": "#B1AFBE",
-   "bg": "#16171F",
-   "surface": "#23242B",
-   "surface2": "#2D2E35",
+   "sound": "toaster-town",
+   "accent": "#F9B82E",
+   "accent2": "#3F7A6E",
+   "accent3": "#E68624",
+   "bg": "#12201F",
+   "surface": "#212E2C",
+   "surface2": "#2C3837",
    "text": "#F2F0EC",
-   "sub": "#969596",
+   "sub": "#949996",
    "wall": {
     "source": "file",
-    "file": "/usr/share/lucid/looks/walls/bloom.jpg",
-    "dark": "#16171F"
+    "file": "/usr/share/lucid/looks/walls/toaster-town.jpg",
+    "dark": "#12201F"
    },
-   "art": "/usr/share/lucid/looks/art/bloom.jpg",
+   "art": "/usr/share/lucid/looks/art/toaster-town.jpg",
    "fonts": {
-    "title": "Cardo",
-    "ui": "Sora"
-   },
-   "frame": "translucent",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "top",
-     "height": 36,
-     "left": [
-      "menu"
-     ],
-     "center": [
-      "windows"
-     ],
-     "right": [
-      "tray"
-     ]
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "top-right"
-    }
-   ],
-   "about": "Centered top bar, see-through windows, Bloom wall to wall.",
-   "mark": "/usr/share/lucid/looks/marks/bloom.svg",
-   "panel_deco": ""
-  },
-  {
-   "id": "midnight",
-   "name": "Midnight",
-   "art_look": true,
-   "sound": "midnight",
-   "accent": "#8F7BFF",
-   "accent2": "#4D3BB8",
-   "accent3": "#A595FF",
-   "bg": "#0B0918",
-   "surface": "#181725",
-   "surface2": "#23222F",
-   "text": "#F2F0EC",
-   "sub": "#918F93",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/midnight.jpg",
-    "dark": "#0B0918"
-   },
-   "art": "/usr/share/lucid/looks/art/midnight.jpg",
-   "fonts": {
-    "title": "Michroma",
+    "title": "Outfit Medium",
     "ui": "DM Sans"
    },
-   "frame": "violet",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "top",
-     "height": 40,
-     "left": [
-      "menu",
-      "windows"
-     ],
-     "center": [],
-     "right": [
-      "tray"
-     ]
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "top-right"
-    }
-   ],
-   "about": "Lucid's violet and Michroma letters, sharpened, with orbit lines.",
-   "mark": "/usr/share/lucid/looks/marks/midnight.svg",
-   "panel_deco": ""
-  },
-  {
-   "id": "indigo-gold",
-   "name": "Indigo Gold",
-   "art_look": true,
-   "sound": "indigo-gold",
-   "accent": "#E39A0B",
-   "accent2": "#A56338",
-   "accent3": "#F6EBD9",
-   "bg": "#120B24",
-   "surface": "#1F1830",
-   "surface2": "#2A233A",
-   "text": "#F2F0EC",
-   "sub": "#949098",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/indigo-gold.jpg",
-    "dark": "#120B24"
-   },
-   "art": "/usr/share/lucid/looks/art/indigo-gold.jpg",
-   "fonts": {
-    "title": "Montserrat Medium",
-    "ui": "DM Sans"
-   },
-   "frame": "gold-top",
+   "frame": "double",
    "radius": 0,
    "panel_alpha": 0.94,
    "panels": [
@@ -1197,48 +420,99 @@
    "hud": [
     {
      "mode": "artboard",
-     "anchor": "top-left"
+     "anchor": "top-right"
     }
    ],
-   "about": "Gold deck bar, gold-topped windows, terraces under a gold sun.",
-   "mark": "/usr/share/lucid/looks/marks/indigo-gold.svg",
-   "panel_deco": "rule-accent"
+   "about": "Color-block app tabs, chrome-trimmed windows, a sleepy village built inside glowing toasters.",
+   "mark": "/usr/share/lucid/looks/marks/toaster-town.svg",
+   "panel_deco": ""
   },
   {
-   "id": "red-block",
-   "name": "Red Block",
+   "id": "cloud-river",
+   "name": "Cloud River",
    "art_look": true,
-   "sound": "red-block",
-   "accent": "#D7322E",
-   "accent2": "#E9E1D1",
-   "accent3": "#E9E1D1",
-   "bg": "#0E0C0B",
-   "surface": "#1B1918",
-   "surface2": "#262423",
+   "sound": "cloud-river",
+   "accent": "#02B9D5",
+   "accent2": "#FC7B98",
+   "accent3": "#1198B1",
+   "bg": "#11171A",
+   "surface": "#1E2427",
+   "surface2": "#292E31",
    "text": "#F2F0EC",
-   "sub": "#92908E",
+   "sub": "#949594",
    "wall": {
     "source": "file",
-    "file": "/usr/share/lucid/looks/walls/red-block.jpg",
-    "dark": "#0E0C0B"
+    "file": "/usr/share/lucid/looks/walls/cloud-river.jpg",
+    "dark": "#11171A"
    },
-   "art": "/usr/share/lucid/looks/art/red-block.jpg",
+   "art": "/usr/share/lucid/looks/art/cloud-river.jpg",
    "fonts": {
-    "title": "Archivo Black",
+    "title": "Sora Light",
     "ui": "Space Grotesk Medium"
    },
-   "frame": "slash",
+   "frame": "float",
    "radius": 0,
    "panel_alpha": 0.94,
    "panels": [
     {
-     "pos": "right",
-     "height": 48,
+     "pos": "top",
+     "height": 30,
      "left": [
       "menu",
       "windows"
      ],
      "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Thin top bar, frameless floating windows, a river of lines.",
+   "mark": "/usr/share/lucid/looks/marks/cloud-river.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "prom-blackout",
+   "name": "Prom Blackout",
+   "art_look": true,
+   "sound": "prom-blackout",
+   "accent": "#E2C79B",
+   "accent2": "#506D7F",
+   "accent3": "#BFD9D8",
+   "bg": "#121015",
+   "surface": "#211F23",
+   "surface2": "#2C2A2E",
+   "text": "#F2F0EC",
+   "sub": "#949292",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/prom-blackout.jpg",
+    "dark": "#121015"
+   },
+   "art": "/usr/share/lucid/looks/art/prom-blackout.jpg",
+   "fonts": {
+    "title": "Fraunces SemiBold",
+    "ui": "DM Sans"
+   },
+   "frame": "float",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
      "right": [
       "tray"
      ]
@@ -1254,60 +528,8 @@
      "anchor": "top-right"
     }
    ],
-   "about": "Poster-style blocks: a red wedge on every window, black beams, heavy type.",
-   "mark": "/usr/share/lucid/looks/marks/red-block.svg",
-   "panel_deco": ""
-  },
-  {
-   "id": "pink-city",
-   "name": "Pink City",
-   "art_look": true,
-   "sound": "pink-city",
-   "accent": "#F08CB5",
-   "accent2": "#3FB8C9",
-   "accent3": "#F6A25E",
-   "bg": "#101820",
-   "surface": "#1D252C",
-   "surface2": "#282F36",
-   "text": "#F2F0EC",
-   "sub": "#939596",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/pink-city.jpg",
-    "dark": "#101820"
-   },
-   "art": "/usr/share/lucid/looks/art/pink-city.jpg",
-   "fonts": {
-    "title": "Outfit Medium",
-    "ui": "Sora"
-   },
-   "frame": "stack",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "top",
-     "height": 36,
-     "left": [
-      "menu"
-     ],
-     "center": [
-      "windows"
-     ],
-     "right": [
-      "tray"
-     ]
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "top-right",
-     "clock": true
-    }
-   ],
-   "about": "Stacked-floor windows like little buildings, a floating top strip, an isometric dream city.",
-   "mark": "/usr/share/lucid/looks/marks/pink-city.svg",
+   "about": "Floating top strip, softly shadowed windows, a slow dance at prom when the city's lights went out.",
+   "mark": "/usr/share/lucid/looks/marks/prom-blackout.svg",
    "panel_deco": ""
   },
   {
@@ -1362,29 +584,130 @@
    "panel_deco": "accent-bar"
   },
   {
-   "id": "milk-ocean",
-   "name": "Milk Ocean",
+   "id": "holo-wave",
+   "name": "Holo Wave",
    "art_look": true,
-   "sound": "milk-ocean",
-   "accent": "#F09761",
-   "accent2": "#355B70",
-   "accent3": "#F3E6D0",
-   "bg": "#14213A",
-   "surface": "#222E46",
-   "surface2": "#2E3950",
+   "sound": "holo-wave",
+   "accent": "#90DCE1",
+   "accent2": "#BF9DC0",
+   "accent3": "#D2C9CD",
+   "bg": "#0A0908",
+   "surface": "#171716",
+   "surface2": "#222221",
    "text": "#F2F0EC",
-   "sub": "#9599A1",
+   "sub": "#918F8C",
    "wall": {
     "source": "file",
-    "file": "/usr/share/lucid/looks/walls/milk-ocean.jpg",
-    "dark": "#14213A"
+    "file": "/usr/share/lucid/looks/walls/holo-wave.jpg",
+    "dark": "#0A0908"
    },
-   "art": "/usr/share/lucid/looks/art/milk-ocean.jpg",
+   "art": "/usr/share/lucid/looks/art/holo-wave.jpg",
    "fonts": {
-    "title": "Yeseva One",
+    "title": "Space Grotesk Medium",
+    "ui": "IBM Plex Mono"
+   },
+   "frame": "mono",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "right",
+     "height": 48,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Rail on the right, typewriter labels, chrome wave lines.",
+   "mark": "/usr/share/lucid/looks/marks/holo-wave.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "boombox-dune",
+   "name": "Boombox Dune",
+   "art_look": true,
+   "sound": "boombox-dune",
+   "accent": "#F1C74F",
+   "accent2": "#CF792B",
+   "accent3": "#F6E3A8",
+   "bg": "#1B1530",
+   "surface": "#29233C",
+   "surface2": "#342F46",
+   "text": "#F2F0EC",
+   "sub": "#98949D",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/boombox-dune.jpg",
+    "dark": "#1B1530"
+   },
+   "art": "/usr/share/lucid/looks/art/boombox-dune.jpg",
+   "fonts": {
+    "title": "Bebas Neue",
+    "ui": "DM Sans"
+   },
+   "frame": "band",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right",
+     "clock": true
+    }
+   ],
+   "about": "Bottom bar, gold-banded windows, a boombox half buried in a dune, music pouring out like gold.",
+   "mark": "/usr/share/lucid/looks/marks/boombox-dune.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "pink-city",
+   "name": "Pink City",
+   "art_look": true,
+   "sound": "pink-city",
+   "accent": "#F08CB5",
+   "accent2": "#3FB8C9",
+   "accent3": "#F6A25E",
+   "bg": "#101820",
+   "surface": "#1D252C",
+   "surface2": "#282F36",
+   "text": "#F2F0EC",
+   "sub": "#939596",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/pink-city.jpg",
+    "dark": "#101820"
+   },
+   "art": "/usr/share/lucid/looks/art/pink-city.jpg",
+   "fonts": {
+    "title": "Outfit Medium",
     "ui": "Sora"
    },
-   "frame": "fall",
+   "frame": "stack",
    "radius": 0,
    "panel_alpha": 0.94,
    "panels": [
@@ -1405,62 +728,12 @@
    "hud": [
     {
      "mode": "artboard",
-     "anchor": "top-left"
+     "anchor": "top-right",
+     "clock": true
     }
    ],
-   "about": "Floating top strip, milk-white window edges, a calm ocean of milk at dusk.",
-   "mark": "/usr/share/lucid/looks/marks/milk-ocean.svg",
-   "panel_deco": ""
-  },
-  {
-   "id": "sneaker-skyline",
-   "name": "Sneaker Skyline",
-   "art_look": true,
-   "sound": "sneaker-skyline",
-   "accent": "#E7994E",
-   "accent2": "#65797E",
-   "accent3": "#F2EFE8",
-   "bg": "#1C1A20",
-   "surface": "#2A282D",
-   "surface2": "#353339",
-   "text": "#F2F0EC",
-   "sub": "#989696",
-   "wall": {
-    "source": "file",
-    "file": "/usr/share/lucid/looks/walls/sneaker-skyline.jpg",
-    "dark": "#1C1A20"
-   },
-   "art": "/usr/share/lucid/looks/art/sneaker-skyline.jpg",
-   "fonts": {
-    "title": "Bricolage Grotesque Bold",
-    "ui": "Space Grotesk Medium"
-   },
-   "frame": "haze",
-   "radius": 0,
-   "panel_alpha": 0.94,
-   "panels": [
-    {
-     "pos": "bottom",
-     "height": 44,
-     "left": [
-      "menu"
-     ],
-     "center": [
-      "windows"
-     ],
-     "right": [
-      "tray"
-     ]
-    }
-   ],
-   "hud": [
-    {
-     "mode": "artboard",
-     "anchor": "top-right"
-    }
-   ],
-   "about": "Split bar, box-topped windows, a skyline of stacked sneaker boxes.",
-   "mark": "/usr/share/lucid/looks/marks/sneaker-skyline.svg",
+   "about": "Stacked-floor windows like little buildings, a floating top strip, an isometric dream city.",
+   "mark": "/usr/share/lucid/looks/marks/pink-city.svg",
    "panel_deco": ""
   },
   {
@@ -1522,29 +795,231 @@
    "panel_deco": "band"
   },
   {
-   "id": "rewind-river",
-   "name": "Rewind River",
+   "id": "sneaker-garden",
+   "name": "Sneaker Garden",
    "art_look": true,
-   "sound": "rewind-river",
-   "accent": "#F3BA68",
-   "accent2": "#778783",
-   "accent3": "#FAE687",
-   "bg": "#1D2433",
-   "surface": "#2B313F",
-   "surface2": "#363C49",
+   "sound": "sneaker-garden",
+   "accent": "#F3D78C",
+   "accent2": "#8B6542",
+   "accent3": "#FAF1C8",
+   "bg": "#1A2230",
+   "surface": "#282F3C",
+   "surface2": "#333A46",
    "text": "#F2F0EC",
-   "sub": "#999A9E",
+   "sub": "#97999D",
    "wall": {
     "source": "file",
-    "file": "/usr/share/lucid/looks/walls/rewind-river.jpg",
-    "dark": "#1D2433"
+    "file": "/usr/share/lucid/looks/walls/sneaker-garden.jpg",
+    "dark": "#1A2230"
    },
-   "art": "/usr/share/lucid/looks/art/rewind-river.jpg",
+   "art": "/usr/share/lucid/looks/art/sneaker-garden.jpg",
    "fonts": {
-    "title": "Syncopate Bold",
-    "ui": "Space Grotesk Medium"
+    "title": "DM Serif Display",
+    "ui": "Sora Light"
    },
-   "frame": "scale",
+   "frame": "stripe",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Centered top bar, petal-striped windows, white sneakers blooming in a golden-hour garden.",
+   "mark": "/usr/share/lucid/looks/marks/sneaker-garden.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "twin-moons",
+   "name": "Twin Moons",
+   "art_look": true,
+   "sound": "twin-moons",
+   "accent": "#CD677A",
+   "accent2": "#6D959B",
+   "accent3": "#C9A391",
+   "bg": "#141210",
+   "surface": "#211F1D",
+   "surface2": "#2C2A28",
+   "text": "#F2F0EC",
+   "sub": "#959390",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/twin-moons.jpg",
+    "dark": "#141210"
+   },
+   "art": "/usr/share/lucid/looks/art/twin-moons.jpg",
+   "fonts": {
+    "title": "Saira Condensed SemiBold",
+    "ui": "Sora"
+   },
+   "frame": "edge-right",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Bar split in two, condensed titles, two moons over the peaks.",
+   "mark": "/usr/share/lucid/looks/marks/twin-moons.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "star-controller",
+   "name": "Star Controller",
+   "art_look": true,
+   "sound": "star-controller",
+   "accent": "#F2C27A",
+   "accent2": "#38ADCB",
+   "accent3": "#C28E73",
+   "bg": "#141B3C",
+   "surface": "#222947",
+   "surface2": "#2E3451",
+   "text": "#F2F0EC",
+   "sub": "#9597A2",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/star-controller.jpg",
+    "dark": "#141B3C"
+   },
+   "art": "/usr/share/lucid/looks/art/star-controller.jpg",
+   "fonts": {
+    "title": "Oxanium SemiBold",
+    "ui": "DM Sans"
+   },
+   "frame": "ticks",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "left",
+     "height": 48,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Rail with star dots, ticked windows, an old controller drawn in the stars above a little house.",
+   "mark": "/usr/share/lucid/looks/marks/star-controller.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "pancake-mountain",
+   "name": "Pancake Mountain",
+   "art_look": true,
+   "sound": "pancake-mountain",
+   "accent": "#F7A428",
+   "accent2": "#DF6A21",
+   "accent3": "#F7EEBC",
+   "bg": "#170C20",
+   "surface": "#251B2D",
+   "surface2": "#312738",
+   "text": "#F2F0EC",
+   "sub": "#969096",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/pancake-mountain.jpg",
+    "dark": "#170C20"
+   },
+   "art": "/usr/share/lucid/looks/art/pancake-mountain.jpg",
+   "fonts": {
+    "title": "Bricolage Grotesque Bold",
+    "ui": "DM Sans"
+   },
+   "frame": "stack",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Deck bar, stacked windows, a mountain of pancakes with syrup rivers under the night sky.",
+   "mark": "/usr/share/lucid/looks/marks/pancake-mountain.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "sky-collage",
+   "name": "Sky Collage",
+   "art_look": true,
+   "sound": "sky-collage",
+   "accent": "#F4858B",
+   "accent2": "#ECDE88",
+   "accent3": "#7CC1B2",
+   "bg": "#121210",
+   "surface": "#1F1F1D",
+   "surface2": "#2A2A28",
+   "text": "#F2F0EC",
+   "sub": "#949390",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/sky-collage.jpg",
+    "dark": "#121210"
+   },
+   "art": "/usr/share/lucid/looks/art/sky-collage.jpg",
+   "fonts": {
+    "title": "Anton",
+    "ui": "DM Sans"
+   },
+   "frame": "offset",
    "radius": 0,
    "panel_alpha": 0.94,
    "panels": [
@@ -1567,9 +1042,9 @@
      "anchor": "top-right"
     }
    ],
-   "about": "Angled bar, gold-edged windows, a river of tape flowing back uphill.",
-   "mark": "/usr/share/lucid/looks/marks/rewind-river.svg",
-   "panel_deco": ""
+   "about": "Color-block app tabs, cut-paper shadows, collage shapes.",
+   "mark": "/usr/share/lucid/looks/marks/sky-collage.svg",
+   "panel_deco": "rule-text"
   },
   {
    "id": "arcade-after-hours",
@@ -1622,29 +1097,238 @@
    "panel_deco": ""
   },
   {
-   "id": "lantern-harbor",
-   "name": "Lantern Harbor",
+   "id": "vhs-tower",
+   "name": "VHS Tower",
    "art_look": true,
-   "sound": "lantern-harbor",
-   "accent": "#D58C53",
-   "accent2": "#729FF0",
-   "accent3": "#F4D9A8",
-   "bg": "#161A33",
-   "surface": "#24283F",
-   "surface2": "#303349",
+   "sound": "vhs-tower",
+   "accent": "#F7A364",
+   "accent2": "#8FA6D8",
+   "accent3": "#FDFCB3",
+   "bg": "#1E2A4F",
+   "surface": "#2C3759",
+   "surface2": "#374161",
    "text": "#F2F0EC",
-   "sub": "#96969E",
+   "sub": "#999DAA",
    "wall": {
     "source": "file",
-    "file": "/usr/share/lucid/looks/walls/lantern-harbor.jpg",
-    "dark": "#161A33"
+    "file": "/usr/share/lucid/looks/walls/vhs-tower.jpg",
+    "dark": "#1E2A4F"
    },
-   "art": "/usr/share/lucid/looks/art/lantern-harbor.jpg",
+   "art": "/usr/share/lucid/looks/art/vhs-tower.jpg",
    "fonts": {
-    "title": "Cinzel SemiBold",
-    "ui": "DM Sans"
+    "title": "Krona One",
+    "ui": "JetBrains Mono"
    },
-   "frame": "peak",
+   "frame": "pixel",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 28,
+     "left": [
+      "menu"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    },
+    {
+     "pos": "bottom",
+     "height": 34,
+     "left": [],
+     "center": [
+      "windows"
+     ],
+     "right": []
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Hairline bars, pixel-shadow windows, a tower of tapes spiraling up beside an old TV.",
+   "mark": "/usr/share/lucid/looks/marks/vhs-tower.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "sneaker-skyline",
+   "name": "Sneaker Skyline",
+   "art_look": true,
+   "sound": "sneaker-skyline",
+   "accent": "#E7994E",
+   "accent2": "#65797E",
+   "accent3": "#F2EFE8",
+   "bg": "#1C1A20",
+   "surface": "#2A282D",
+   "surface2": "#353339",
+   "text": "#F2F0EC",
+   "sub": "#989696",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/sneaker-skyline.jpg",
+    "dark": "#1C1A20"
+   },
+   "art": "/usr/share/lucid/looks/art/sneaker-skyline.jpg",
+   "fonts": {
+    "title": "Bricolage Grotesque Bold",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "haze",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Split bar, box-topped windows, a skyline of stacked sneaker boxes.",
+   "mark": "/usr/share/lucid/looks/marks/sneaker-skyline.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "geo-cloud",
+   "name": "Geo Cloud",
+   "art_look": true,
+   "sound": "geo-cloud",
+   "accent": "#43BCD5",
+   "accent2": "#C284B4",
+   "accent3": "#62789F",
+   "bg": "#0E0E0D",
+   "surface": "#1B1B1A",
+   "surface2": "#262625",
+   "text": "#F2F0EC",
+   "sub": "#92918E",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/geo-cloud.jpg",
+    "dark": "#0E0E0D"
+   },
+   "art": "/usr/share/lucid/looks/art/geo-cloud.jpg",
+   "fonts": {
+    "title": "Chakra Petch SemiBold",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "notch2",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Angled bar ends, double cut corners, diamond picture frame.",
+   "mark": "/usr/share/lucid/looks/marks/geo-cloud.svg",
+   "panel_deco": "rule-accent"
+  },
+  {
+   "id": "rewind-river",
+   "name": "Rewind River",
+   "art_look": true,
+   "sound": "rewind-river",
+   "accent": "#F3BA68",
+   "accent2": "#778783",
+   "accent3": "#FAE687",
+   "bg": "#1D2433",
+   "surface": "#2B313F",
+   "surface2": "#363C49",
+   "text": "#F2F0EC",
+   "sub": "#999A9E",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/rewind-river.jpg",
+    "dark": "#1D2433"
+   },
+   "art": "/usr/share/lucid/looks/art/rewind-river.jpg",
+   "fonts": {
+    "title": "Syncopate Bold",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "scale",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Angled bar, gold-edged windows, a river of tape flowing back uphill.",
+   "mark": "/usr/share/lucid/looks/marks/rewind-river.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "sneaker-fleet",
+   "name": "Sneaker Fleet",
+   "art_look": true,
+   "sound": "sneaker-fleet",
+   "accent": "#ECBE73",
+   "accent2": "#3A7FA6",
+   "accent3": "#F9F0C5",
+   "bg": "#131C30",
+   "surface": "#212A3C",
+   "surface2": "#2D3546",
+   "text": "#F2F0EC",
+   "sub": "#94979D",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/sneaker-fleet.jpg",
+    "dark": "#131C30"
+   },
+   "art": "/usr/share/lucid/looks/art/sneaker-fleet.jpg",
+   "fonts": {
+    "title": "Cardo",
+    "ui": "Sora"
+   },
+   "frame": "brackets",
    "radius": 0,
    "panel_alpha": 0.94,
    "panels": [
@@ -1667,9 +1351,736 @@
      "anchor": "top-left"
     }
    ],
-   "about": "Rail on the right, lantern-lit window edges, a hillside harbor town at dusk.",
-   "mark": "/usr/share/lucid/looks/marks/lantern-harbor.svg",
-   "panel_deco": "rule-text"
+   "about": "Rail on the right, bracketed windows, a fleet of sneaker ships sailing a calm navy sea.",
+   "mark": "/usr/share/lucid/looks/marks/sneaker-fleet.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "dreamstate",
+   "name": "Dreamstate",
+   "art_look": true,
+   "sound": "dreamstate",
+   "accent": "#EC7C9C",
+   "accent2": "#8FDCC6",
+   "accent3": "#F6B98E",
+   "bg": "#0E0D10",
+   "surface": "#1B1A1D",
+   "surface2": "#262528",
+   "text": "#F2F0EC",
+   "sub": "#929190",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/dreamstate.jpg",
+    "dark": "#0E0D10"
+   },
+   "art": "/usr/share/lucid/looks/art/dreamstate.jpg",
+   "fonts": {
+    "title": "Unbounded SemiBold",
+    "ui": "DM Sans"
+   },
+   "frame": "holo",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Inset bar, glowing window edges, Dream City wall to wall.",
+   "mark": "/usr/share/lucid/looks/marks/dreamstate.svg",
+   "panel_deco": "rule-accent"
+  },
+  {
+   "id": "planet-face",
+   "name": "Planet Face",
+   "art_look": true,
+   "sound": "planet-face",
+   "accent": "#E4A5AE",
+   "accent2": "#8F5A9A",
+   "accent3": "#F0C89A",
+   "bg": "#1C1430",
+   "surface": "#2A223C",
+   "surface2": "#352E46",
+   "text": "#F2F0EC",
+   "sub": "#98949D",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/planet-face.jpg",
+    "dark": "#1C1430"
+   },
+   "art": "/usr/share/lucid/looks/art/planet-face.jpg",
+   "fonts": {
+    "title": "Syne Bold",
+    "ui": "DM Sans"
+   },
+   "frame": "notch2",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right",
+     "clock": true
+    }
+   ],
+   "about": "Corner blocks, cut-corner windows, a giant face made of planets and orbit rings.",
+   "mark": "/usr/share/lucid/looks/marks/planet-face.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "third-eye",
+   "name": "Third Eye",
+   "art_look": true,
+   "sound": "third-eye",
+   "accent": "#FCBD24",
+   "accent2": "#D02B61",
+   "accent3": "#0A8B97",
+   "bg": "#111318",
+   "surface": "#1E2025",
+   "surface2": "#292B2F",
+   "text": "#F2F0EC",
+   "sub": "#949393",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/third-eye.jpg",
+    "dark": "#111318"
+   },
+   "art": "/usr/share/lucid/looks/art/third-eye.jpg",
+   "fonts": {
+    "title": "Bebas Neue",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "band",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Bold gold band on every window, poster lettering, an iris on the desktop.",
+   "mark": "/usr/share/lucid/looks/marks/third-eye.svg",
+   "panel_deco": "band"
+  },
+  {
+   "id": "glass-bloom",
+   "name": "Glass Bloom",
+   "art_look": true,
+   "sound": "glass-bloom",
+   "accent": "#E79A7E",
+   "accent2": "#8FA6C8",
+   "accent3": "#E8DDE0",
+   "bg": "#0A0B12",
+   "surface": "#191A20",
+   "surface2": "#25262C",
+   "text": "#F2F0EC",
+   "sub": "#919090",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/glass-bloom.jpg",
+    "dark": "#0A0B12"
+   },
+   "art": "/usr/share/lucid/looks/art/glass-bloom.jpg",
+   "fonts": {
+    "title": "Fraunces SemiBold",
+    "ui": "Sora"
+   },
+   "frame": "translucent",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Floating top strip, see-through windows, a glass flower bursting into a thousand shards.",
+   "mark": "/usr/share/lucid/looks/marks/glass-bloom.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "many-eyes",
+   "name": "Many Eyes",
+   "art_look": true,
+   "sound": "many-eyes",
+   "accent": "#F78282",
+   "accent2": "#4C8CA8",
+   "accent3": "#D35A85",
+   "bg": "#0C0E1A",
+   "surface": "#191B27",
+   "surface2": "#242631",
+   "text": "#F2F0EC",
+   "sub": "#919194",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/many-eyes.jpg",
+    "dark": "#0C0E1A"
+   },
+   "art": "/usr/share/lucid/looks/art/many-eyes.jpg",
+   "fonts": {
+    "title": "Tomorrow Medium",
+    "ui": "DM Sans"
+   },
+   "frame": "status",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "left",
+     "height": 48,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Rail with status dots, live-status window titles, a field of eyes.",
+   "mark": "/usr/share/lucid/looks/marks/many-eyes.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "static-face",
+   "name": "Static Face",
+   "art_look": true,
+   "sound": "static-face",
+   "accent": "#E0379A",
+   "accent2": "#6FD3D0",
+   "accent3": "#DCD9D8",
+   "bg": "#0E0C1A",
+   "surface": "#1D1B28",
+   "surface2": "#292733",
+   "text": "#F2F0EC",
+   "sub": "#929094",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/static-face.jpg",
+    "dark": "#0E0C1A"
+   },
+   "art": "/usr/share/lucid/looks/art/static-face.jpg",
+   "fonts": {
+    "title": "Major Mono Display",
+    "ui": "JetBrains Mono"
+   },
+   "frame": "status",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "left",
+     "height": 48,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Status rail, scanline windows, a giant face melting into VHS static and magenta.",
+   "mark": "/usr/share/lucid/looks/marks/static-face.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "night-blocks",
+   "name": "Night Blocks",
+   "art_look": true,
+   "sound": "night-blocks",
+   "accent": "#78B1AA",
+   "accent2": "#D5B098",
+   "accent3": "#9C787A",
+   "bg": "#111110",
+   "surface": "#1E1E1D",
+   "surface2": "#292928",
+   "text": "#F2F0EC",
+   "sub": "#949290",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/night-blocks.jpg",
+    "dark": "#111110"
+   },
+   "art": "/usr/share/lucid/looks/art/night-blocks.jpg",
+   "fonts": {
+    "title": "Rajdhani SemiBold",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "block-title",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Corner blocks, block-label titles, Night Blocks wall to wall.",
+   "mark": "/usr/share/lucid/looks/marks/night-blocks.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "split-face",
+   "name": "Split Face",
+   "art_look": true,
+   "sound": "split-face",
+   "accent": "#F6D777",
+   "accent2": "#9DA1AB",
+   "accent3": "#CC914D",
+   "bg": "#1C1C1E",
+   "surface": "#2A2A2B",
+   "surface2": "#353536",
+   "text": "#F2F0EC",
+   "sub": "#989795",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/split-face.jpg",
+    "dark": "#1C1C1E"
+   },
+   "art": "/usr/share/lucid/looks/art/split-face.jpg",
+   "fonts": {
+    "title": "Cormorant Garamond SemiBold",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "edge-right",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Split bar, half-gold windows, one face split between blooming gold and cracked stone.",
+   "mark": "/usr/share/lucid/looks/marks/split-face.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "vending-machine",
+   "name": "Vending Machine",
+   "art_look": true,
+   "sound": "vending-machine",
+   "accent": "#F07A3A",
+   "accent2": "#1C8ED0",
+   "accent3": "#F3C8A0",
+   "bg": "#071629",
+   "surface": "#162436",
+   "surface2": "#223040",
+   "text": "#F2F0EC",
+   "sub": "#8F949A",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/vending-machine.jpg",
+    "dark": "#071629"
+   },
+   "art": "/usr/share/lucid/looks/art/vending-machine.jpg",
+   "fonts": {
+    "title": "Chakra Petch SemiBold",
+    "ui": "DM Sans"
+   },
+   "frame": "grid",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    },
+    {
+     "mode": "clock",
+     "anchor": "bottom-left"
+    }
+   ],
+   "about": "Bottom bar with a left column, gridded windows, people gathered at a glowing vending machine on a blue night.",
+   "mark": "/usr/share/lucid/looks/marks/vending-machine.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "prism-tower",
+   "name": "Prism Tower",
+   "art_look": true,
+   "sound": "prism-tower",
+   "accent": "#64A88F",
+   "accent2": "#B57075",
+   "accent3": "#B59B73",
+   "bg": "#060707",
+   "surface": "#141515",
+   "surface2": "#1F2020",
+   "text": "#F2F0EC",
+   "sub": "#8F8E8C",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/prism-tower.jpg",
+    "dark": "#060707"
+   },
+   "art": "/usr/share/lucid/looks/art/prism-tower.jpg",
+   "fonts": {
+    "title": "Oxanium SemiBold",
+    "ui": "Sora"
+   },
+   "frame": "spectrum",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 40,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Top bar, a spectrum stripe on every window, line-drawn towers.",
+   "mark": "/usr/share/lucid/looks/marks/prism-tower.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "ink-smoke",
+   "name": "Ink Smoke",
+   "art_look": true,
+   "sound": "ink-smoke",
+   "accent": "#B8323F",
+   "accent2": "#8A8680",
+   "accent3": "#E6E2DA",
+   "bg": "#1A1A1B",
+   "surface": "#282829",
+   "surface2": "#333333",
+   "text": "#F2F0EC",
+   "sub": "#979694",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/ink-smoke.jpg",
+    "dark": "#1A1A1B"
+   },
+   "art": "/usr/share/lucid/looks/art/ink-smoke.jpg",
+   "fonts": {
+    "title": "Shippori Mincho SemiBold",
+    "ui": "DM Sans"
+   },
+   "frame": "minimal",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Centered top bar, quiet windows, two faces of ink smoke, one breathing life into the other.",
+   "mark": "/usr/share/lucid/looks/marks/ink-smoke.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "eclipse",
+   "name": "Eclipse",
+   "art_look": true,
+   "sound": "eclipse",
+   "accent": "#E46B7B",
+   "accent2": "#64ACA5",
+   "accent3": "#DE7C7E",
+   "bg": "#0B0B0C",
+   "surface": "#181819",
+   "surface2": "#232324",
+   "text": "#F2F0EC",
+   "sub": "#91908E",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/eclipse.jpg",
+    "dark": "#0B0B0C"
+   },
+   "art": "/usr/share/lucid/looks/art/eclipse.jpg",
+   "fonts": {
+    "title": "Instrument Serif",
+    "ui": "DM Sans"
+   },
+   "frame": "ticks",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "bigclock",
+     "anchor": "center"
+    },
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Centered top bar, corner-tick frames, a big clock under the eclipse.",
+   "mark": "/usr/share/lucid/looks/marks/eclipse.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "moonlight-faces",
+   "name": "Moonlight Faces",
+   "art_look": true,
+   "sound": "moonlight-faces",
+   "accent": "#D9D6CC",
+   "accent2": "#6A6A68",
+   "accent3": "#9EA4B0",
+   "bg": "#0B0B0B",
+   "surface": "#1A1A1A",
+   "surface2": "#262625",
+   "text": "#F2F0EC",
+   "sub": "#91908E",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/moonlight-faces.jpg",
+    "dark": "#0B0B0B"
+   },
+   "art": "/usr/share/lucid/looks/art/moonlight-faces.jpg",
+   "fonts": {
+    "title": "Italiana",
+    "ui": "Sora Light"
+   },
+   "frame": "fog",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "bigclock",
+     "anchor": "center"
+    },
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Bottom bar, moonlit window edges, two stone faces about to kiss over still water.",
+   "mark": "/usr/share/lucid/looks/marks/moonlight-faces.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "city-eye",
+   "name": "City Eye",
+   "art_look": true,
+   "sound": "city-eye",
+   "accent": "#4195C1",
+   "accent2": "#D96F99",
+   "accent3": "#D6AE8F",
+   "bg": "#131B22",
+   "surface": "#20282E",
+   "surface2": "#2B3238",
+   "text": "#F2F0EC",
+   "sub": "#949797",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/city-eye.jpg",
+    "dark": "#131B22"
+   },
+   "art": "/usr/share/lucid/looks/art/city-eye.jpg",
+   "fonts": {
+    "title": "Big Shoulders Display ExtraBold",
+    "ui": "Archivo Narrow Medium"
+   },
+   "frame": "tabs",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 34,
+     "left": [
+      "menu"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    },
+    {
+     "pos": "right",
+     "height": 48,
+     "left": [
+      "windows"
+     ],
+     "center": [],
+     "right": []
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "center-right"
+    }
+   ],
+   "about": "Top bar plus a right rail, tabbed windows, tall city lettering.",
+   "mark": "/usr/share/lucid/looks/marks/city-eye.svg",
+   "panel_deco": ""
   },
   {
    "id": "midnight-greenhouse",
@@ -1722,41 +2133,90 @@
    "panel_deco": ""
   },
   {
-   "id": "glass-heartbreak",
-   "name": "Glass Heartbreak",
+   "id": "glass-glyph",
+   "name": "Glass Glyph",
    "art_look": true,
-   "sound": "glass-heartbreak",
-   "accent": "#D9A54A",
-   "accent2": "#705C8E",
-   "accent3": "#B7A6D6",
-   "bg": "#13112A",
-   "surface": "#211F37",
-   "surface2": "#2D2B41",
+   "sound": "glass-glyph",
+   "accent": "#A79BD0",
+   "accent2": "#6FC3C8",
+   "accent3": "#765678",
+   "bg": "#02050B",
+   "surface": "#101318",
+   "surface2": "#1B1E23",
    "text": "#F2F0EC",
-   "sub": "#94929B",
+   "sub": "#8D8D8E",
    "wall": {
     "source": "file",
-    "file": "/usr/share/lucid/looks/walls/glass-heartbreak.jpg",
-    "dark": "#13112A"
+    "file": "/usr/share/lucid/looks/walls/glass-glyph.jpg",
+    "dark": "#02050B"
    },
-   "art": "/usr/share/lucid/looks/art/glass-heartbreak.jpg",
+   "art": "/usr/share/lucid/looks/art/glass-glyph.jpg",
    "fonts": {
-    "title": "Playfair Display Medium",
-    "ui": "Space Grotesk Medium"
+    "title": "Major Mono Display",
+    "ui": "JetBrains Mono"
    },
-   "frame": "lines",
+   "frame": "brackets",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "left",
+     "height": 48,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Code-style letters, corner-bracket frames, a glowing grid.",
+   "mark": "/usr/share/lucid/looks/marks/glass-glyph.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "teal-mask",
+   "name": "Teal Mask",
+   "art_look": true,
+   "sound": "teal-mask",
+   "accent": "#2FD3D3",
+   "accent2": "#45574D",
+   "accent3": "#C8EBE6",
+   "bg": "#080D0E",
+   "surface": "#171C1C",
+   "surface2": "#232828",
+   "text": "#F2F0EC",
+   "sub": "#90918F",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/teal-mask.jpg",
+    "dark": "#080D0E"
+   },
+   "art": "/usr/share/lucid/looks/art/teal-mask.jpg",
+   "fonts": {
+    "title": "Michroma",
+    "ui": "DM Sans"
+   },
+   "frame": "notch",
    "radius": 0,
    "panel_alpha": 0.94,
    "panels": [
     {
      "pos": "top",
-     "height": 36,
+     "height": 30,
      "left": [
-      "menu"
-     ],
-     "center": [
+      "menu",
       "windows"
      ],
+     "center": [],
      "right": [
       "tray"
      ]
@@ -1768,34 +2228,142 @@
      "anchor": "top-left"
     }
    ],
-   "about": "Centered top bar, gold-seamed windows, a face of cracked violet glass crying gold.",
-   "mark": "/usr/share/lucid/looks/marks/glass-heartbreak.svg",
+   "about": "Thin top bar, cut-corner windows, a porcelain mask split open by electric teal light.",
+   "mark": "/usr/share/lucid/looks/marks/teal-mask.svg",
    "panel_deco": ""
   },
   {
-   "id": "the-last-dance",
-   "name": "The Last Dance",
+   "id": "blood-moon",
+   "name": "Blood Moon",
    "art_look": true,
-   "sound": "the-last-dance",
-   "accent": "#D8A36B",
-   "accent2": "#B5AA99",
-   "accent3": "#F1DBBC",
-   "bg": "#1E160F",
-   "surface": "#2C241D",
-   "surface2": "#373029",
+   "sound": "blood-moon",
+   "accent": "#D0303C",
+   "accent2": "#6F7379",
+   "accent3": "#E89098",
+   "bg": "#161214",
+   "surface": "#242022",
+   "surface2": "#302C2D",
    "text": "#F2F0EC",
-   "sub": "#99948F",
+   "sub": "#969391",
    "wall": {
     "source": "file",
-    "file": "/usr/share/lucid/looks/walls/the-last-dance.jpg",
-    "dark": "#1E160F"
+    "file": "/usr/share/lucid/looks/walls/blood-moon.jpg",
+    "dark": "#161214"
    },
-   "art": "/usr/share/lucid/looks/art/the-last-dance.jpg",
+   "art": "/usr/share/lucid/looks/art/blood-moon.jpg",
    "fonts": {
-    "title": "Italiana",
+    "title": "Anton",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "block-title",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 42,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Accent top bar, red-titled windows, a giant of obsidian rising under a blood moon.",
+   "mark": "/usr/share/lucid/looks/marks/blood-moon.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "gray-glyph",
+   "name": "Gray Glyph",
+   "art_look": true,
+   "sound": "gray-glyph",
+   "accent": "#E288B3",
+   "accent2": "#6C9AA6",
+   "accent3": "#AEA2BA",
+   "bg": "#1C1F28",
+   "surface": "#282B34",
+   "surface2": "#33353E",
+   "text": "#F2F0EC",
+   "sub": "#98989A",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/gray-glyph.jpg",
+    "dark": "#1C1F28"
+   },
+   "art": "/usr/share/lucid/looks/art/gray-glyph.jpg",
+   "fonts": {
+    "title": "IBM Plex Mono",
     "ui": "DM Sans"
    },
-   "frame": "leaf",
+   "frame": "grid",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 28,
+     "left": [
+      "menu"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    },
+    {
+     "pos": "bottom",
+     "height": 34,
+     "left": [],
+     "center": [
+      "windows"
+     ],
+     "right": []
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Hairline bars top and bottom, ruled windows, an isometric grid.",
+   "mark": "/usr/share/lucid/looks/marks/gray-glyph.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "paint-storm",
+   "name": "Paint Storm",
+   "art_look": true,
+   "sound": "paint-storm",
+   "accent": "#DCB46D",
+   "accent2": "#B2263A",
+   "accent3": "#F2D9A8",
+   "bg": "#0F0208",
+   "surface": "#1E1117",
+   "surface2": "#2A1E23",
+   "text": "#F2F0EC",
+   "sub": "#938C8C",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/paint-storm.jpg",
+    "dark": "#0F0208"
+   },
+   "art": "/usr/share/lucid/looks/art/paint-storm.jpg",
+   "fonts": {
+    "title": "Playfair Display Medium",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "slash",
    "radius": 0,
    "panel_alpha": 0.94,
    "panels": [
@@ -1815,50 +2383,160 @@
    "hud": [
     {
      "mode": "artboard",
-     "anchor": "top-right",
-     "clock": true
+     "anchor": "top-right"
     }
    ],
-   "about": "Bottom bar, sand-edged windows, a woman's face rising from the desert at golden hour.",
-   "mark": "/usr/share/lucid/looks/marks/the-last-dance.svg",
+   "about": "Inset bar, slashed windows, deep red and gold paint colliding in the dark.",
+   "mark": "/usr/share/lucid/looks/marks/paint-storm.svg",
    "panel_deco": ""
   },
   {
-   "id": "two-hands-one-heart",
-   "name": "Two Hands, One Heart",
+   "id": "lava-throne",
+   "name": "Lava Throne",
    "art_look": true,
-   "sound": "two-hands-one-heart",
-   "accent": "#DBC08A",
-   "accent2": "#6C553F",
-   "accent3": "#A47E55",
-   "bg": "#0A0909",
-   "surface": "#191818",
-   "surface2": "#252424",
+   "sound": "lava-throne",
+   "accent": "#E9733F",
+   "accent2": "#7C7F83",
+   "accent3": "#F0B080",
+   "bg": "#121010",
+   "surface": "#211F1E",
+   "surface2": "#2C2A2A",
    "text": "#F2F0EC",
-   "sub": "#918F8D",
+   "sub": "#949290",
    "wall": {
     "source": "file",
-    "file": "/usr/share/lucid/looks/walls/two-hands-one-heart.jpg",
-    "dark": "#0A0909"
+    "file": "/usr/share/lucid/looks/walls/lava-throne.jpg",
+    "dark": "#121010"
    },
-   "art": "/usr/share/lucid/looks/art/two-hands-one-heart.jpg",
+   "art": "/usr/share/lucid/looks/art/lava-throne.jpg",
    "fonts": {
-    "title": "Bodoni Moda SemiBold",
-    "ui": "IBM Plex Mono"
+    "title": "Cinzel SemiBold",
+    "ui": "Space Grotesk Medium"
    },
-   "frame": "paper",
+   "frame": "solid",
    "radius": 0,
    "panel_alpha": 0.94,
    "panels": [
     {
-     "pos": "bottom",
-     "height": 36,
+     "pos": "top",
+     "height": 34,
      "left": [
       "menu"
      ],
-     "center": [
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    },
+    {
+     "pos": "right",
+     "height": 48,
+     "left": [
       "windows"
      ],
+     "center": [],
+     "right": []
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Top bar with a right rail, ember-edged windows, an empty throne of cooling lava in a black cathedral.",
+   "mark": "/usr/share/lucid/looks/marks/lava-throne.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "red-block",
+   "name": "Red Block",
+   "art_look": true,
+   "sound": "red-block",
+   "accent": "#D7322E",
+   "accent2": "#E9E1D1",
+   "accent3": "#E9E1D1",
+   "bg": "#0E0C0B",
+   "surface": "#1B1918",
+   "surface2": "#262423",
+   "text": "#F2F0EC",
+   "sub": "#92908E",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/red-block.jpg",
+    "dark": "#0E0C0B"
+   },
+   "art": "/usr/share/lucid/looks/art/red-block.jpg",
+   "fonts": {
+    "title": "Archivo Black",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "slash",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "right",
+     "height": 48,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "bigclock",
+     "anchor": "center"
+    },
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Poster-style blocks: a red wedge on every window, black beams, heavy type.",
+   "mark": "/usr/share/lucid/looks/marks/red-block.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "balance-scale",
+   "name": "Balance Scale",
+   "art_look": true,
+   "sound": "balance-scale",
+   "accent": "#D8B46A",
+   "accent2": "#7C8A8E",
+   "accent3": "#EFE6D2",
+   "bg": "#1A1916",
+   "surface": "#282724",
+   "surface2": "#33322F",
+   "text": "#F2F0EC",
+   "sub": "#979692",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/balance-scale.jpg",
+    "dark": "#1A1916"
+   },
+   "art": "/usr/share/lucid/looks/art/balance-scale.jpg",
+   "fonts": {
+    "title": "Instrument Serif",
+    "ui": "DM Sans"
+   },
+   "frame": "peak",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 40,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
      "right": [
       "tray"
      ]
@@ -1870,9 +2548,209 @@
      "anchor": "top-left"
     }
    ],
-   "about": "Corner blocks, gold-framed windows, two hands holding one heart of gold and shadow.",
-   "mark": "/usr/share/lucid/looks/marks/two-hands-one-heart.svg",
-   "panel_deco": "rule-accent"
+   "about": "Top bar, storm-edged windows, an ancient gold scale weighing a city against the doves over a stormy sea.",
+   "mark": "/usr/share/lucid/looks/marks/balance-scale.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "fallen-angel",
+   "name": "Fallen Angel",
+   "art_look": true,
+   "sound": "fallen-angel",
+   "accent": "#EBDA9D",
+   "accent2": "#6B5B3E",
+   "accent3": "#B89C69",
+   "bg": "#0E0B07",
+   "surface": "#1D1A16",
+   "surface2": "#292622",
+   "text": "#F2F0EC",
+   "sub": "#92908C",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/fallen-angel.jpg",
+    "dark": "#0E0B07"
+   },
+   "art": "/usr/share/lucid/looks/art/fallen-angel.jpg",
+   "fonts": {
+    "title": "Cormorant Garamond SemiBold",
+    "ui": "IBM Plex Mono"
+   },
+   "frame": "lines",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "left",
+     "height": 48,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Rail on the left, gold-lined windows, a man with torn black wings kneeling in a ruined chapel.",
+   "mark": "/usr/share/lucid/looks/marks/fallen-angel.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "night-bird",
+   "name": "Night Bird",
+   "art_look": true,
+   "sound": "night-bird",
+   "accent": "#F1A331",
+   "accent2": "#F35168",
+   "accent3": "#0C8086",
+   "bg": "#0B0A0B",
+   "surface": "#181718",
+   "surface2": "#232223",
+   "text": "#F2F0EC",
+   "sub": "#918F8E",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/night-bird.jpg",
+    "dark": "#0B0A0B"
+   },
+   "art": "/usr/share/lucid/looks/art/night-bird.jpg",
+   "fonts": {
+    "title": "Syne ExtraBold",
+    "ui": "DM Sans"
+   },
+   "frame": "solid",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 42,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Solid color bars, heavy titles, wing chevrons.",
+   "mark": "/usr/share/lucid/looks/marks/night-bird.svg",
+   "panel_deco": "accent-bar"
+  },
+  {
+   "id": "gold-flood",
+   "name": "Gold Flood",
+   "art_look": true,
+   "sound": "gold-flood",
+   "accent": "#D9B25E",
+   "accent2": "#6E6A5E",
+   "accent3": "#EFE2C0",
+   "bg": "#14120E",
+   "surface": "#22201C",
+   "surface2": "#2E2C28",
+   "text": "#F2F0EC",
+   "sub": "#95938F",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/gold-flood.jpg",
+    "dark": "#14120E"
+   },
+   "art": "/usr/share/lucid/looks/art/gold-flood.jpg",
+   "fonts": {
+    "title": "Big Shoulders Display ExtraBold",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "gold-top",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Bottom band, gold-topped windows, a stone face resting in a street flooded with liquid gold.",
+   "mark": "/usr/share/lucid/looks/marks/gold-flood.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "midnight",
+   "name": "Midnight",
+   "art_look": true,
+   "sound": "midnight",
+   "accent": "#8F7BFF",
+   "accent2": "#4D3BB8",
+   "accent3": "#A595FF",
+   "bg": "#0B0918",
+   "surface": "#181725",
+   "surface2": "#23222F",
+   "text": "#F2F0EC",
+   "sub": "#918F93",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/midnight.jpg",
+    "dark": "#0B0918"
+   },
+   "art": "/usr/share/lucid/looks/art/midnight.jpg",
+   "fonts": {
+    "title": "Michroma",
+    "ui": "DM Sans"
+   },
+   "frame": "violet",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 40,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Lucid's violet and Michroma letters, sharpened, with orbit lines.",
+   "mark": "/usr/share/lucid/looks/marks/midnight.svg",
+   "panel_deco": ""
   },
   {
    "id": "paper-hearts",
@@ -1927,6 +2805,365 @@
    "about": "Top bar, paper-rolled windows, folded hearts burning over a still lake.",
    "mark": "/usr/share/lucid/looks/marks/paper-hearts.svg",
    "panel_deco": "rule-accent"
+  },
+  {
+   "id": "indigo-gold",
+   "name": "Indigo Gold",
+   "art_look": true,
+   "sound": "indigo-gold",
+   "accent": "#E39A0B",
+   "accent2": "#A56338",
+   "accent3": "#F6EBD9",
+   "bg": "#120B24",
+   "surface": "#1F1830",
+   "surface2": "#2A233A",
+   "text": "#F2F0EC",
+   "sub": "#949098",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/indigo-gold.jpg",
+    "dark": "#120B24"
+   },
+   "art": "/usr/share/lucid/looks/art/indigo-gold.jpg",
+   "fonts": {
+    "title": "Montserrat Medium",
+    "ui": "DM Sans"
+   },
+   "frame": "gold-top",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Gold deck bar, gold-topped windows, terraces under a gold sun.",
+   "mark": "/usr/share/lucid/looks/marks/indigo-gold.svg",
+   "panel_deco": "rule-accent"
+  },
+  {
+   "id": "split-street",
+   "name": "Split Street",
+   "art_look": true,
+   "sound": "split-street",
+   "accent": "#F0A04A",
+   "accent2": "#6E8BA0",
+   "accent3": "#FCE8A6",
+   "bg": "#18100C",
+   "surface": "#261F1B",
+   "surface2": "#322A26",
+   "text": "#F2F0EC",
+   "sub": "#96928E",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/split-street.jpg",
+    "dark": "#18100C"
+   },
+   "art": "/usr/share/lucid/looks/art/split-street.jpg",
+   "fonts": {
+    "title": "Saira Condensed SemiBold",
+    "ui": "Space Grotesk Medium"
+   },
+   "frame": "cliff",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right",
+     "clock": true
+    }
+   ],
+   "about": "Angled bar, sun-edged windows, one city street split between a summer day and a burning dusk.",
+   "mark": "/usr/share/lucid/looks/marks/split-street.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "jungle-sun",
+   "name": "Jungle Sun",
+   "art_look": true,
+   "sound": "jungle-sun",
+   "accent": "#EE8E6F",
+   "accent2": "#7AAB84",
+   "accent3": "#E3727E",
+   "bg": "#15171A",
+   "surface": "#222427",
+   "surface2": "#2C2E31",
+   "text": "#F2F0EC",
+   "sub": "#959594",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/jungle-sun.jpg",
+    "dark": "#15171A"
+   },
+   "art": "/usr/share/lucid/looks/art/jungle-sun.jpg",
+   "fonts": {
+    "title": "Archivo Narrow Medium",
+    "ui": "Sora"
+   },
+   "frame": "sidebar",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    },
+    {
+     "mode": "clock",
+     "anchor": "bottom-left"
+    }
+   ],
+   "about": "Bottom bar plus a left widget column, side-panel windows, tall grass.",
+   "mark": "/usr/share/lucid/looks/marks/jungle-sun.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "the-last-dance",
+   "name": "The Last Dance",
+   "art_look": true,
+   "sound": "the-last-dance",
+   "accent": "#D8A36B",
+   "accent2": "#B5AA99",
+   "accent3": "#F1DBBC",
+   "bg": "#1E160F",
+   "surface": "#2C241D",
+   "surface2": "#373029",
+   "text": "#F2F0EC",
+   "sub": "#99948F",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/the-last-dance.jpg",
+    "dark": "#1E160F"
+   },
+   "art": "/usr/share/lucid/looks/art/the-last-dance.jpg",
+   "fonts": {
+    "title": "Italiana",
+    "ui": "DM Sans"
+   },
+   "frame": "leaf",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 44,
+     "left": [
+      "menu",
+      "windows"
+     ],
+     "center": [],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right",
+     "clock": true
+    }
+   ],
+   "about": "Bottom bar, sand-edged windows, a woman's face rising from the desert at golden hour.",
+   "mark": "/usr/share/lucid/looks/marks/the-last-dance.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "bloom",
+   "name": "Bloom",
+   "art_look": true,
+   "sound": "bloom",
+   "accent": "#C59B88",
+   "accent2": "#8DAF98",
+   "accent3": "#B1AFBE",
+   "bg": "#16171F",
+   "surface": "#23242B",
+   "surface2": "#2D2E35",
+   "text": "#F2F0EC",
+   "sub": "#969596",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/bloom.jpg",
+    "dark": "#16171F"
+   },
+   "art": "/usr/share/lucid/looks/art/bloom.jpg",
+   "fonts": {
+    "title": "Cardo",
+    "ui": "Sora"
+   },
+   "frame": "translucent",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Centered top bar, see-through windows, Bloom wall to wall.",
+   "mark": "/usr/share/lucid/looks/marks/bloom.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "dream-hand",
+   "name": "Dream Hand",
+   "art_look": true,
+   "sound": "dream-hand",
+   "accent": "#8ABDD6",
+   "accent2": "#CD94BA",
+   "accent3": "#A683B3",
+   "bg": "#19191B",
+   "surface": "#262628",
+   "surface2": "#303032",
+   "text": "#F2F0EC",
+   "sub": "#979694",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/dream-hand.jpg",
+    "dark": "#19191B"
+   },
+   "art": "/usr/share/lucid/looks/art/dream-hand.jpg",
+   "fonts": {
+    "title": "DM Serif Display",
+    "ui": "Sora Light"
+   },
+   "frame": "minimal",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "bottom",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-right"
+    }
+   ],
+   "about": "Corner blocks instead of a bar, quiet frames, soft contour lines.",
+   "mark": "/usr/share/lucid/looks/marks/dream-hand.svg",
+   "panel_deco": ""
+  },
+  {
+   "id": "lagoon-dusk",
+   "name": "Lagoon Dusk",
+   "art_look": true,
+   "sound": "lagoon-dusk",
+   "accent": "#FA9175",
+   "accent2": "#5BA297",
+   "accent3": "#C07175",
+   "bg": "#12161A",
+   "surface": "#1F2327",
+   "surface2": "#2A2D31",
+   "text": "#F2F0EC",
+   "sub": "#949494",
+   "wall": {
+    "source": "file",
+    "file": "/usr/share/lucid/looks/walls/lagoon-dusk.jpg",
+    "dark": "#12161A"
+   },
+   "art": "/usr/share/lucid/looks/art/lagoon-dusk.jpg",
+   "fonts": {
+    "title": "Krona One",
+    "ui": "DM Sans"
+   },
+   "frame": "notch",
+   "radius": 0,
+   "panel_alpha": 0.94,
+   "panels": [
+    {
+     "pos": "top",
+     "height": 36,
+     "left": [
+      "menu"
+     ],
+     "center": [
+      "windows"
+     ],
+     "right": [
+      "tray"
+     ]
+    }
+   ],
+   "hud": [
+    {
+     "mode": "artboard",
+     "anchor": "top-left"
+    }
+   ],
+   "about": "Floating top strip, cut-corner windows, dusk bands.",
+   "mark": "/usr/share/lucid/looks/marks/lagoon-dusk.svg",
+   "panel_deco": ""
   }
  ]
 }

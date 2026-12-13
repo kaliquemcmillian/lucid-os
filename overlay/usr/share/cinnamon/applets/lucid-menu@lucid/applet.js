@@ -804,8 +804,8 @@ class ArtSheet {
 class LucidMenu extends Applet.TextIconApplet {
     constructor(metadata, orientation, panelHeight, instanceId) {
         super(orientation, panelHeight, instanceId);
-        // the same Lucid L as before, in your style's colors
-        this.set_applet_icon_symbolic_path("/usr/share/icons/hicolor/scalable/apps/lucid-os-symbolic.svg");
+        // the Lucid L, with your look's own art inside it ("the L is the doorway into the dream")
+        this.updateLogo();
         this.set_applet_tooltip("Lucid Spaces (Super)");
         this.updateLabel();
         this.sheet = new Sheet(this);
@@ -813,7 +813,7 @@ class LucidMenu extends Applet.TextIconApplet {
         Mainloop.timeout_add_seconds(4, () => { try { if (!this.sheet.built) { this.sheet.acc = accent(); this.sheet.build(); } } catch (e) { global.logError(e); } return false; });
         Main.keybindingManager.addHotKey("overlay-key-" + instanceId, KEY, () => this.current().toggle());
         this.labelWatch = Gio.File.new_for_path(CFG).monitor_file(Gio.FileMonitorFlags.NONE, null);
-        this.labelWatch.connect("changed", () => { this.updateLabel(); this.pickMenu(); });
+        this.labelWatch.connect("changed", () => { this.updateLabel(); this.updateLogo(); this.pickMenu(); });
         this.art = null;
         this.pickMenu();
     }
@@ -828,6 +828,25 @@ class LucidMenu extends Applet.TextIconApplet {
     current() { return this.art || this.sheet; }
 
     showSpaces() { this.sheet.show(); }
+
+    updateLogo() {
+        // each look has its own L, rendered at every size from the full-resolution art: use the one that fits the panel
+        let look = readJSON(CFG) || {}, styles = readJSON("/usr/share/lucid/looks/styles.json");
+        let sid = look.style || (styles && styles.default), size = 24;
+        try { size = this.getPanelIconSize(St.IconType.FULLCOLOR); } catch (e) {}
+        let path = null;
+        for (let n of [16, 22, 24, 32, 48, 64, 128, 256]) {
+            let f = "/usr/share/lucid/looks/logo/" + sid + "/lucid-os-" + n + ".png";
+            if (n >= size * global.ui_scale && GLib.file_test(f, GLib.FileTest.EXISTS)) { path = f; break; }
+        }
+        if (path && path !== this.logoPath) { this.logoPath = path; this.set_applet_icon_path(path); }
+        else if (!path && this.logoPath !== "symbolic") {
+            this.logoPath = "symbolic";
+            this.set_applet_icon_symbolic_path("/usr/share/icons/hicolor/scalable/apps/lucid-os-symbolic.svg");
+        }
+    }
+
+    on_panel_icon_size_changed() { this.logoPath = null; this.updateLogo(); }
 
     updateLabel() {
         // the menu button's text comes from your Lucid style

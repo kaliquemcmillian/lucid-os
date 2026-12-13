@@ -1,0 +1,351 @@
+{
+ "size": [
+  520,
+  446
+ ],
+ "apps": [
+  {
+   "app": "Settings",
+   "slot": [
+    20,
+    158,
+    236,
+    48
+   ],
+   "icon": [
+    32,
+    168,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     70,
+     171.5,
+     67,
+     21
+    ],
+    "family": "Fraunces SemiBold",
+    "size": 17,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-settings.desktop"
+  },
+  {
+   "app": "Files",
+   "slot": [
+    264,
+    158,
+    236,
+    48
+   ],
+   "icon": [
+    276,
+    168,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     314,
+     171.5,
+     38.5,
+     21
+    ],
+    "family": "Fraunces SemiBold",
+    "size": 17,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "nemo.desktop"
+  },
+  {
+   "app": "Lucid Reader",
+   "slot": [
+    20,
+    214,
+    236,
+    48
+   ],
+   "icon": [
+    32,
+    224,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     70,
+     227.5,
+     109.1,
+     21
+    ],
+    "family": "Fraunces SemiBold",
+    "size": 17,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-reader.desktop"
+  },
+  {
+   "app": "DaVinci Resolve",
+   "slot": [
+    264,
+    214,
+    236,
+    48
+   ],
+   "icon": [
+    276,
+    224,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     314,
+     227.5,
+     132.1,
+     21
+    ],
+    "family": "Fraunces SemiBold",
+    "size": 17,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "com.blackmagicdesign.resolve.desktop"
+  },
+  {
+   "app": "Steam",
+   "slot": [
+    20,
+    270,
+    236,
+    48
+   ],
+   "icon": [
+    32,
+    280,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     70,
+     283.5,
+     51.9,
+     21
+    ],
+    "family": "Fraunces SemiBold",
+    "size": 17,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "steam.desktop"
+  },
+  {
+   "app": "Lucid Transfer",
+   "slot": [
+    264,
+    270,
+    236,
+    48
+   ],
+   "icon": [
+    276,
+    280,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     314,
+     283.5,
+     122.2,
+     21
+    ],
+    "family": "Fraunces SemiBold",
+    "size": 17,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-transfer.desktop"
+  },
+  {
+   "app": "Task Manager",
+   "slot": [
+    20,
+    326,
+    236,
+    48
+   ],
+   "icon": [
+    32,
+    336,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     70,
+     339.5,
+     115.7,
+     21
+    ],
+    "family": "Fraunces SemiBold",
+    "size": 17,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-task-manager.desktop"
+  },
+  {
+   "app": "Welcome",
+   "slot": [
+    264,
+    326,
+    236,
+    48
+   ],
+   "icon": [
+    276,
+    336,
+    28,
+    28
+   ],
+   "label": {
+    "rect": [
+     314,
+     339.5,
+     75.9,
+     21
+    ],
+    "family": "Fraunces SemiBold",
+    "size": 17,
+    "color": "rgb(242, 240, 236)",
+    "fill": "rgb(0, 0, 0)",
+    "ls": "normal",
+    "upper": false,
+    "italic": false,
+    "weight": "400",
+    "vertical": false,
+    "rot180": false
+   },
+   "svg": false,
+   "default": "lucid-welcome.desktop"
+  }
+ ],
+ "search": {
+  "rect": [
+   156,
+   78.5,
+   344,
+   39
+  ],
+  "text": [
+   191,
+   89.5,
+   183,
+   17
+  ],
+  "style": {
+   "family": "DM Sans",
+   "size": 13,
+   "color": "rgb(148, 146, 146)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": null
+ },
+ "user": {
+  "rect": [
+   20,
+   394,
+   480,
+   34
+  ],
+  "text": [
+   66,
+   402,
+   46.7,
+   18
+  ],
+  "style": {
+   "family": "DM Sans",
+   "size": 14,
+   "color": "rgb(242, 240, 236)",
+   "fill": "rgb(0, 0, 0)",
+   "ls": "normal",
+   "upper": false,
+   "italic": false,
+   "weight": "400",
+   "vertical": false,
+   "rot180": false
+  },
+  "face": [
+   20,
+   394,
+   34,
+   34
+  ]
+ },
+ "look": "prom-blackout",
+ "accent": "#E2C79B",
+ "text": "#F2F0EC",
+ "bg": "#121015"
+}

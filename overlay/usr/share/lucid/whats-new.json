@@ -1,13 +1,14 @@
 {
  "updates": [
   {
-   "id": 38,
+   "id": 39,
    "version": "1.0.0",
-   "date": "Dec 12, 2026",
+   "date": "Dec 13, 2026",
    "title": "Lucid OS 1.0.0: welcome to the first release",
    "items": [
     "Lucid OS is a Linux distro based on Ubuntu, with the Cinnamon desktop, made for creators, everyday use and gaming, with security and privacy first.",
-    "37 looks made from Kalique McMillian's art, each with its own start menu, taskbar, window frames, widgets, lock screen and its own set of sounds made to match the art. The art is shown as it was made. Dreamstate is the default, and it signs in with the Lucid chime.",
+    "61 looks made from Kalique McMillian's art, arranged like one night of dreaming, each with its own start menu, taskbar, window frames, widgets, lock screen and its own soft set of sounds made to match the art. Every piece carries his signature, and \"Get this art\" in Personalization takes you to his website, the only place it's sold. Glass Heartbreak is the default.",
+    "The Lucid L is the doorway into the dream: the art of your look shows inside it, on the start button and Lucid's icons, and Glass Heartbreak's L greets you at install, boot and sign-in, its dot lighting up like waking inside a dream.",
     "Lucid Setup, your guide, Welcome, Lucid Spaces, Lucid Settings, Task Manager, Transfer, Windows in a window, PIN and face sign-in, Home Tunnel, and much more: everything is listed below in Everything Lucid has.",
     "Lucid looks for updates on its own, every hour and right after your computer wakes up, and tells you the moment one is ready. Every update carries your settings and files over and cleans up after itself."
    ]
@@ -338,8 +339,8 @@
    "group": "Looks and Setup",
    "items": [
     [
-     "37 looks",
-     "Each made from Kalique McMillian's art, with its own start menu, taskbar and lock screen. Pick in Welcome or Settings › Personalization.",
+     "61 looks",
+     "Each made from Kalique McMillian's art and signed by him, with its own start menu, taskbar, lock screen and sounds. Glass Heartbreak is the default. Pick in Welcome or Settings › Personalization.",
      "lucid-your-look"
     ],
     [
@@ -366,6 +367,16 @@
      "Automatic update checks",
      "Lucid looks for updates every hour and after waking up. Switch it off in Settings › Update.",
      "lucid-settings --page update"
+    ],
+    [
+     "Get this art",
+     "Every look shows who made its art. Get this art opens Kalique McMillian's website, the only place Lucid's art is sold.",
+     "lucid-settings --page personalize"
+    ],
+    [
+     "The Lucid L",
+     "Your look's art shows inside the L on the start button and Lucid's icons.",
+     "lucid-settings --page personalize"
     ]
    ]
   }

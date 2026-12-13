@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Sneaker Fleet
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

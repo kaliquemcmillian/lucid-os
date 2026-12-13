@@ -50,7 +50,7 @@ cat > /usr/share/glib-2.0/schemas/90_lucid.gschema.override <<EOF
 [org.cinnamon.desktop.background]
 picture-uri='file:///usr/share/backgrounds/lucid/lucid-default.jpg'
 picture-options='zoom'
-primary-color='#0F0D1F'
+primary-color='#13112A'
 
 [org.cinnamon.desktop.interface]
 gtk-theme='${GTK}'

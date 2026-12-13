@@ -1,0 +1,6 @@
+[Sound Theme]
+Name=Lucid Star Controller
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

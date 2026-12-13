@@ -1105,251 +1105,11 @@
    "kind": "hotkey"
   },
   {
-   "name": "Lagoon",
+   "name": "Glass Heartbreak",
    "sub": "Lucid look · choose to use it",
-   "kw": "look style theme lagoon",
+   "kw": "look style theme glass heartbreak",
    "icon": "lucid-look",
-   "cmd": "lucid-look apply lagoon",
-   "kind": "look"
-  },
-  {
-   "name": "Cloud River",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme cloud river",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply cloud-river",
-   "kind": "look"
-  },
-  {
-   "name": "Eclipse",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme eclipse",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply eclipse",
-   "kind": "look"
-  },
-  {
-   "name": "Third Eye",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme third eye",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply third-eye",
-   "kind": "look"
-  },
-  {
-   "name": "Sun Garden",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme sun garden",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply sun-garden",
-   "kind": "look"
-  },
-  {
-   "name": "City Eye",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme city eye",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply city-eye",
-   "kind": "look"
-  },
-  {
-   "name": "Lagoon Dusk",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme lagoon dusk",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply lagoon-dusk",
-   "kind": "look"
-  },
-  {
-   "name": "Twin Moons",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme twin moons",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply twin-moons",
-   "kind": "look"
-  },
-  {
-   "name": "Holo Wave",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme holo wave",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply holo-wave",
-   "kind": "look"
-  },
-  {
-   "name": "Prism Tower",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme prism tower",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply prism-tower",
-   "kind": "look"
-  },
-  {
-   "name": "Glass Glyph",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme glass glyph",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply glass-glyph",
-   "kind": "look"
-  },
-  {
-   "name": "Geo Cloud",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme geo cloud",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply geo-cloud",
-   "kind": "look"
-  },
-  {
-   "name": "Night Bird",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme night bird",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply night-bird",
-   "kind": "look"
-  },
-  {
-   "name": "Dream Hand",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme dream hand",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply dream-hand",
-   "kind": "look"
-  },
-  {
-   "name": "Many Eyes",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme many eyes",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply many-eyes",
-   "kind": "look"
-  },
-  {
-   "name": "Jungle Sun",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme jungle sun",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply jungle-sun",
-   "kind": "look"
-  },
-  {
-   "name": "Gray Glyph",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme gray glyph",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply gray-glyph",
-   "kind": "look"
-  },
-  {
-   "name": "Sky Collage",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme sky collage",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply sky-collage",
-   "kind": "look"
-  },
-  {
-   "name": "Dreamstate",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme dreamstate",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply dreamstate",
-   "kind": "look"
-  },
-  {
-   "name": "Night Blocks",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme night blocks",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply night-blocks",
-   "kind": "look"
-  },
-  {
-   "name": "Bloom",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme bloom",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply bloom",
-   "kind": "look"
-  },
-  {
-   "name": "Midnight",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme midnight",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply midnight",
-   "kind": "look"
-  },
-  {
-   "name": "Indigo Gold",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme indigo gold",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply indigo-gold",
-   "kind": "look"
-  },
-  {
-   "name": "Red Block",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme red block",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply red-block",
-   "kind": "look"
-  },
-  {
-   "name": "Pink City",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme pink city",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply pink-city",
-   "kind": "look"
-  },
-  {
-   "name": "Cereal Bowl",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme cereal bowl",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply cereal-bowl",
-   "kind": "look"
-  },
-  {
-   "name": "Milk Ocean",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme milk ocean",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply milk-ocean",
-   "kind": "look"
-  },
-  {
-   "name": "Sneaker Skyline",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme sneaker skyline",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply sneaker-skyline",
-   "kind": "look"
-  },
-  {
-   "name": "Video Store",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme video store",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply video-store",
-   "kind": "look"
-  },
-  {
-   "name": "Rewind River",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme rewind river",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply rewind-river",
-   "kind": "look"
-  },
-  {
-   "name": "Arcade After Hours",
-   "sub": "Lucid look · choose to use it",
-   "kw": "look style theme arcade after hours",
-   "icon": "lucid-look",
-   "cmd": "lucid-look apply arcade-after-hours",
+   "cmd": "lucid-look apply glass-heartbreak",
    "kind": "look"
   },
   {
@@ -1361,27 +1121,35 @@
    "kind": "look"
   },
   {
-   "name": "Midnight Greenhouse",
+   "name": "Lagoon",
    "sub": "Lucid look · choose to use it",
-   "kw": "look style theme midnight greenhouse",
+   "kw": "look style theme lagoon",
    "icon": "lucid-look",
-   "cmd": "lucid-look apply midnight-greenhouse",
+   "cmd": "lucid-look apply lagoon",
    "kind": "look"
   },
   {
-   "name": "Glass Heartbreak",
+   "name": "Church Hat",
    "sub": "Lucid look · choose to use it",
-   "kw": "look style theme glass heartbreak",
+   "kw": "look style theme church hat",
    "icon": "lucid-look",
-   "cmd": "lucid-look apply glass-heartbreak",
+   "cmd": "lucid-look apply church-hat",
    "kind": "look"
   },
   {
-   "name": "The Last Dance",
+   "name": "Milk Ocean",
    "sub": "Lucid look · choose to use it",
-   "kw": "look style theme the last dance",
+   "kw": "look style theme milk ocean",
    "icon": "lucid-look",
-   "cmd": "lucid-look apply the-last-dance",
+   "cmd": "lucid-look apply milk-ocean",
+   "kind": "look"
+  },
+  {
+   "name": "Sun Garden",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme sun garden",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply sun-garden",
    "kind": "look"
   },
   {
@@ -1393,11 +1161,435 @@
    "kind": "look"
   },
   {
+   "name": "Toaster Town",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme toaster town",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply toaster-town",
+   "kind": "look"
+  },
+  {
+   "name": "Cloud River",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme cloud river",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply cloud-river",
+   "kind": "look"
+  },
+  {
+   "name": "Prom Blackout",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme prom blackout",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply prom-blackout",
+   "kind": "look"
+  },
+  {
+   "name": "Cereal Bowl",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme cereal bowl",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply cereal-bowl",
+   "kind": "look"
+  },
+  {
+   "name": "Holo Wave",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme holo wave",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply holo-wave",
+   "kind": "look"
+  },
+  {
+   "name": "Boombox Dune",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme boombox dune",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply boombox-dune",
+   "kind": "look"
+  },
+  {
+   "name": "Pink City",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme pink city",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply pink-city",
+   "kind": "look"
+  },
+  {
+   "name": "Video Store",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme video store",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply video-store",
+   "kind": "look"
+  },
+  {
+   "name": "Sneaker Garden",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme sneaker garden",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply sneaker-garden",
+   "kind": "look"
+  },
+  {
+   "name": "Twin Moons",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme twin moons",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply twin-moons",
+   "kind": "look"
+  },
+  {
+   "name": "Star Controller",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme star controller",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply star-controller",
+   "kind": "look"
+  },
+  {
+   "name": "Pancake Mountain",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme pancake mountain",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply pancake-mountain",
+   "kind": "look"
+  },
+  {
+   "name": "Sky Collage",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme sky collage",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply sky-collage",
+   "kind": "look"
+  },
+  {
+   "name": "Arcade After Hours",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme arcade after hours",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply arcade-after-hours",
+   "kind": "look"
+  },
+  {
+   "name": "VHS Tower",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme vhs tower",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply vhs-tower",
+   "kind": "look"
+  },
+  {
+   "name": "Sneaker Skyline",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme sneaker skyline",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply sneaker-skyline",
+   "kind": "look"
+  },
+  {
+   "name": "Geo Cloud",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme geo cloud",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply geo-cloud",
+   "kind": "look"
+  },
+  {
+   "name": "Rewind River",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme rewind river",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply rewind-river",
+   "kind": "look"
+  },
+  {
+   "name": "Sneaker Fleet",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme sneaker fleet",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply sneaker-fleet",
+   "kind": "look"
+  },
+  {
+   "name": "Dreamstate",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme dreamstate",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply dreamstate",
+   "kind": "look"
+  },
+  {
+   "name": "Planet Face",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme planet face",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply planet-face",
+   "kind": "look"
+  },
+  {
+   "name": "Third Eye",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme third eye",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply third-eye",
+   "kind": "look"
+  },
+  {
+   "name": "Glass Bloom",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme glass bloom",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply glass-bloom",
+   "kind": "look"
+  },
+  {
+   "name": "Many Eyes",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme many eyes",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply many-eyes",
+   "kind": "look"
+  },
+  {
+   "name": "Static Face",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme static face",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply static-face",
+   "kind": "look"
+  },
+  {
+   "name": "Night Blocks",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme night blocks",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply night-blocks",
+   "kind": "look"
+  },
+  {
+   "name": "Split Face",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme split face",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply split-face",
+   "kind": "look"
+  },
+  {
+   "name": "Vending Machine",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme vending machine",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply vending-machine",
+   "kind": "look"
+  },
+  {
+   "name": "Prism Tower",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme prism tower",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply prism-tower",
+   "kind": "look"
+  },
+  {
+   "name": "Ink Smoke",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme ink smoke",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply ink-smoke",
+   "kind": "look"
+  },
+  {
+   "name": "Eclipse",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme eclipse",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply eclipse",
+   "kind": "look"
+  },
+  {
+   "name": "Moonlight Faces",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme moonlight faces",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply moonlight-faces",
+   "kind": "look"
+  },
+  {
+   "name": "City Eye",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme city eye",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply city-eye",
+   "kind": "look"
+  },
+  {
+   "name": "Midnight Greenhouse",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme midnight greenhouse",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply midnight-greenhouse",
+   "kind": "look"
+  },
+  {
+   "name": "Glass Glyph",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme glass glyph",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply glass-glyph",
+   "kind": "look"
+  },
+  {
+   "name": "Teal Mask",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme teal mask",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply teal-mask",
+   "kind": "look"
+  },
+  {
+   "name": "Blood Moon",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme blood moon",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply blood-moon",
+   "kind": "look"
+  },
+  {
+   "name": "Gray Glyph",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme gray glyph",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply gray-glyph",
+   "kind": "look"
+  },
+  {
+   "name": "Paint Storm",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme paint storm",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply paint-storm",
+   "kind": "look"
+  },
+  {
+   "name": "Lava Throne",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme lava throne",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply lava-throne",
+   "kind": "look"
+  },
+  {
+   "name": "Red Block",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme red block",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply red-block",
+   "kind": "look"
+  },
+  {
+   "name": "Balance Scale",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme balance scale",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply balance-scale",
+   "kind": "look"
+  },
+  {
+   "name": "Fallen Angel",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme fallen angel",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply fallen-angel",
+   "kind": "look"
+  },
+  {
+   "name": "Night Bird",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme night bird",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply night-bird",
+   "kind": "look"
+  },
+  {
+   "name": "Gold Flood",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme gold flood",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply gold-flood",
+   "kind": "look"
+  },
+  {
+   "name": "Midnight",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme midnight",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply midnight",
+   "kind": "look"
+  },
+  {
    "name": "Paper Hearts",
    "sub": "Lucid look · choose to use it",
    "kw": "look style theme paper hearts",
    "icon": "lucid-look",
    "cmd": "lucid-look apply paper-hearts",
+   "kind": "look"
+  },
+  {
+   "name": "Indigo Gold",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme indigo gold",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply indigo-gold",
+   "kind": "look"
+  },
+  {
+   "name": "Split Street",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme split street",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply split-street",
+   "kind": "look"
+  },
+  {
+   "name": "Jungle Sun",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme jungle sun",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply jungle-sun",
+   "kind": "look"
+  },
+  {
+   "name": "The Last Dance",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme the last dance",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply the-last-dance",
+   "kind": "look"
+  },
+  {
+   "name": "Bloom",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme bloom",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply bloom",
+   "kind": "look"
+  },
+  {
+   "name": "Dream Hand",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme dream hand",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply dream-hand",
+   "kind": "look"
+  },
+  {
+   "name": "Lagoon Dusk",
+   "sub": "Lucid look · choose to use it",
+   "kw": "look style theme lagoon dusk",
+   "icon": "lucid-look",
+   "cmd": "lucid-look apply lagoon-dusk",
    "kind": "look"
   },
   {
@@ -1657,8 +1849,8 @@
    "kind": "feature"
   },
   {
-   "name": "37 looks",
-   "sub": "Each made from Kalique McMillian's art, with its own start menu, taskbar and lock screen. Pick in Welcome or Settings › Personalization.",
+   "name": "61 looks",
+   "sub": "Each made from Kalique McMillian's art and signed by him, with its own start menu, taskbar, lock screen and sounds. Glass Heartbreak is the default. Pick in Welcome or Settings › Personalization.",
    "kw": "Looks and Setup",
    "icon": "lucid-os",
    "cmd": "lucid-your-look",
@@ -1686,6 +1878,22 @@
    "kw": "Looks and Setup",
    "icon": "lucid-os",
    "cmd": "lucid-settings --page update",
+   "kind": "feature"
+  },
+  {
+   "name": "Get this art",
+   "sub": "Every look shows who made its art. Get this art opens Kalique McMillian's website, the only place Lucid's art is sold.",
+   "kw": "Looks and Setup",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page personalize",
+   "kind": "feature"
+  },
+  {
+   "name": "The Lucid L",
+   "sub": "Your look's art shows inside the L on the start button and Lucid's icons.",
+   "kw": "Looks and Setup",
+   "icon": "lucid-os",
+   "cmd": "lucid-settings --page personalize",
    "kind": "feature"
   }
  ]
