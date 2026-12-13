@@ -1,9 +1,10 @@
 # Lucid OS — rules for every change
 
-- **Lucid OS 1.0.0 is the first release (id 37).** The test-version history before it was cleared on purpose: never
-  bring it back. Every update after 1.0.0 gets a What's New entry at the top of `overlay/usr/share/lucid/whats-new.json`
-  with `id` = previous id + 1 (internal only), `version` (1.0.1, 1.1.0 …, shown to people), date, short title and
-  plain-word items, and the build is dispatched with that version. Welcome shows it plus the two before it.
+- **Lucid OS 1.0.0 is the first release.** The test-version history before it was cleared on purpose: never
+  bring it back. **The version stays 1.0.0 until Kalique says to change it** (Dec 13, 2026): dispatch builds with
+  version 1.0.0 and keep the single 1.0.0 What's New entry up to date, raising only its internal `id` by 1 for each
+  new build (the build's What's New check needs that). When he moves to a new version, add a new entry on top with
+  that `version`.
 - **Every look has its own sound set** (`/usr/share/sounds/lucid-<look id>`, made by `/home/claude/lucid-design/sounds/make_sounds.py`),
   all built from that look's sign-in melody and all soft, gentle and dreamy like Lagoon and Cloud River (Kalique approved those two as
   the standard). The Lucid chime (`/usr/share/lucid/lucid-chime.oga`) always stays: Setup plays it and Dreamstate's set is its family.

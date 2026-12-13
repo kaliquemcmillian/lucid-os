@@ -11,7 +11,7 @@ Permissions ("look, and change with my OK"):
 """
 import glob, html, json, os, re, shutil, subprocess, sys, time
 
-VERSION = "1.1.0"
+VERSION = "1.0.0"
 PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"]
 HOME = os.path.expanduser("~")
 CFG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")

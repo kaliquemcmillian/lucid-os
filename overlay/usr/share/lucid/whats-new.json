@@ -2,17 +2,6 @@
  "updates": [
   {
    "id": 38,
-   "version": "1.1.0",
-   "date": "Dec 13, 2026",
-   "title": "Lucid 1.1.0: 12 new looks from Kalique's newest art",
-   "items": [
-    "12 new looks, each showing Kalique McMillian's artwork full screen: Cereal Bowl, Milk Ocean, Sneaker Skyline, Video Store, Rewind River, Arcade After Hours, Lantern Harbor, Midnight Greenhouse, Glass Heartbreak, The Last Dance, Two Hands One Heart and Paper Hearts.",
-    "Each one has its own start menu, taskbar, window frames, lock screen letters and its own soft set of sounds, all made from its art.",
-    "They take the place of Sea Cliff, Mist Wood, Summit, Gold Range, Canopy, Ink Block, Ink Diamond, Glitch Grid, Smoke King, Rain Crown, Blue Dragon and Pink Static. If you were using one of those, Lucid switches you to Dreamstate; everything else stays as you had it."
-   ]
-  },
-  {
-   "id": 37,
    "version": "1.0.0",
    "date": "Dec 12, 2026",
    "title": "Lucid OS 1.0.0: welcome to the first release",
